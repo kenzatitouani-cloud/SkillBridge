@@ -1,0 +1,55 @@
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Compilation
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+artifacts/
+TestResults/
+
+# User-specific files
+*.userprefs
+*.sln.ide
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+appsettings.*.local.json
+secrets.json
+
+# Runtime data and uploaded files
+App_Data/
+wwwroot/uploads/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# Operating system
+.DS_Store
+Thumbs.db
+Desktop.ini
+# Backups locaux
+Backups/
+Messagerie_Sources.zip
+
+# Sauvegardes de vues et CSS
+*.backup*
+*_backup*
+*.avant-restauration
+wwwroot/css/site-backup.css
+
+# Classes Razor Pages inutilisées dans Views (projet MVC)
+Views/*.cshtml.cs
+
+# Anciennes versions de fichiers avant correction
+*_before_*

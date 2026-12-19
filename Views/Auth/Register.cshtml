@@ -1,0 +1,530 @@
+
+@model SkillBridge.ViewModels.RegisterRequest
+
+@{
+    ViewData["Title"] = "Créer un compte";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Inscription | SkillBridge</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        :root {
+            --navy: #17213b;
+            --blue: #5269dc;
+            --muted: #858da1;
+            --line: #e9eaf1;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            padding: 35px;
+            background: #f7f7fb;
+            color: var(--navy);
+            font-family: 'DM Sans', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .page {
+            width: 100%;
+            max-width: 1200px;
+            min-height: 760px;
+            display: grid;
+            grid-template-columns: .82fr 1.18fr;
+            background: white;
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 25px 80px rgba(31,42,78,.09);
+            animation: appear .7s ease both;
+        }
+
+        .visual {
+            position: relative;
+            overflow: hidden;
+            padding: 45px;
+            background: #202c50;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .visual::before {
+            content: "";
+            position: absolute;
+            width: 440px;
+            height: 440px;
+            border-radius: 50%;
+            background: #586cbd;
+            opacity: .35;
+            left: -200px;
+            bottom: 70px;
+        }
+
+        .visual::after {
+            content: "";
+            position: absolute;
+            width: 310px;
+            height: 310px;
+            border: 1px solid rgba(255,255,255,.16);
+            border-radius: 50%;
+            right: -150px;
+            top: 35%;
+        }
+
+        .brand, .visual-content, .visual-footer {
+            position: relative;
+            z-index: 2;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Manrope', sans-serif;
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            background: #8193f3;
+        }
+
+        .eyebrow {
+            color: #b8c5ff;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 22px;
+        }
+
+        .visual-content h1 {
+            font-family: 'Manrope', sans-serif;
+            font-size: clamp(35px, 4vw, 48px);
+            line-height: 1.18;
+            letter-spacing: -2px;
+            font-weight: 800;
+            margin: 0 0 22px;
+        }
+
+        .visual-content h1 span { color: #aab9ff; }
+
+        .visual-content p {
+            color: #c2cbe3;
+            font-size: 14px;
+            line-height: 1.9;
+        }
+
+        .benefits {
+            margin-top: 35px;
+            display: grid;
+            gap: 17px;
+        }
+
+        .benefit {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #e1e6f7;
+            font-size: 13px;
+        }
+
+        .benefit-icon {
+            width: 29px;
+            height: 29px;
+            border-radius: 9px;
+            display: grid;
+            place-items: center;
+            background: rgba(255,255,255,.12);
+            color: #bdc9ff;
+        }
+
+        .visual-footer {
+            color: #aebbdc;
+            font-size: 11px;
+        }
+
+        .form-side {
+            padding: 42px clamp(28px, 5vw, 65px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .top-note {
+            text-align: right;
+            font-size: 12px;
+            color: #9299aa;
+            margin-bottom: 30px;
+        }
+
+        a {
+            color: var(--blue);
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        .tag {
+            color: var(--blue);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1.7px;
+            text-transform: uppercase;
+        }
+
+        h2 {
+            font-family: 'Manrope', sans-serif;
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -1.3px;
+            margin: 9px 0;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 25px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            column-gap: 17px;
+        }
+
+        .field {
+            margin-bottom: 14px;
+            min-width: 0;
+        }
+
+        .field.full { grid-column: 1 / -1; }
+
+        .form-label {
+            display: block;
+            color: #414a62;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        .optional {
+            color: #a1a7b5;
+            font-weight: 500;
+        }
+
+        .form-control {
+            width: 100%;
+            min-height: 45px;
+            padding: 11px 13px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            outline: none;
+            background: #fbfbfd;
+            color: var(--navy);
+            font: inherit;
+            font-size: 12px;
+            transition: .25s ease;
+        }
+
+        .form-control:focus {
+            background: white;
+            border-color: #7182e5;
+            box-shadow: 0 0 0 4px rgba(82,105,220,.09);
+        }
+
+        .form-control::placeholder { color: #b1b6c4; }
+
+        textarea.form-control {
+            resize: vertical;
+            min-height: 67px;
+        }
+
+        .password-wrap { position: relative; }
+        .password-wrap .form-control { padding-right: 62px; }
+
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: none;
+            background: transparent;
+            color: #66718e;
+            font-size: 10px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .validation {
+            display: block;
+            color: #d34e60;
+            font-size: 10px;
+            margin-top: 5px;
+        }
+
+        .validation-summary-errors {
+            background: #fff0f1;
+            border: 1px solid #ffdadd;
+            color: #bd4353;
+            padding: 10px 13px;
+            border-radius: 10px;
+            font-size: 11px;
+            margin-bottom: 16px;
+        }
+
+        .validation-summary-errors ul {
+            margin: 0;
+            padding-left: 18px;
+        }
+
+        .btn-register {
+            width: 100%;
+            min-height: 49px;
+            margin-top: 7px;
+            border: none;
+            border-radius: 11px;
+            background: #5269dc;
+            color: white;
+            font: inherit;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: .25s ease;
+            box-shadow: 0 9px 20px rgba(82,105,220,.18);
+        }
+
+        .btn-register:hover {
+            background: #4057c5;
+            transform: translateY(-2px);
+            box-shadow: 0 13px 25px rgba(82,105,220,.23);
+        }
+
+        .login-link {
+            text-align: center;
+            color: #9299aa;
+            font-size: 12px;
+            margin-top: 20px;
+        }
+
+        .form-bottom {
+            text-align: center;
+            color: #b0b5c2;
+            font-size: 10px;
+            margin-top: 23px;
+        }
+
+        @@keyframes appear {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @@media(max-width: 900px) {
+            body { padding: 15px; }
+            .page { grid-template-columns: 1fr; max-width: 600px; }
+            .visual { display: none; }
+            .form-side { padding: 38px 25px; }
+        }
+
+        @@media(max-width: 480px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .field.full { grid-column: auto; }
+            h2 { font-size: 27px; }
+            .top-note { margin-bottom: 25px; }
+        }
+    </style>
+</head>
+
+<body>
+    <main class="page">
+
+        <section class="visual">
+            <div class="brand">
+                <div class="brand-icon">S</div>
+                <span>SkillBridge</span>
+            </div>
+
+            <div class="visual-content">
+                <div class="eyebrow">Create your next chapter</div>
+
+                <h1>
+                    Make your<br />
+                    skills matter.<br />
+                    <span>Start here.</span>
+                </h1>
+
+                <p>
+                    Build your professional profile, meet people who share
+                    your ambitions and turn your ideas into real projects.
+                </p>
+
+                <div class="benefits">
+                    <div class="benefit">
+                        <span class="benefit-icon">✓</span>
+                        Discover collaborative projects
+                    </div>
+                    <div class="benefit">
+                        <span class="benefit-icon">✓</span>
+                        Showcase your skills and experience
+                    </div>
+                    <div class="benefit">
+                        <span class="benefit-icon">✓</span>
+                        Connect with a community of talents
+                    </div>
+                </div>
+            </div>
+
+            <div class="visual-footer">
+                © 2026 SkillBridge. Connecting talents.
+            </div>
+        </section>
+
+        <section class="form-side">
+
+            <div class="top-note">
+                Déjà membre ?
+                <a asp-controller="Auth" asp-action="Login">Se connecter</a>
+            </div>
+
+            <div>
+                <div class="tag">Join the community</div>
+                <h2>Créer votre compte.</h2>
+                <p class="subtitle">
+                    Quelques informations pour commencer votre aventure.
+                </p>
+            </div>
+
+            <form asp-controller="Auth" asp-action="Register" method="post">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="All"
+                     class="text-danger small mb-3"></div>
+
+                <div class="form-grid">
+
+                    <div class="field full">
+                        <label asp-for="FullName" class="form-label">Nom complet</label>
+                        <input asp-for="FullName" class="form-control"
+                               placeholder="Ex. Kenza Titouani"
+                               autocomplete="name" />
+                        <span asp-validation-for="FullName" class="validation"></span>
+                    </div>
+
+                    <div class="field full">
+                        <label asp-for="Email" class="form-label">Adresse email</label>
+                        <input asp-for="Email" class="form-control"
+                               placeholder="vous@exemple.com"
+                               autocomplete="email" />
+                        <span asp-validation-for="Email" class="validation"></span>
+                    </div>
+
+                    <div class="field">
+                        <label asp-for="Password" class="form-label">Mot de passe</label>
+                        <div class="password-wrap">
+                            <input asp-for="Password" type="password"
+                                   id="password" class="form-control"
+                                   placeholder="Votre mot de passe"
+                                   autocomplete="new-password" />
+                            <button type="button" class="toggle-password"
+                                    onclick="togglePassword('password', this)">
+                                Afficher
+                            </button>
+                        </div>
+                        <span asp-validation-for="Password" class="validation"></span>
+                    </div>
+
+                    <div class="field">
+                        <label asp-for="ConfirmPassword" class="form-label">Confirmation</label>
+                        <div class="password-wrap">
+                            <input asp-for="ConfirmPassword" type="password"
+                                   id="confirmPassword" class="form-control"
+                                   placeholder="Confirmez"
+                                   autocomplete="new-password" />
+                            <button type="button" class="toggle-password"
+                                    onclick="togglePassword('confirmPassword', this)">
+                                Afficher
+                            </button>
+                        </div>
+                        <span asp-validation-for="ConfirmPassword" class="validation"></span>
+                    </div>
+
+                    <div class="field">
+                        <label asp-for="Education" class="form-label">
+                            Formation <span class="optional">(facultatif)</span>
+                        </label>
+                        <input asp-for="Education" class="form-control"
+                               placeholder="Ex. Informatique" />
+                        <span asp-validation-for="Education" class="validation"></span>
+                    </div>
+
+                    <div class="field">
+                        <label asp-for="Location" class="form-label">
+                            Localisation <span class="optional">(facultatif)</span>
+                        </label>
+                        <input asp-for="Location" class="form-control"
+                               placeholder="Ex. Casablanca" />
+                        <span asp-validation-for="Location" class="validation"></span>
+                    </div>
+
+                    <div class="field full">
+                        <label asp-for="Bio" class="form-label">
+                            Présentation <span class="optional">(facultatif)</span>
+                        </label>
+                        <textarea asp-for="Bio" class="form-control"
+                                  rows="2"
+                                  placeholder="Présentez-vous en quelques mots..."></textarea>
+                        <span asp-validation-for="Bio" class="validation"></span>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="btn-register">
+                    Créer mon compte →
+                </button>
+            </form>
+
+            <div class="login-link">
+                En créant un compte, vous rejoignez la communauté SkillBridge.
+            </div>
+
+            <div class="form-bottom">
+                © 2026 SkillBridge · All rights reserved
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+        function togglePassword(id, button) {
+            const input = document.getElementById(id);
+
+            if (input.type === 'password') {
+                input.type = 'text';
+                button.textContent = 'Masquer';
+            } else {
+                input.type = 'password';
+                button.textContent = 'Afficher';
+            }
+        }
+    </script>
+</body>
+</html>

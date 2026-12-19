@@ -1,0 +1,79 @@
+@model SkillBridge.Models.ProjectTask
+@{
+    ViewData["Title"] = "Détails de la tâche";
+}
+
+<style>
+    .task-details{padding:28px 0;color:#202943}
+    .task-detail-card{background:white;border:1px solid #edf0f5;border-radius:18px;padding:30px;box-shadow:0 8px 28px rgba(31,45,80,.05)}
+    .detail-label{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:#8992a5;font-weight:700;margin-bottom:6px}
+    .detail-value{font-weight:600;color:#303b54;margin-bottom:22px}
+    .task-status{display:inline-block;padding:7px 12px;border-radius:20px;font-size:12px;font-weight:600}
+    .todo{background:#f0f1f5;color:#626d80}.doing{background:#fff2d9;color:#a66b00}.finished{background:#e3f7ed;color:#168454}
+</style>
+
+<div class="container task-details">
+    <div class="mb-4">
+        <div class="small text-uppercase fw-bold text-secondary mb-2">Gestion du travail</div>
+        <h2 class="fw-bold">Détails de la tâche</h2>
+        <p class="text-secondary">Consultez les informations et le suivi de cette tâche.</p>
+    </div>
+
+    <div class="task-detail-card">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+            <div>
+                <div class="small text-secondary mb-2">TÂCHE #@Model.TaskId</div>
+                <h3 class="fw-bold mb-0">@Model.Title</h3>
+            </div>
+            <div>
+                @if (Model.Status == "ToDo")
+                {
+                    <span class="task-status todo">À faire</span>
+                }
+                else if (Model.Status == "InProgress")
+                {
+                    <span class="task-status doing">En cours</span>
+                }
+                else if (Model.Status == "Done")
+                {
+                    <span class="task-status finished">Terminée</span>
+                }
+                else
+                {
+                    <span class="task-status todo">@Model.Status</span>
+                }
+            </div>
+        </div>
+
+        <hr class="mb-4" />
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="detail-label">Description</div>
+                <div class="detail-value">@(Model.Description ?? "Aucune description")</div>
+            </div>
+            <div class="col-md-6">
+                <div class="detail-label">Projet associé</div>
+                <div class="detail-value">@(Model.Project?.Title ?? "Aucun projet")</div>
+            </div>
+            <div class="col-md-6">
+                <div class="detail-label">Responsable</div>
+                <div class="detail-value">@(Model.AssignedUser?.FullName ?? "Non assigné")</div>
+            </div>
+            <div class="col-md-6">
+                <div class="detail-label">Date de création</div>
+                <div class="detail-value">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</div>
+            </div>
+            <div class="col-md-6">
+                <div class="detail-label">Date limite</div>
+                <div class="detail-value">@(Model.DueDate?.ToString("dd/MM/yyyy") ?? "Non définie")</div>
+            </div>
+        </div>
+
+        <hr />
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <a asp-action="Edit" asp-route-id="@Model.TaskId" class="btn btn-primary rounded-3 px-4">Modifier la tâche</a>
+            <a asp-action="Index" class="btn btn-light rounded-3 px-4">Retour à la liste</a>
+        </div>
+    </div>
+</div>

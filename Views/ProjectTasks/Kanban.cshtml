@@ -1,0 +1,546 @@
+
+@model IEnumerable<SkillBridge.Models.ProjectTask>
+
+@{
+    ViewData["Title"] = "Tableau Kanban";
+
+    var tasks = Model?.ToList() ?? new List<SkillBridge.Models.ProjectTask>();
+
+    var todoTasks = tasks.Where(t => t.Status == "ToDo").ToList();
+    var progressTasks = tasks.Where(t => t.Status == "InProgress").ToList();
+    var doneTasks = tasks.Where(t => t.Status == "Done").ToList();
+
+    bool canManage = User.IsInRole("Admin") || User.IsInRole("ProjectOwner");
+}
+
+<style>
+    .kanban-page {
+        padding: 25px;
+    }
+
+    .kanban-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        margin-bottom: 25px;
+    }
+
+    .kanban-header h1 {
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--text-primary, #1e293b);
+        margin-bottom: 5px;
+    }
+
+    .kanban-subtitle {
+        color: #94a3b8;
+        margin-top: 5px;
+    }
+
+    .kanban-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .kanban-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 11px 17px;
+        border-radius: 10px;
+        text-decoration: none;
+        font-weight: 650;
+        background: #6366f1;
+        color: white;
+        border: none;
+        transition: .2s;
+    }
+
+    .kanban-btn:hover {
+        background: #4f46e5;
+        color: white;
+    }
+
+    .kanban-btn.secondary {
+        background: #eef2ff;
+        color: #5559bd;
+    }
+
+    .kanban-btn.secondary:hover {
+        background: #e0e7ff;
+        color: #4338a8;
+    }
+
+    .kanban-help {
+        color: #94a3b8;
+        font-size: 13px;
+        margin: 15px 0 20px;
+        padding: 12px 15px;
+        background: #f8f9ff;
+        border: 1px solid #eceeff;
+        border-radius: 10px;
+    }
+
+    .kanban-board {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(250px, 1fr));
+        gap: 20px;
+        align-items: start;
+    }
+
+    .kanban-column {
+        background: var(--bg-secondary, #f1f5f9);
+        border-radius: 16px;
+        padding: 16px;
+        min-height: 450px;
+        border: 1px solid var(--border-color, #e2e8f0);
+        transition: background .2s, border .2s;
+    }
+
+    .kanban-column.drag-over {
+        outline: 2px dashed #6366f1;
+        background: rgba(99, 102, 241, .08);
+    }
+
+    .column-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 18px;
+    }
+
+    .column-title {
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--text-primary, #1e293b);
+    }
+
+    .column-count {
+        padding: 5px 10px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .todo-count {
+        background: #dbeafe;
+        color: #2563eb;
+    }
+
+    .progress-count {
+        background: #fef3c7;
+        color: #b45309;
+    }
+
+    .done-count {
+        background: #dcfce7;
+        color: #15803d;
+    }
+
+    .kanban-card {
+        background: var(--card-bg, white);
+        border: 1px solid var(--border-color, #e2e8f0);
+        border-radius: 13px;
+        padding: 17px;
+        margin-bottom: 13px;
+        cursor: grab;
+        box-shadow: 0 3px 10px rgba(0,0,0,.04);
+        transition: transform .2s, box-shadow .2s;
+    }
+
+    .kanban-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(0,0,0,.08);
+    }
+
+    .kanban-card.dragging {
+        opacity: .4;
+    }
+
+    .kanban-card h3 {
+        font-size: 15px;
+        font-weight: 750;
+        color: var(--text-primary, #1e293b);
+        margin-bottom: 9px;
+    }
+
+    .task-description {
+        font-size: 13px;
+        color: #94a3b8;
+        margin-bottom: 14px;
+        line-height: 1.5;
+    }
+
+    .task-meta {
+        font-size: 12px;
+        color: #64748b;
+        margin: 7px 0;
+        overflow-wrap: anywhere;
+    }
+
+    .task-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border-color, #e2e8f0);
+    }
+
+    .task-link {
+        text-decoration: none;
+        color: #6366f1;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .task-link:hover {
+        color: #4338ca;
+    }
+
+    .task-date {
+        font-size: 11px;
+        color: #94a3b8;
+        white-space: nowrap;
+    }
+
+    .empty-column {
+        text-align: center;
+        padding: 40px 10px;
+        color: #94a3b8;
+        font-size: 13px;
+    }
+
+    @@media(max-width: 900px) {
+        .kanban-board {
+            grid-template-columns: 1fr;
+        }
+
+        .kanban-page {
+            padding: 15px;
+        }
+    }
+
+    @@media(max-width: 500px) {
+        .kanban-header h1 {
+            font-size: 23px;
+        }
+
+        .kanban-actions {
+            width: 100%;
+        }
+
+        .kanban-btn {
+            flex: 1;
+        }
+    }
+</style>
+
+<div class="kanban-page">
+
+    <div class="kanban-header">
+        <div>
+            <h1>📋 Tableau Kanban</h1>
+            <p class="kanban-subtitle">
+                Organisez et suivez l'avancement de vos tâches.
+            </p>
+        </div>
+
+        <div class="kanban-actions">
+            <a asp-action="Index" class="kanban-btn secondary">
+                Liste des tâches
+            </a>
+
+            @if (canManage)
+            {
+                <a asp-action="Create" class="kanban-btn">
+                    + Nouvelle tâche
+                </a>
+            }
+        </div>
+    </div>
+
+    @if (canManage)
+    {
+        <p class="kanban-help">
+            💡 Glissez une carte vers une autre colonne pour modifier son statut.
+        </p>
+    }
+    else
+    {
+        <p class="kanban-help">
+            💡 Vous pouvez déplacer vos tâches assignées pour actualiser leur statut.
+        </p>
+    }
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <div class="kanban-board">
+
+        <!-- À FAIRE -->
+        <div class="kanban-column" data-status="ToDo">
+
+            <div class="column-header">
+                <span class="column-title">🔵 À faire</span>
+                <span class="column-count todo-count">
+                    @todoTasks.Count
+                </span>
+            </div>
+
+            <div class="kanban-dropzone">
+
+                @if (!todoTasks.Any())
+                {
+                    <div class="empty-column">
+                        Aucune tâche à faire.
+                    </div>
+                }
+
+                @foreach (var task in todoTasks)
+                {
+                    <div class="kanban-card"
+                         draggable="true"
+                         data-id="@task.TaskId">
+
+                        <h3>@task.Title</h3>
+
+                        <p class="task-description">
+                            @(string.IsNullOrWhiteSpace(task.Description)
+                                ? "Aucune description."
+                                : task.Description)
+                        </p>
+
+                        <div class="task-meta">
+                            📁 @(task.Project?.Title ?? "Projet non disponible")
+                        </div>
+
+                        <div class="task-meta">
+                            👤 @(task.AssignedUser?.FullName ?? "Non assignée")
+                        </div>
+
+                        <div class="task-footer">
+                            <a asp-action="Details"
+                               asp-route-id="@task.TaskId"
+                               class="task-link">
+                                Voir détails →
+                            </a>
+
+                            <span class="task-date">
+                                @(task.DueDate.HasValue
+                                    ? task.DueDate.Value.ToString("dd/MM/yyyy")
+                                    : "Sans échéance")
+                            </span>
+                        </div>
+                    </div>
+                }
+
+            </div>
+        </div>
+
+        <!-- EN COURS -->
+        <div class="kanban-column" data-status="InProgress">
+
+            <div class="column-header">
+                <span class="column-title">🟠 En cours</span>
+                <span class="column-count progress-count">
+                    @progressTasks.Count
+                </span>
+            </div>
+
+            <div class="kanban-dropzone">
+
+                @if (!progressTasks.Any())
+                {
+                    <div class="empty-column">
+                        Aucune tâche en cours.
+                    </div>
+                }
+
+                @foreach (var task in progressTasks)
+                {
+                    <div class="kanban-card"
+                         draggable="true"
+                         data-id="@task.TaskId">
+
+                        <h3>@task.Title</h3>
+
+                        <p class="task-description">
+                            @(string.IsNullOrWhiteSpace(task.Description)
+                                ? "Aucune description."
+                                : task.Description)
+                        </p>
+
+                        <div class="task-meta">
+                            📁 @(task.Project?.Title ?? "Projet non disponible")
+                        </div>
+
+                        <div class="task-meta">
+                            👤 @(task.AssignedUser?.FullName ?? "Non assignée")
+                        </div>
+
+                        <div class="task-footer">
+                            <a asp-action="Details"
+                               asp-route-id="@task.TaskId"
+                               class="task-link">
+                                Voir détails →
+                            </a>
+
+                            <span class="task-date">
+                                @(task.DueDate.HasValue
+                                    ? task.DueDate.Value.ToString("dd/MM/yyyy")
+                                    : "Sans échéance")
+                            </span>
+                        </div>
+                    </div>
+                }
+
+            </div>
+        </div>
+
+        <!-- TERMINÉES -->
+        <div class="kanban-column" data-status="Done">
+
+            <div class="column-header">
+                <span class="column-title">🟢 Terminées</span>
+                <span class="column-count done-count">
+                    @doneTasks.Count
+                </span>
+            </div>
+
+            <div class="kanban-dropzone">
+
+                @if (!doneTasks.Any())
+                {
+                    <div class="empty-column">
+                        Aucune tâche terminée.
+                    </div>
+                }
+
+                @foreach (var task in doneTasks)
+                {
+                    <div class="kanban-card"
+                         draggable="true"
+                         data-id="@task.TaskId">
+
+                        <h3>@task.Title</h3>
+
+                        <p class="task-description">
+                            @(string.IsNullOrWhiteSpace(task.Description)
+                                ? "Aucune description."
+                                : task.Description)
+                        </p>
+
+                        <div class="task-meta">
+                            📁 @(task.Project?.Title ?? "Projet non disponible")
+                        </div>
+
+                        <div class="task-meta">
+                            👤 @(task.AssignedUser?.FullName ?? "Non assignée")
+                        </div>
+
+                        <div class="task-footer">
+                            <a asp-action="Details"
+                               asp-route-id="@task.TaskId"
+                               class="task-link">
+                                Voir détails →
+                            </a>
+
+                            <span class="task-date">
+                                @(task.DueDate.HasValue
+                                    ? task.DueDate.Value.ToString("dd/MM/yyyy")
+                                    : "Sans échéance")
+                            </span>
+                        </div>
+                    </div>
+                }
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<form id="kanbanUpdateForm"
+      asp-action="UpdateStatus"
+      method="post"
+      style="display:none;">
+
+    @Html.AntiForgeryToken()
+
+    <input type="hidden" name="id" id="kanbanTaskId" />
+    <input type="hidden" name="status" id="kanbanTaskStatus" />
+
+</form>
+
+<script>
+    let draggedCard = null;
+
+    document.querySelectorAll(".kanban-card").forEach(card => {
+
+        card.addEventListener("dragstart", function () {
+            draggedCard = this;
+            this.classList.add("dragging");
+        });
+
+        card.addEventListener("dragend", function () {
+            this.classList.remove("dragging");
+            draggedCard = null;
+        });
+
+    });
+
+    document.querySelectorAll(".kanban-column").forEach(column => {
+
+        column.addEventListener("dragover", function (event) {
+            event.preventDefault();
+            this.classList.add("drag-over");
+        });
+
+        column.addEventListener("dragleave", function (event) {
+            if (!this.contains(event.relatedTarget)) {
+                this.classList.remove("drag-over");
+            }
+        });
+
+        column.addEventListener("drop", function (event) {
+            event.preventDefault();
+            this.classList.remove("drag-over");
+
+            if (!draggedCard)
+                return;
+
+            const taskId = draggedCard.dataset.id;
+            const newStatus = this.dataset.status;
+
+            const currentColumn = draggedCard.closest(".kanban-column");
+
+            if (currentColumn &&
+                currentColumn.dataset.status === newStatus) {
+                return;
+            }
+
+            document.getElementById("kanbanTaskId").value = taskId;
+            document.getElementById("kanbanTaskStatus").value = newStatus;
+
+            document.getElementById("kanbanUpdateForm").submit();
+        });
+
+    });
+</script>

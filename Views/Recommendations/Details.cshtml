@@ -1,0 +1,72 @@
+@model SkillBridge.Models.Recommendation
+@{
+    ViewData["Title"] = "Détails de la recommandation";
+}
+
+<style>
+    .rec-details{padding:28px 0;color:#202943}
+    .rec-detail-card{background:#fff;border:1px solid #edf0f5;border-radius:18px;padding:30px;box-shadow:0 8px 28px rgba(31,45,80,.05)}
+    .rec-detail-label{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:#8992a5;font-weight:700;margin-bottom:7px}
+    .rec-detail-value{font-weight:600;color:#303b54;margin-bottom:23px}
+    .rec-score{background:#e3f7ed;color:#168454;padding:8px 13px;border-radius:20px;font-weight:700;display:inline-block}
+    .rec-person{background:#f8f9fc;border:1px solid #edf0f5;border-radius:13px;padding:18px;height:100%}
+</style>
+
+<div class="container rec-details">
+    <div class="mb-4">
+        <div class="small text-uppercase fw-bold text-secondary mb-2">Communauté SkillBridge</div>
+        <h2 class="fw-bold">Détails de la recommandation</h2>
+        <p class="text-secondary">Consultez les informations de cette recommandation.</p>
+    </div>
+
+    <div class="rec-detail-card">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+            <div>
+                <div class="small text-secondary mb-2">RECOMMANDATION #@Model.RecommendationId</div>
+                <h3 class="fw-bold mb-0">Informations de recommandation</h3>
+            </div>
+            <span class="rec-score">@Model.MatchScore.ToString("0.##") % de correspondance</span>
+        </div>
+
+        <hr class="mb-4" />
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-6">
+                <div class="rec-person">
+                    <div class="rec-detail-label">Recommandé par</div>
+                    <div class="fw-bold fs-5">@(Model.User?.FullName ?? "Utilisateur inconnu")</div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="rec-person">
+                    <div class="rec-detail-label">Talent recommandé</div>
+                    <div class="fw-bold fs-5">@(Model.RecommendedUser?.FullName ?? "Utilisateur inconnu")</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="rec-detail-label">Score de correspondance</div>
+                <div class="rec-detail-value">@Model.MatchScore.ToString("0.##") %</div>
+            </div>
+            <div class="col-md-6">
+                <div class="rec-detail-label">Date de création</div>
+                <div class="rec-detail-value">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</div>
+            </div>
+            <div class="col-12">
+                <div class="rec-detail-label">Raison de la recommandation</div>
+                <div class="rec-detail-value">@(Model.Reason ?? "Aucune raison précisée")</div>
+            </div>
+        </div>
+
+        <hr />
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            @if (User.IsInRole("Admin") || Model.UserId.ToString() == User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value)
+            {
+                <a asp-action="Edit" asp-route-id="@Model.RecommendationId" class="btn btn-primary rounded-3 px-4">Modifier</a>
+            }
+            <a asp-action="Index" class="btn btn-light rounded-3 px-4">Retour à la liste</a>
+        </div>
+    </div>
+</div>

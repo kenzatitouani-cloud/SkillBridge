@@ -1,0 +1,67 @@
+﻿
+@model SkillBridge.Models.Skill
+
+@{
+    ViewData["Title"] = "Détails de la compétence";
+}
+
+<style>
+    .skill-details { max-width: 850px; margin: 25px auto; }
+    .skill-card { background: white; border: 1px solid #e8eaf2; border-radius: 20px; padding: 35px; box-shadow: 0 8px 30px rgba(30,41,59,.05); }
+    .skill-icon { width: 65px; height: 65px; display: grid; place-items: center; border-radius: 18px; background: #eef2ff; color: #5145cd; font-size: 28px; }
+    .skill-info { background: #f8f9fc; border: 1px solid #edf0f5; border-radius: 12px; padding: 17px; height: 100%; }
+    .skill-label { color: #98a2b3; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .6px; }
+    .skill-value { color: #263247; font-weight: 600; font-size: 16px; margin-top: 7px; }
+    .skill-primary-btn { background: #5145cd; color: white; border: 0; border-radius: 10px; padding: 11px 22px; font-weight: 600; }
+    .skill-primary-btn:hover { background: #4035b5; color: white; }
+</style>
+
+<div class="skill-details">
+    <div class="mb-4">
+        <div class="text-muted small mb-2">COMPÉTENCES / DÉTAILS</div>
+        <h2 class="fw-bold mb-2">Détails de la compétence</h2>
+        <p class="text-muted">Consultez les informations de cette compétence.</p>
+    </div>
+
+    <div class="skill-card">
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <div class="skill-icon"><i class="bi bi-lightbulb"></i></div>
+            <div>
+                <h4 class="fw-bold mb-1">@Model.Name</h4>
+                <span class="badge rounded-pill bg-primary-subtle text-primary">Compétence</span>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="skill-info">
+                    <div class="skill-label">Identifiant</div>
+                    <div class="skill-value">#@Model.SkillId</div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="skill-info">
+                    <div class="skill-label">Nom de la compétence</div>
+                    <div class="skill-value">@Model.Name</div>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="skill-info">
+                    <div class="skill-label">Catégorie</div>
+                    <div class="skill-value">
+                        @(string.IsNullOrWhiteSpace(Model.Category) ? "Non renseignée" : Model.Category)
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mt-4 pt-3 border-top">
+            <a asp-action="Edit" asp-route-id="@Model.SkillId" class="skill-primary-btn text-decoration-none">
+                <i class="bi bi-pencil-square me-1"></i> Modifier
+            </a>
+            <a asp-action="Index" class="btn btn-light border rounded-3 px-4 py-2">
+                Retour à la liste
+            </a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,292 @@
+﻿
+@model SkillBridge.Models.Project
+
+@{
+    ViewData["Title"] = "Supprimer un projet";
+}
+
+<style>
+    .delete-page {
+        padding: 35px 34px;
+        color: #26324b;
+        animation: deleteFade .4s ease;
+    }
+
+    @@keyframes deleteFade {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .delete-eyebrow {
+        color: #8993aa;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+
+    .delete-title {
+        color: #25314b;
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: -.8px;
+        margin: 0;
+    }
+
+    .delete-subtitle {
+        color: #929bb0;
+        font-size: 14px;
+        margin-top: 7px;
+    }
+
+    .delete-card {
+        max-width: 680px;
+        margin: 28px auto;
+        padding: 35px;
+        background: white;
+        border: 1px solid #edf0f6;
+        border-radius: 20px;
+        box-shadow: 0 8px 30px rgba(36,49,78,.045);
+        text-align: center;
+    }
+
+    .delete-icon {
+        width: 70px;
+        height: 70px;
+        display: grid;
+        place-items: center;
+        margin: 0 auto 20px;
+        border-radius: 22px;
+        background: #fff0f0;
+        color: #df626d;
+        font-size: 30px;
+    }
+
+    .delete-question {
+        color: #303c56;
+        font-size: 20px;
+        font-weight: 800;
+        margin-bottom: 10px;
+    }
+
+    .delete-description {
+        color: #929bb0;
+        font-size: 13px;
+        line-height: 1.7;
+        margin-bottom: 25px;
+    }
+
+    .delete-warning {
+        padding: 13px 15px;
+        margin-bottom: 24px;
+        border: 1px solid #f5dfe2;
+        border-radius: 11px;
+        background: #fff7f7;
+        color: #b85a65;
+        font-size: 12px;
+        line-height: 1.6;
+        text-align: left;
+    }
+
+    .delete-project-info {
+        padding: 20px;
+        margin-bottom: 25px;
+        border: 1px solid #eef0f5;
+        border-radius: 13px;
+        background: #fafbfe;
+        text-align: left;
+    }
+
+    .delete-project-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 17px;
+    }
+
+    .delete-project-icon {
+        width: 43px;
+        height: 43px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        background: #eeefff;
+        color: #5967d9;
+        font-size: 20px;
+    }
+
+    .delete-project-name {
+        color: #35415b;
+        font-size: 15px;
+        font-weight: 800;
+        overflow-wrap: anywhere;
+    }
+
+    .delete-project-id {
+        color: #9aa3b5;
+        font-size: 11px;
+        margin-top: 4px;
+    }
+
+    .delete-info-row {
+        display: flex;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 11px 0;
+        border-top: 1px solid #edf0f5;
+        font-size: 12px;
+    }
+
+    .delete-info-label {
+        color: #929bb0;
+        font-weight: 600;
+    }
+
+    .delete-info-value {
+        color: #46516a;
+        font-weight: 700;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .delete-status {
+        display: inline-block;
+        padding: 5px 10px;
+        border-radius: 20px;
+        background: #eeefff;
+        color: #5967c9;
+        font-size: 10px;
+        font-weight: 800;
+    }
+
+    .delete-actions {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .delete-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 20px;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+        text-decoration: none;
+        transition: .2s ease;
+    }
+
+    .delete-btn-danger {
+        border: none;
+        background: #df626d;
+        color: white;
+    }
+
+    .delete-btn-danger:hover {
+        background: #c94b59;
+        transform: translateY(-1px);
+    }
+
+    .delete-btn-cancel {
+        border: 1px solid #e7eaf1;
+        background: white;
+        color: #68738b;
+    }
+
+    .delete-btn-cancel:hover {
+        background: #f7f8fc;
+        color: #303c56;
+    }
+
+    @@media (max-width: 600px) {
+        .delete-page { padding: 20px 14px; }
+        .delete-card { padding: 23px 17px; }
+        .delete-title { font-size: 24px; }
+        .delete-actions > * { flex: 1; }
+    }
+</style>
+
+<div class="delete-page">
+
+    <div class="delete-eyebrow">Projets / Suppression</div>
+    <h1 class="delete-title">Supprimer un projet</h1>
+    <p class="delete-subtitle">
+        Vérifiez les informations avant de confirmer cette action.
+    </p>
+
+    <div class="delete-card">
+
+        <div class="delete-icon">⚠</div>
+
+        <h2 class="delete-question">
+            Êtes-vous sûr de vouloir supprimer ce projet ?
+        </h2>
+
+        <p class="delete-description">
+            Cette action peut être irréversible. Vérifiez les informations
+            du projet avant de continuer.
+        </p>
+
+        <div class="delete-warning">
+            <strong>Attention :</strong>
+            la suppression peut également être bloquée si ce projet
+            possède des éléments associés dans la base de données.
+        </div>
+
+        <div class="delete-project-info">
+
+            <div class="delete-project-header">
+                <div class="delete-project-icon">▦</div>
+                <div>
+                    <div class="delete-project-name">@Model.Title</div>
+                    <div class="delete-project-id">
+                        Référence #@Model.ProjectId
+                    </div>
+                </div>
+            </div>
+
+            <div class="delete-info-row">
+                <span class="delete-info-label">Description</span>
+                <span class="delete-info-value">
+                    @(string.IsNullOrWhiteSpace(Model.Description)
+                        ? "Non renseignée"
+                        : Model.Description)
+                </span>
+            </div>
+
+            <div class="delete-info-row">
+                <span class="delete-info-label">Propriétaire</span>
+                <span class="delete-info-value">
+                    @(Model.Owner?.FullName ?? "Non défini")
+                </span>
+            </div>
+
+            <div class="delete-info-row">
+                <span class="delete-info-label">Statut</span>
+                <span class="delete-info-value">
+                    <span class="delete-status">@Model.Status</span>
+                </span>
+            </div>
+
+        </div>
+
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="ProjectId" />
+
+            <div class="delete-actions">
+                <button type="submit" class="delete-btn delete-btn-danger">
+                    Confirmer la suppression
+                </button>
+
+                <a asp-action="Index" class="delete-btn delete-btn-cancel">
+                    Annuler
+                </a>
+            </div>
+        </form>
+
+    </div>
+</div>

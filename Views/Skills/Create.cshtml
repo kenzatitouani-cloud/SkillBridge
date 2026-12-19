@@ -1,0 +1,63 @@
+﻿
+@model SkillBridge.Models.Skill
+
+@{
+    ViewData["Title"] = "Ajouter une compétence";
+}
+
+<style>
+    .skill-form-page { max-width: 850px; margin: 25px auto; }
+    .skill-form-card { background: white; border: 1px solid #e8eaf2; border-radius: 20px; padding: 35px; box-shadow: 0 8px 30px rgba(30,41,59,.05); }
+    .skill-form-icon { width: 55px; height: 55px; display: grid; place-items: center; border-radius: 16px; background: #eef2ff; color: #5145cd; font-size: 25px; margin-bottom: 18px; }
+    .skill-form-card .form-control { border: 1px solid #e2e5ed; border-radius: 10px; padding: 12px 14px; }
+    .skill-form-card .form-control:focus { border-color: #7770e8; box-shadow: 0 0 0 3px rgba(99,91,213,.12); }
+    .skill-form-card .form-label { font-weight: 600; color: #344054; margin-bottom: 8px; }
+    .skill-form-hint { color: #98a2b3; font-size: 12px; margin-top: 6px; }
+    .skill-primary-btn { background: #5145cd; color: white; border: 0; border-radius: 10px; padding: 11px 22px; font-weight: 600; }
+    .skill-primary-btn:hover { background: #4035b5; color: white; }
+</style>
+
+<div class="skill-form-page">
+    <div class="mb-4">
+        <div class="text-muted small mb-2">COMPÉTENCES / AJOUT</div>
+        <h2 class="fw-bold mb-2">Ajouter une compétence</h2>
+        <p class="text-muted">Enrichissez le catalogue de compétences de SkillBridge.</p>
+    </div>
+
+    <div class="skill-form-card">
+        <div class="skill-form-icon"><i class="bi bi-lightbulb"></i></div>
+        <h4 class="fw-bold">Informations de la compétence</h4>
+        <p class="text-muted small mb-4">Renseignez les informations ci-dessous.</p>
+
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger rounded-3"></div>
+
+            <div class="mb-4">
+                <label asp-for="Name" class="form-label">Nom de la compétence</label>
+                <input asp-for="Name" class="form-control" placeholder="Ex : C#, Java, Python..." />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+                <div class="skill-form-hint">Choisissez un nom clair et précis.</div>
+            </div>
+
+            <div class="mb-4">
+                <label asp-for="Category" class="form-label">Catégorie</label>
+                <input asp-for="Category" class="form-control" placeholder="Ex : Programmation, Réseau, Design..." />
+                <span asp-validation-for="Category" class="text-danger small"></span>
+                <div class="skill-form-hint">Exemple : Développement, Base de données, Cloud...</div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 pt-3 border-top">
+                <button type="submit" class="skill-primary-btn">
+                    <i class="bi bi-check-lg me-1"></i> Enregistrer
+                </button>
+                <a asp-action="Index" class="btn btn-light border rounded-3 px-4 py-2">
+                    Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

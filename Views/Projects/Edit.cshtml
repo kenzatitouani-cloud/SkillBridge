@@ -1,0 +1,500 @@
+﻿
+@model SkillBridge.Models.Project
+
+@{
+    ViewData["Title"] = "Modifier un projet";
+    bool isAdmin = User.IsInRole("Admin");
+}
+
+<style>
+    .project-form-page {
+        padding: 30px 34px;
+        color: #26324b;
+        animation: projectFormFade .4s ease;
+    }
+
+    @@keyframes projectFormFade {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .project-form-heading { margin-bottom: 25px; }
+
+    .project-form-eyebrow {
+        color: #8993aa;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+
+    .project-form-title {
+        color: #25314b;
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: -.8px;
+        margin: 0;
+    }
+
+    .project-form-subtitle {
+        color: #929bb0;
+        font-size: 14px;
+        margin-top: 7px;
+    }
+
+    .project-form-card {
+        max-width: 1050px;
+        background: white;
+        border: 1px solid #edf0f6;
+        border-radius: 18px;
+        padding: 30px;
+        box-shadow: 0 5px 22px rgba(36,49,78,.035);
+    }
+
+    .form-section {
+        padding-bottom: 25px;
+        margin-bottom: 25px;
+        border-bottom: 1px solid #f0f2f7;
+    }
+
+    .form-section:last-of-type {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+
+    .project-form-card-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 23px;
+    }
+
+    .project-form-icon {
+        width: 46px;
+        height: 46px;
+        display: grid;
+        place-items: center;
+        border-radius: 14px;
+        background: #fff4e6;
+        color: #c18737;
+        font-size: 21px;
+        flex-shrink: 0;
+    }
+
+    .project-form-section-title {
+        color: #303c56;
+        font-size: 16px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .project-form-section-caption {
+        color: #9aa3b5;
+        font-size: 12px;
+        margin-top: 4px;
+    }
+
+    .project-form-group { margin-bottom: 19px; }
+
+    .project-form-label {
+        display: block;
+        color: #45516b;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .project-form-control {
+        display: block;
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid #e7eaf1;
+        border-radius: 10px;
+        background: #fcfcfe;
+        color: #303c56;
+        font-size: 13px;
+        outline: none;
+        box-shadow: none;
+        transition: .2s ease;
+    }
+
+    .project-form-control:focus {
+        background: white;
+        border-color: #8791e8;
+        box-shadow: 0 0 0 3px rgba(89,103,217,.10);
+    }
+
+    .project-form-control::placeholder { color: #b0b7c5; }
+
+    textarea.project-form-control {
+        resize: vertical;
+        min-height: 105px;
+    }
+
+    .project-form-validation {
+        color: #c65d69;
+        font-size: 11px;
+        margin-top: 6px;
+        display: block;
+    }
+
+    .project-form-summary {
+        padding: 13px 15px;
+        margin-bottom: 22px;
+        border-radius: 10px;
+        background: #fff5f5;
+        border: 1px solid #f5dfe2;
+        color: #b84e5b;
+        font-size: 12px;
+    }
+
+    .finance-notice {
+        padding: 13px 15px;
+        border-radius: 10px;
+        background: #f4f5ff;
+        border: 1px solid #e6e8ff;
+        color: #5967b5;
+        font-size: 12px;
+        margin-bottom: 20px;
+    }
+
+    .project-form-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-top: 22px;
+        margin-top: 8px;
+        border-top: 1px solid #f0f2f7;
+        flex-wrap: wrap;
+    }
+
+    .project-form-submit {
+        border: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 20px;
+        border-radius: 10px;
+        background: #5967d9;
+        color: white;
+        font-size: 12px;
+        font-weight: 800;
+        cursor: pointer;
+        transition: .2s ease;
+    }
+
+    .project-form-submit:hover {
+        background: #4654c5;
+        color: white;
+        transform: translateY(-1px);
+    }
+
+    .project-form-cancel {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 18px;
+        border: 1px solid #e7eaf1;
+        border-radius: 10px;
+        color: #68738b;
+        background: white;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: .2s ease;
+    }
+
+    .project-form-cancel:hover {
+        background: #f7f8fc;
+        color: #303c56;
+    }
+
+    @@media (max-width: 768px) {
+        .project-form-page { padding: 20px 14px; }
+        .project-form-card { padding: 20px; }
+        .project-form-title { font-size: 24px; }
+        .project-form-actions > * { flex: 1; }
+    }
+</style>
+
+<div class="project-form-page">
+
+    <div class="project-form-heading">
+        <div class="project-form-eyebrow">Projets / Modification</div>
+        <h1 class="project-form-title">Modifier le projet</h1>
+        <p class="project-form-subtitle">
+            Mettez à jour la planification, les objectifs et les informations de votre projet SkillBridge.
+        </p>
+    </div>
+
+    <div class="project-form-card">
+
+        <form asp-action="Edit"
+              asp-route-id="@Model.ProjectId"
+              method="post">
+
+            <input type="hidden" asp-for="ProjectId" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="project-form-summary"></div>
+
+            <!-- SECTION 1 : INFORMATIONS GENERALES -->
+            <div class="form-section">
+
+                <div class="project-form-card-header">
+                    <div class="project-form-icon">📋</div>
+                    <div>
+                        <h2 class="project-form-section-title">Informations générales</h2>
+                        <div class="project-form-section-caption">
+                            Modifiez les informations principales du projet.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="project-form-group">
+                    <label asp-for="Title" class="project-form-label">
+                        Titre du projet *
+                    </label>
+                    <input asp-for="Title"
+                           class="project-form-control" />
+                    <span asp-validation-for="Title"
+                          class="project-form-validation"></span>
+                </div>
+
+                <div class="project-form-group">
+                    <label asp-for="Description" class="project-form-label">
+                        Description *
+                    </label>
+                    <textarea asp-for="Description"
+                              class="project-form-control"
+                              rows="5"></textarea>
+                    <span asp-validation-for="Description"
+                          class="project-form-validation"></span>
+                </div>
+
+                @if (isAdmin)
+                {
+                    <div class="project-form-group">
+                        <label asp-for="OwnerId" class="project-form-label">
+                            Propriétaire du projet
+                        </label>
+
+                        <select asp-for="OwnerId"
+                                asp-items="ViewBag.OwnerId"
+                                class="project-form-control">
+                            <option value="">-- Sélectionner un utilisateur --</option>
+                        </select>
+
+                        <span asp-validation-for="OwnerId"
+                              class="project-form-validation"></span>
+                    </div>
+                }
+                else
+                {
+                    <div class="finance-notice">
+                        🔒 Vous modifiez votre propre projet. Le propriétaire ne peut pas être changé.
+                    </div>
+                }
+            </div>
+
+            <!-- SECTION 2 : PLANIFICATION -->
+            <div class="form-section">
+
+                <div class="project-form-card-header">
+                    <div class="project-form-icon">📅</div>
+                    <div>
+                        <h2 class="project-form-section-title">Planification</h2>
+                        <div class="project-form-section-caption">
+                            Gérez les dates et le statut du projet.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-6">
+                        <div class="project-form-group">
+                            <label asp-for="StartDate" class="project-form-label">
+                                Date de début
+                            </label>
+                            <input asp-for="StartDate"
+                                   type="date"
+                                   class="project-form-control" />
+                            <span asp-validation-for="StartDate"
+                                  class="project-form-validation"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="project-form-group">
+                            <label asp-for="EndDate" class="project-form-label">
+                                Date de fin prévue
+                            </label>
+                            <input asp-for="EndDate"
+                                   type="date"
+                                   class="project-form-control" />
+                            <span asp-validation-for="EndDate"
+                                  class="project-form-validation"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="project-form-group">
+                            <label asp-for="Deadline" class="project-form-label">
+                                Date limite de livraison
+                            </label>
+                            <input asp-for="Deadline"
+                                   type="date"
+                                   class="project-form-control" />
+                            <span asp-validation-for="Deadline"
+                                  class="project-form-validation"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="project-form-group">
+                            <label asp-for="Status" class="project-form-label">
+                                Statut
+                            </label>
+                            <select asp-for="Status" class="project-form-control">
+                                <option value="Open">Ouvert</option>
+                                <option value="In Progress">En cours</option>
+                                <option value="Completed">Terminé</option>
+                            </select>
+                            <span asp-validation-for="Status"
+                                  class="project-form-validation"></span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- SECTION 3 : OBJECTIFS ET LIVRABLES -->
+            <div class="form-section">
+
+                <div class="project-form-card-header">
+                    <div class="project-form-icon">🎯</div>
+                    <div>
+                        <h2 class="project-form-section-title">Objectifs et livrables</h2>
+                        <div class="project-form-section-caption">
+                            Définissez les résultats attendus.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="project-form-group">
+                    <label asp-for="Objectives" class="project-form-label">
+                        Objectifs
+                    </label>
+                    <textarea asp-for="Objectives"
+                              class="project-form-control"
+                              rows="4"
+                              placeholder="Décrivez les objectifs du projet..."></textarea>
+                    <span asp-validation-for="Objectives"
+                          class="project-form-validation"></span>
+                </div>
+
+                <div class="project-form-group">
+                    <label asp-for="Deliverables" class="project-form-label">
+                        Livrables attendus
+                    </label>
+                    <textarea asp-for="Deliverables"
+                              class="project-form-control"
+                              rows="4"
+                              placeholder="Listez les livrables attendus..."></textarea>
+                    <span asp-validation-for="Deliverables"
+                          class="project-form-validation"></span>
+                </div>
+
+            </div>
+
+            <!-- SECTION 4 : INFORMATIONS FINANCIERES -->
+            <div class="form-section">
+
+                <div class="project-form-card-header">
+                    <div class="project-form-icon">💰</div>
+                    <div>
+                        <h2 class="project-form-section-title">Budget et honoraires</h2>
+                        <div class="project-form-section-caption">
+                            Gérez les informations financières du projet.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="finance-notice">
+                    🔒 Informations financières confidentielles : leur consultation doit être réservée aux personnes autorisées.
+                </div>
+
+                <div class="row">
+
+                    <div class="col-md-6">
+                        <div class="project-form-group">
+                            <label asp-for="EstimatedBudget" class="project-form-label">
+                                Budget estimé (DH)
+                            </label>
+                            <input asp-for="EstimatedBudget"
+                                   type="number"
+                                   min="0"
+                                   max="100000000"
+                                   step="0.01"
+                                   class="project-form-control"
+                                   placeholder="Ex : 15000.00" />
+                            <span asp-validation-for="EstimatedBudget"
+                                  class="project-form-validation"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="project-form-group">
+                            <label asp-for="AgreedFees" class="project-form-label">
+                                Honoraires convenus (DH)
+                            </label>
+                            <input asp-for="AgreedFees"
+                                   type="number"
+                                   min="0"
+                                   max="100000000"
+                                   step="0.01"
+                                   class="project-form-control"
+                                   placeholder="Ex : 8000.00" />
+                            <span asp-validation-for="AgreedFees"
+                                  class="project-form-validation"></span>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="project-form-group">
+                    <label asp-for="PaymentTerms" class="project-form-label">
+                        Conditions de paiement
+                    </label>
+                    <textarea asp-for="PaymentTerms"
+                              class="project-form-control"
+                              rows="3"
+                              placeholder="Ex : 30 % au démarrage, 40 % à la livraison intermédiaire..."></textarea>
+                    <span asp-validation-for="PaymentTerms"
+                          class="project-form-validation"></span>
+                </div>
+
+            </div>
+
+            <!-- ACTIONS -->
+            <div class="project-form-actions">
+
+                <button type="submit" class="project-form-submit">
+                    ✓ Enregistrer les modifications
+                </button>
+
+                <a asp-action="Index" class="project-form-cancel">
+                    Retour
+                </a>
+
+            </div>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

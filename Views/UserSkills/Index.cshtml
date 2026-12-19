@@ -1,0 +1,475 @@
+@model IEnumerable<SkillBridge.Models.UserSkill>
+
+@{
+    ViewData["Title"] = "Compétences des utilisateurs";
+
+    var items = Model?.ToList() ?? new List<SkillBridge.Models.UserSkill>();
+    bool isAdmin = User.IsInRole("Admin");
+}
+
+<style>
+    .us-page {
+        max-width: 1250px;
+        margin: auto;
+        padding: 28px 15px 50px;
+    }
+
+    .us-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin-bottom: 28px;
+    }
+
+    .us-eyebrow {
+        color: #7167d8;
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 1.3px;
+    }
+
+    .us-header h1 {
+        color: #25314a;
+        font-size: 30px;
+        font-weight: 750;
+        margin: 8px 0;
+    }
+
+    .us-header p {
+        color: #8992a5;
+        margin: 0;
+    }
+
+    .us-add {
+        background: #6658d3;
+        color: white;
+        border-radius: 10px;
+        padding: 12px 18px;
+        text-decoration: none;
+        font-weight: 650;
+        transition: .2s;
+    }
+
+    .us-add:hover {
+        background: #5144b7;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .us-card {
+        background: white;
+        border: 1px solid #e9edf5;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 25px rgba(30,41,59,.04);
+    }
+
+    .us-card-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding: 22px 24px;
+        border-bottom: 1px solid #edf0f5;
+    }
+
+    .us-card-head h4 {
+        color: #25314a;
+        font-size: 17px;
+        font-weight: 750;
+        margin: 0;
+    }
+
+    .us-count {
+        background: #edf3ff;
+        color: #4269a8;
+        border-radius: 20px;
+        padding: 8px 13px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .us-search {
+        width: 100%;
+        max-width: 340px;
+        padding: 11px 14px;
+        border: 1px solid #e5e8f0;
+        border-radius: 9px;
+        outline: none;
+        color: #303b53;
+        font-size: 13px;
+    }
+
+    .us-search:focus {
+        border-color: #8175e5;
+        box-shadow: 0 0 0 3px rgba(102,88,211,.10);
+    }
+
+    .us-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .us-table {
+        width: 100%;
+        min-width: 750px;
+        border-collapse: collapse;
+    }
+
+    .us-table th {
+        background: #f8f9fc;
+        color: #8992a5;
+        padding: 17px 20px;
+        text-align: left;
+        font-size: 11px;
+        letter-spacing: .7px;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    .us-table td {
+        padding: 17px 20px;
+        border-top: 1px solid #f0f1f5;
+        color: #4d5870;
+        vertical-align: middle;
+    }
+
+    .us-table tbody tr {
+        transition: .2s;
+    }
+
+    .us-table tbody tr:hover {
+        background: #fafaff;
+    }
+
+    .us-user {
+        color: #303b53;
+        font-weight: 700;
+    }
+
+    .us-skill {
+        color: #4d5870;
+        font-weight: 650;
+    }
+
+    .us-category {
+        display: inline-block;
+        background: #eef3ff;
+        color: #4968a8;
+        padding: 6px 10px;
+        border-radius: 7px;
+        font-size: 11px;
+        font-weight: 650;
+    }
+
+    .us-level {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .us-beginner {
+        background: #fff3d9;
+        color: #a36b13;
+    }
+
+    .us-intermediate {
+        background: #e6efff;
+        color: #3472c5;
+    }
+
+    .us-advanced {
+        background: #e1f3eb;
+        color: #27845a;
+    }
+
+    .us-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        white-space: nowrap;
+    }
+
+    .us-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 9px 12px;
+        border-radius: 8px;
+        text-decoration: none !important;
+        font-size: 12px;
+        font-weight: 700;
+        border: 1px solid transparent;
+        transition: .2s;
+    }
+
+    .us-action:hover {
+        transform: translateY(-2px);
+        filter: brightness(.96);
+    }
+
+    .us-details {
+        background: #edf4ff;
+        color: #4269a8 !important;
+        border-color: #dce9ff;
+    }
+
+    .us-edit {
+        background: #f0edff;
+        color: #6658d3 !important;
+        border-color: #e2ddff;
+    }
+
+    .us-delete {
+        background: #fff0f0;
+        color: #c04444 !important;
+        border-color: #ffdddd;
+    }
+
+    .us-empty {
+        text-align: center;
+        padding: 55px 20px;
+        color: #8992a5;
+    }
+
+    .us-empty-icon {
+        font-size: 38px;
+        color: #aaa3ed;
+    }
+
+    .us-empty h5 {
+        color: #303b53;
+        font-weight: 700;
+        margin-top: 15px;
+    }
+
+    .us-alert {
+        padding: 13px 17px;
+        border-radius: 10px;
+        margin-bottom: 18px;
+        font-size: 13px;
+    }
+
+    .us-no-results {
+        display: none;
+        text-align: center;
+        padding: 30px;
+        color: #8992a5;
+    }
+
+    @@media(max-width: 650px) {
+        .us-page {
+            padding: 20px 10px;
+        }
+
+        .us-header h1 {
+            font-size: 24px;
+        }
+
+        .us-card-head {
+            padding: 18px;
+        }
+
+        .us-search {
+            max-width: 100%;
+        }
+    }
+</style>
+
+<div class="us-page">
+
+    <div class="us-header">
+        <div>
+            <div class="us-eyebrow">GESTION DES PROFILS</div>
+            <h1>Compétences des utilisateurs</h1>
+            <p>
+                Gérez les compétences et les niveaux de maîtrise
+                @(isAdmin ? "de tous les membres." : "de votre profil.").
+            </p>
+        </div>
+
+        <a asp-action="Create" class="us-add">
+            + Ajouter une compétence
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success us-alert">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger us-alert">
+            @TempData["Error"]
+        </div>
+    }
+
+    <div class="us-card">
+
+        <div class="us-card-head">
+            <div>
+                <h4>Compétences enregistrées</h4>
+                <span class="us-count">
+                    @items.Count association(s)
+                </span>
+            </div>
+
+            <input type="text"
+                   id="usSearch"
+                   class="us-search"
+                   placeholder="Rechercher une compétence..." />
+        </div>
+
+        @if (!items.Any())
+        {
+            <div class="us-empty">
+                <div class="us-empty-icon">✦</div>
+                <h5>Aucune compétence enregistrée</h5>
+                <p>
+                    Ajoutez vos compétences pour enrichir votre profil.
+                </p>
+
+                <a asp-action="Create" class="us-add">
+                    + Ajouter une compétence
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="us-table-wrap">
+                <table class="us-table">
+                    <thead>
+                        <tr>
+                            @if (isAdmin)
+                            {
+                                <th>Utilisateur</th>
+                            }
+
+                            <th>Compétence</th>
+                            <th>Catégorie</th>
+                            <th>Niveau de maîtrise</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="usTableBody">
+
+                        @foreach (var item in items)
+                        {
+                            <tr class="us-row">
+                                @if (isAdmin)
+                                {
+                                    <td class="us-user">
+                                        @(item.User?.FullName ?? "Inconnu")
+                                    </td>
+                                }
+
+                                <td class="us-skill">
+                                    @(item.Skill?.Name ?? "Inconnue")
+                                </td>
+
+                                <td>
+                                    <span class="us-category">
+                                        @(item.Skill?.Category ?? "Non renseignée")
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @if (item.Level == "Advanced")
+                                    {
+                                        <span class="us-level us-advanced">
+                                            Avancé
+                                        </span>
+                                    }
+                                    else if (item.Level == "Intermediate")
+                                    {
+                                        <span class="us-level us-intermediate">
+                                            Intermédiaire
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="us-level us-beginner">
+                                            Débutant
+                                        </span>
+                                    }
+                                </td>
+
+                                <td>
+                                    <div class="us-actions">
+
+                                        <a asp-action="Details"
+                                           asp-route-userId="@item.UserId"
+                                           asp-route-skillId="@item.SkillId"
+                                           class="us-action us-details">
+                                            Détails
+                                        </a>
+
+                                        <a asp-action="Edit"
+                                           asp-route-userId="@item.UserId"
+                                           asp-route-skillId="@item.SkillId"
+                                           class="us-action us-edit">
+                                            Modifier
+                                        </a>
+
+                                        <a asp-action="Delete"
+                                           asp-route-userId="@item.UserId"
+                                           asp-route-skillId="@item.SkillId"
+                                           class="us-action us-delete">
+                                            Supprimer
+                                        </a>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <div id="usNoResults" class="us-no-results">
+                    Aucune compétence ne correspond à votre recherche.
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const search = document.getElementById("usSearch");
+        const rows = document.querySelectorAll(".us-row");
+        const noResults = document.getElementById("usNoResults");
+
+        if (!search) return;
+
+        search.addEventListener("input", function () {
+            const value = this.value.toLowerCase().trim();
+            let visibleCount = 0;
+
+            rows.forEach(function (row) {
+                const text = row.textContent.toLowerCase();
+                const visible = text.includes(value);
+
+                row.style.display = visible ? "" : "none";
+
+                if (visible) {
+                    visibleCount++;
+                }
+            });
+
+            if (noResults) {
+                noResults.style.display =
+                    visibleCount === 0 ? "block" : "none";
+            }
+        });
+    });
+</script>

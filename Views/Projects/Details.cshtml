@@ -1,0 +1,494 @@
+﻿
+@model SkillBridge.Models.Project
+
+@{
+    ViewData["Title"] = "Détails du projet";
+
+    var statusClass = Model.Status switch
+    {
+        "Open" => "status-open",
+        "In Progress" => "status-progress",
+        "Completed" => "status-completed",
+        _ => "status-default"
+    };
+
+    var currentUserId = User.FindFirst(
+        System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+    bool isOwner = int.TryParse(currentUserId, out var parsedUserId)
+                   && Model.OwnerId == parsedUserId;
+
+    bool canSeeFinancialInfo = User.IsInRole("Admin") || isOwner;
+
+    bool canEdit = User.IsInRole("Admin") ||
+                   (User.IsInRole("ProjectOwner") && isOwner);
+}
+
+<style>
+    .project-details-page {
+        padding: 30px 34px;
+        color: #26324b;
+        animation: detailsFade .4s ease;
+    }
+
+    @@keyframes detailsFade {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .details-eyebrow {
+        color: #8993aa;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+
+    .details-title {
+        color: #25314b;
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: -.8px;
+        margin: 0;
+    }
+
+    .details-subtitle {
+        color: #929bb0;
+        font-size: 14px;
+        margin-top: 7px;
+    }
+
+    .details-card {
+        max-width: 1100px;
+        margin-top: 25px;
+        padding: 30px;
+        background: white;
+        border: 1px solid #edf0f6;
+        border-radius: 18px;
+        box-shadow: 0 5px 22px rgba(36,49,78,.035);
+    }
+
+    .details-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 15px;
+        padding-bottom: 25px;
+        border-bottom: 1px solid #f0f2f7;
+        flex-wrap: wrap;
+    }
+
+    .details-project-identity {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .details-project-icon {
+        width: 54px;
+        height: 54px;
+        border-radius: 15px;
+        display: grid;
+        place-items: center;
+        background: #eeefff;
+        color: #5967d9;
+        font-size: 24px;
+        flex-shrink: 0;
+    }
+
+    .details-project-name {
+        font-size: 19px;
+        font-weight: 800;
+        color: #303c56;
+        margin: 0 0 6px;
+        overflow-wrap: anywhere;
+    }
+
+    .details-project-id {
+        font-size: 11px;
+        color: #9aa3b5;
+    }
+
+    .details-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 13px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .status-open { color: #248b65; background: #e8f7f0; }
+    .status-progress { color: #a77920; background: #fff5df; }
+    .status-completed { color: #5967c9; background: #eeefff; }
+    .status-default { color: #68738b; background: #f0f2f6; }
+
+    .details-section {
+        margin-top: 27px;
+    }
+
+    .details-section-heading {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 15px;
+    }
+
+    .details-section-icon {
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        border-radius: 10px;
+        background: #f0f1ff;
+        color: #5967d9;
+        font-size: 15px;
+    }
+
+    .details-section-title {
+        font-size: 14px;
+        font-weight: 800;
+        color: #46516a;
+        margin: 0;
+    }
+
+    .details-description {
+        padding: 17px;
+        background: #fafbfe;
+        border: 1px solid #eef0f5;
+        border-radius: 12px;
+        color: #69758d;
+        font-size: 13px;
+        line-height: 1.8;
+        white-space: pre-line;
+        overflow-wrap: anywhere;
+        min-height: 75px;
+    }
+
+    .details-info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+
+    .details-info-item {
+        padding: 17px;
+        border: 1px solid #eef0f5;
+        border-radius: 12px;
+        background: white;
+        min-width: 0;
+    }
+
+    .details-info-label {
+        color: #9aa3b5;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: .7px;
+        text-transform: uppercase;
+        margin-bottom: 9px;
+    }
+
+    .details-info-value {
+        color: #35415b;
+        font-size: 13px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+        white-space: pre-line;
+        line-height: 1.6;
+    }
+
+    .details-owner {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+    }
+
+    .details-owner-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: #f0edff;
+        color: #7461c8;
+        font-size: 12px;
+        font-weight: 800;
+        flex-shrink: 0;
+    }
+
+    .details-finance-notice {
+        padding: 13px 15px;
+        border-radius: 10px;
+        background: #f4f5ff;
+        border: 1px solid #e6e8ff;
+        color: #5967b5;
+        font-size: 12px;
+        margin-bottom: 15px;
+    }
+
+    .details-actions {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding-top: 23px;
+        margin-top: 28px;
+        border-top: 1px solid #f0f2f7;
+    }
+
+    .details-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 11px 18px;
+        border-radius: 10px;
+        font-size: 12px;
+        font-weight: 800;
+        text-decoration: none;
+        transition: .2s ease;
+    }
+
+    .details-btn-edit {
+        background: #5967d9;
+        color: white;
+    }
+
+    .details-btn-edit:hover {
+        background: #4654c5;
+        color: white;
+        transform: translateY(-1px);
+    }
+
+    .details-btn-back {
+        background: white;
+        color: #68738b;
+        border: 1px solid #e7eaf1;
+    }
+
+    .details-btn-back:hover {
+        background: #f7f8fc;
+        color: #303c56;
+    }
+
+    @@media (max-width: 768px) {
+        .project-details-page { padding: 20px 14px; }
+        .details-card { padding: 20px; }
+        .details-title { font-size: 24px; }
+        .details-info-grid { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div class="project-details-page">
+
+    <div class="details-eyebrow">Projets / Détails</div>
+
+    <h1 class="details-title">Fiche du projet</h1>
+
+    <p class="details-subtitle">
+        Consultez les informations, la planification et l'organisation de ce projet.
+    </p>
+
+    <div class="details-card">
+
+        <!-- EN-TETE -->
+        <div class="details-card-header">
+
+            <div class="details-project-identity">
+                <div class="details-project-icon">▦</div>
+
+                <div>
+                    <h2 class="details-project-name">@Model.Title</h2>
+
+                    <div class="details-project-id">
+                        Référence du projet : #@Model.ProjectId
+                    </div>
+                </div>
+            </div>
+
+            <span class="details-status @statusClass">
+                ● @Model.Status
+            </span>
+
+        </div>
+
+        <!-- DESCRIPTION -->
+        <div class="details-section">
+
+            <div class="details-section-heading">
+                <div class="details-section-icon">📝</div>
+                <h3 class="details-section-title">Description du projet</h3>
+            </div>
+
+            <div class="details-description">
+                @(string.IsNullOrWhiteSpace(Model.Description)
+                    ? "Aucune description disponible."
+                    : Model.Description)
+            </div>
+
+        </div>
+
+        <!-- INFORMATIONS GENERALES -->
+        <div class="details-section">
+
+            <div class="details-section-heading">
+                <div class="details-section-icon">ℹ</div>
+                <h3 class="details-section-title">Informations générales</h3>
+            </div>
+
+            <div class="details-info-grid">
+
+                <div class="details-info-item">
+                    <div class="details-info-label">Identifiant</div>
+                    <div class="details-info-value">#@Model.ProjectId</div>
+                </div>
+
+                <div class="details-info-item">
+                    <div class="details-info-label">Date de création</div>
+                    <div class="details-info-value">
+                        @Model.CreatedAt.ToString("dd/MM/yyyy")
+                    </div>
+                </div>
+
+                <div class="details-info-item">
+                    <div class="details-info-label">Propriétaire</div>
+
+                    <div class="details-info-value">
+                        @if (Model.Owner != null)
+                        {
+                            var ownerName = Model.Owner.FullName ?? "Utilisateur";
+
+                            <div class="details-owner">
+                                <div class="details-owner-avatar">
+                                    @ownerName.Substring(0, 1).ToUpper()
+                                </div>
+                                <span>@ownerName</span>
+                            </div>
+                        }
+                        else
+                        {
+                            <span>Non défini</span>
+                        }
+                    </div>
+                </div>
+
+                <div class="details-info-item">
+                    <div class="details-info-label">Date de début</div>
+                    <div class="details-info-value">
+                        @(Model.StartDate?.ToString("dd/MM/yyyy") ?? "Non définie")
+                    </div>
+                </div>
+
+                <div class="details-info-item">
+                    <div class="details-info-label">Date de fin prévue</div>
+                    <div class="details-info-value">
+                        @(Model.EndDate?.ToString("dd/MM/yyyy") ?? "Non définie")
+                    </div>
+                </div>
+
+                <div class="details-info-item">
+                    <div class="details-info-label">Date limite</div>
+                    <div class="details-info-value">
+                        @(Model.Deadline?.ToString("dd/MM/yyyy") ?? "Non définie")
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- OBJECTIFS -->
+        <div class="details-section">
+
+            <div class="details-section-heading">
+                <div class="details-section-icon">🎯</div>
+                <h3 class="details-section-title">Objectifs du projet</h3>
+            </div>
+
+            <div class="details-description">
+                @(string.IsNullOrWhiteSpace(Model.Objectives)
+                    ? "Aucun objectif renseigné."
+                    : Model.Objectives)
+            </div>
+
+        </div>
+
+        <!-- LIVRABLES -->
+        <div class="details-section">
+
+            <div class="details-section-heading">
+                <div class="details-section-icon">📦</div>
+                <h3 class="details-section-title">Livrables attendus</h3>
+            </div>
+
+            <div class="details-description">
+                @(string.IsNullOrWhiteSpace(Model.Deliverables)
+                    ? "Aucun livrable renseigné."
+                    : Model.Deliverables)
+            </div>
+
+        </div>
+
+        <!-- INFORMATIONS FINANCIERES -->
+        @if (canSeeFinancialInfo)
+        {
+            <div class="details-section">
+
+                <div class="details-section-heading">
+                    <div class="details-section-icon">💰</div>
+                    <h3 class="details-section-title">Budget et honoraires</h3>
+                </div>
+
+                <div class="details-finance-notice">
+                    🔒 Ces informations sont réservées au propriétaire du projet et à l'administrateur.
+                </div>
+
+                <div class="details-info-grid">
+
+                    <div class="details-info-item">
+                        <div class="details-info-label">Budget estimé</div>
+                        <div class="details-info-value">
+                            @(Model.EstimatedBudget?.ToString("N2") ?? "Non défini") DH
+                        </div>
+                    </div>
+
+                    <div class="details-info-item">
+                        <div class="details-info-label">Honoraires convenus</div>
+                        <div class="details-info-value">
+                            @(Model.AgreedFees?.ToString("N2") ?? "Non définis") DH
+                        </div>
+                    </div>
+
+                    <div class="details-info-item" style="grid-column: 1 / -1;">
+                        <div class="details-info-label">Conditions de paiement</div>
+                        <div class="details-info-value">
+                            @(string.IsNullOrWhiteSpace(Model.PaymentTerms)
+                                ? "Non définies"
+                                : Model.PaymentTerms)
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        }
+
+        <!-- ACTIONS -->
+        <div class="details-actions">
+
+            @if (canEdit)
+            {
+                <a asp-action="Edit"
+                   asp-route-id="@Model.ProjectId"
+                   class="details-btn details-btn-edit">
+                    ✎ Modifier le projet
+                </a>
+            }
+
+            <a asp-action="Index"
+               class="details-btn details-btn-back">
+                ← Retour à la liste
+            </a>
+
+        </div>
+
+    </div>
+</div>

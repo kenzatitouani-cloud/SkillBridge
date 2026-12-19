@@ -1,0 +1,444 @@
+﻿
+@model SkillBridge.Models.User
+
+@{
+    ViewData["Title"] = "Profil professionnel";
+
+    var initial = !string.IsNullOrWhiteSpace(Model.FullName)
+        ? Model.FullName.Substring(0, 1).ToUpper()
+        : "?";
+
+    var isAdmin = User.IsInRole("Admin");
+    var isOwner = int.TryParse(User.FindFirst(
+        System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var currentUserId)
+        && currentUserId == Model.UserId;
+
+    var canEdit = isAdmin || isOwner;
+
+    var skills = Model.UserSkills?
+        .Where(us => us.Skill != null)
+        .ToList() ?? new List<SkillBridge.Models.UserSkill>();
+}
+
+<style>
+    .profile-page {
+        max-width: 1100px;
+        margin: 35px auto;
+    }
+
+    .profile-card {
+        background: white;
+        border: 1px solid #e9edf5;
+        border-radius: 22px;
+        box-shadow: 0 10px 35px rgba(30,41,59,.06);
+        overflow: hidden;
+    }
+
+    .profile-banner {
+        height: 155px;
+        background: linear-gradient(115deg,#6259d9,#9288ef,#c4b5fd);
+    }
+
+    .profile-content {
+        padding: 0 35px 35px;
+    }
+
+    .profile-avatar {
+        width: 112px;
+        height: 112px;
+        border-radius: 28px;
+        background: #eeecff;
+        border: 5px solid white;
+        color: #6861d8;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 40px;
+        font-weight: 800;
+        margin-top: -56px;
+        object-fit: cover;
+        box-shadow: 0 5px 15px rgba(30,41,59,.10);
+    }
+
+    .profile-name {
+        color: #25314a;
+        font-weight: 800;
+    }
+
+    .profile-specialty {
+        color: #7169dc;
+        font-weight: 650;
+    }
+
+    .profile-email {
+        color: #8992a5;
+    }
+
+    .profile-section {
+        margin-top: 32px;
+    }
+
+    .section-title {
+        color: #25314a;
+        font-size: 17px;
+        font-weight: 750;
+        margin-bottom: 16px;
+    }
+
+    .profile-grid {
+        display: grid;
+        grid-template-columns: repeat(2,minmax(0,1fr));
+        gap: 15px;
+    }
+
+    .profile-field {
+        padding: 18px;
+        background: #f8f9fc;
+        border: 1px solid #edf0f5;
+        border-radius: 14px;
+    }
+
+    .profile-label {
+        color: #8992a5;
+        font-size: 11px;
+        font-weight: 750;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+        letter-spacing: .5px;
+    }
+
+    .profile-value {
+        color: #303b53;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+        white-space: pre-line;
+    }
+
+    .profile-badge {
+        display: inline-block;
+        padding: 7px 13px;
+        border-radius: 30px;
+        background: #eeecff;
+        color: #6259d9;
+        font-size: 12px;
+        font-weight: 700;
+        margin: 4px;
+    }
+
+    .profile-link {
+        color: #6259d9;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .profile-link:hover {
+        color: #443ab9;
+        text-decoration: underline;
+    }
+
+    .empty-info {
+        color: #929bad;
+        font-style: italic;
+    }
+
+    .cv-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 18px;
+        padding: 20px;
+        background: #f8f9fc;
+        border: 1px solid #edf0f5;
+        border-radius: 14px;
+    }
+
+    .cv-icon {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 13px;
+        background: #fff0f0;
+        color: #dc3545;
+        font-size: 25px;
+    }
+
+    @@media(max-width:600px) {
+        .profile-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .profile-content {
+            padding: 0 20px 25px;
+        }
+
+        .profile-banner {
+            height: 115px;
+        }
+
+        .cv-card {
+            align-items: flex-start;
+        }
+    }
+</style>
+
+<div class="profile-page">
+
+    <div class="mb-4">
+        <span class="text-muted small fw-semibold">
+            UTILISATEURS / PROFIL
+        </span>
+        <h2 class="fw-bold mt-2" style="color:#25314a;">
+            Profil professionnel
+        </h2>
+        <p class="text-muted">
+            Découvrez les informations et le parcours de ce membre.
+        </p>
+    </div>
+
+    <div class="profile-card">
+
+        <div class="profile-banner"></div>
+
+        <div class="profile-content">
+
+            @if (!string.IsNullOrWhiteSpace(Model.ProfilePictureUrl))
+            {
+                <img src="@Model.ProfilePictureUrl"
+                     alt="Photo de profil"
+                     class="profile-avatar" />
+            }
+            else
+            {
+                <div class="profile-avatar">@initial</div>
+            }
+
+            <div class="mt-3">
+                <h3 class="profile-name mb-1">@Model.FullName</h3>
+
+                @if (!string.IsNullOrWhiteSpace(Model.Specialty))
+                {
+                    <div class="profile-specialty mb-2">
+                        @Model.Specialty
+                    </div>
+                }
+
+                <div class="profile-email">
+                    <i class="bi bi-envelope me-1"></i>
+                    @Model.Email
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.Location))
+                {
+                    <div class="text-muted small mt-2">
+                        <i class="bi bi-geo-alt me-1"></i>
+                        @Model.Location
+                    </div>
+                }
+
+                <div class="mt-3">
+                    @if (!string.IsNullOrWhiteSpace(Model.Availability))
+                    {
+                        <span class="profile-badge">
+                            <i class="bi bi-calendar-check me-1"></i>
+                            @Model.Availability
+                        </span>
+                    }
+
+                    <span class="profile-badge">
+                        <i class="bi bi-person-badge me-1"></i>
+                        @Model.Role
+                    </span>
+                </div>
+            </div>
+
+            <div class="profile-section">
+                <h5 class="section-title">
+                    <i class="bi bi-person-lines-fill me-2"></i>
+                    Informations personnelles
+                </h5>
+
+                <div class="profile-grid">
+                    <div class="profile-field">
+                        <div class="profile-label">Formation</div>
+                        <div class="profile-value">
+                            @(string.IsNullOrWhiteSpace(Model.Education)
+                                ? "Non renseignée" : Model.Education)
+                        </div>
+                    </div>
+
+                    <div class="profile-field">
+                        <div class="profile-label">Date d'inscription</div>
+                        <div class="profile-value">
+                            @Model.CreatedAt.ToString("dd/MM/yyyy")
+                        </div>
+                    </div>
+
+                    <div class="profile-field">
+                        <div class="profile-label">Localisation</div>
+                        <div class="profile-value">
+                            @(string.IsNullOrWhiteSpace(Model.Location)
+                                ? "Non renseignée" : Model.Location)
+                        </div>
+                    </div>
+
+                    <div class="profile-field">
+                        <div class="profile-label">Disponibilité</div>
+                        <div class="profile-value">
+                            @(string.IsNullOrWhiteSpace(Model.Availability)
+                                ? "Non renseignée" : Model.Availability)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-section">
+                <h5 class="section-title">
+                    <i class="bi bi-card-text me-2"></i>
+                    À propos
+                </h5>
+
+                <div class="profile-field">
+                    <div class="profile-value">
+                        @(string.IsNullOrWhiteSpace(Model.Bio)
+                            ? "Aucune biographie renseignée." : Model.Bio)
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-section">
+                <h5 class="section-title">
+                    <i class="bi bi-briefcase me-2"></i>
+                    Expérience professionnelle
+                </h5>
+
+                <div class="profile-field">
+                    <div class="profile-value">
+                        @(string.IsNullOrWhiteSpace(Model.Experience)
+                            ? "Aucune expérience renseignée."
+                            : Model.Experience)
+                    </div>
+                </div>
+            </div>
+
+            <div class="profile-section">
+                <h5 class="section-title">
+                    <i class="bi bi-stars me-2"></i>
+                    Compétences
+                </h5>
+
+                @if (skills.Any())
+                {
+                    <div>
+                        @foreach (var item in skills)
+                        {
+                            <span class="profile-badge">
+                                @item.Skill.Name
+                            </span>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="empty-info">
+                        Aucune compétence ajoutée pour le moment.
+                    </p>
+                }
+            </div>
+
+            <div class="profile-section">
+                <h5 class="section-title">
+                    <i class="bi bi-globe me-2"></i>
+                    Portfolio
+                </h5>
+
+                @if (!string.IsNullOrWhiteSpace(Model.PortfolioUrl))
+                {
+                    <a href="@Model.PortfolioUrl"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="profile-link">
+                        <i class="bi bi-box-arrow-up-right me-1"></i>
+                        Consulter le portfolio
+                    </a>
+                }
+                else
+                {
+                    <p class="empty-info">
+                        Aucun portfolio renseigné.
+                    </p>
+                }
+            </div>
+
+            @if (canEdit && !string.IsNullOrWhiteSpace(Model.CvFilePath))
+            {
+                <div class="profile-section">
+                    <h5 class="section-title">
+                        <i class="bi bi-file-earmark-pdf me-2"></i>
+                        CV professionnel
+                    </h5>
+
+                    <div class="cv-card">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="cv-icon">
+                                <i class="bi bi-file-earmark-pdf"></i>
+                            </div>
+
+                            <div>
+                                <div class="profile-value">
+                                    Mon CV professionnel
+                                </div>
+                                <small class="text-muted">
+                                    Document PDF privé et sécurisé
+                                </small>
+                            </div>
+                        </div>
+
+                        <a asp-controller="Users"
+                           asp-action="DownloadCv"
+                           asp-route-id="@Model.UserId"
+                           class="btn btn-outline-primary rounded-3 px-4">
+                            <i class="bi bi-download me-2"></i>
+                            Télécharger mon CV
+                        </a>
+                    </div>
+                </div>
+            }
+
+            <hr class="my-4" />
+
+            <div class="d-flex flex-wrap gap-2">
+
+                @if (canEdit)
+                {
+                    <a asp-action="Edit"
+                       asp-route-id="@Model.UserId"
+                       class="btn btn-primary rounded-3 px-4">
+                        <i class="bi bi-pencil-square me-1"></i>
+                        Modifier le profil
+                    </a>
+                }
+
+                @if (isAdmin)
+                {
+                    <a asp-action="Index"
+                       class="btn btn-light border rounded-3 px-4">
+                        Retour à la liste
+                    </a>
+                }
+                else
+                {
+                    <a asp-controller="Home"
+                       asp-action="Index"
+                       class="btn btn-light border rounded-3 px-4">
+                        Retour au tableau de bord
+                    </a>
+                }
+
+            </div>
+
+        </div>
+    </div>
+</div>

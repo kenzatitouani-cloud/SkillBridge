@@ -1,0 +1,57 @@
+﻿@model SkillBridge.Models.User
+
+@{
+    ViewData["Title"] = "Supprimer utilisateur";
+}
+
+<style>
+    .delete-page { max-width: 720px; margin: 55px auto; }
+    .delete-card { background: white; border: 1px solid #edf0f5; border-radius: 20px; box-shadow: 0 10px 35px rgba(30,41,59,.06); overflow: hidden; }
+    .delete-top { padding: 30px; text-align: center; background: #fff7f6; border-bottom: 1px solid #fce8e6; }
+    .delete-icon { width: 66px; height: 66px; display: inline-flex; align-items: center; justify-content: center; background: #ffe5e2; color: #dc5555; border-radius: 20px; font-size: 27px; margin-bottom: 15px; }
+    .delete-top h2 { color: #263149; font-weight: 750; }
+    .delete-body { padding: 30px; }
+    .delete-info { background: #f8f9fc; border: 1px solid #edf0f5; border-radius: 13px; padding: 20px; }
+    .delete-label { color: #8791a5; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+    .delete-value { color: #263149; font-weight: 650; margin-top: 5px; }
+</style>
+
+<div class="delete-page">
+    <div class="delete-card">
+        <div class="delete-top">
+            <div class="delete-icon">
+                <i class="bi bi-trash3"></i>
+            </div>
+            <h2>Supprimer cet utilisateur ?</h2>
+            <p class="text-muted mb-0">Cette action peut être définitive. Vérifiez les informations avant de continuer.</p>
+        </div>
+
+        <div class="delete-body">
+            <div class="delete-info mb-4">
+                <div class="mb-3">
+                    <div class="delete-label">Nom complet</div>
+                    <div class="delete-value">@Model.FullName</div>
+                </div>
+
+                <div>
+                    <div class="delete-label">Adresse email</div>
+                    <div class="delete-value">@Model.Email</div>
+                </div>
+            </div>
+
+            <form asp-action="Delete" method="post">
+                <input type="hidden" asp-for="UserId" />
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-danger rounded-3 px-4 py-2 fw-semibold">
+                        <i class="bi bi-trash3 me-1"></i> Confirmer la suppression
+                    </button>
+
+                    <a asp-action="Index" class="btn btn-light border rounded-3 px-4 py-2">
+                        Annuler
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

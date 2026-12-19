@@ -1,0 +1,332 @@
+
+@model SkillBridge.Models.UserSkill
+
+@{
+    ViewData["Title"] = "Supprimer une association";
+
+    bool isAdmin = User.IsInRole("Admin");
+
+    string levelName = Model.Level switch
+    {
+        "Advanced" => "Avancé",
+        "Intermediate" => "Intermédiaire",
+        _ => "Débutant"
+    };
+
+    string levelClass = Model.Level switch
+    {
+        "Advanced" => "delete-advanced",
+        "Intermediate" => "delete-intermediate",
+        _ => "delete-beginner"
+    };
+}
+
+<style>
+    .delete-page {
+        max-width: 850px;
+        margin: auto;
+        padding: 30px 15px 50px;
+    }
+
+    .delete-eyebrow {
+        color: #7167d8;
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 1.3px;
+    }
+
+    .delete-title {
+        color: #25314a;
+        font-size: 30px;
+        font-weight: 750;
+        margin: 9px 0;
+    }
+
+    .delete-subtitle {
+        color: #8992a5;
+    }
+
+    .delete-card {
+        background: white;
+        border: 1px solid #e9edf5;
+        border-radius: 20px;
+        box-shadow: 0 10px 35px rgba(30,41,59,.05);
+        overflow: hidden;
+        margin-top: 28px;
+    }
+
+    .delete-header {
+        padding: 27px;
+        background: linear-gradient(120deg, #fff4f4, #fff8f8);
+        display: flex;
+        align-items: center;
+        gap: 17px;
+    }
+
+    .delete-icon {
+        width: 62px;
+        height: 62px;
+        border-radius: 17px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: white;
+        color: #d34d5b;
+        font-size: 27px;
+        box-shadow: 0 5px 15px rgba(211,77,91,.10);
+    }
+
+    .delete-header h4 {
+        color: #303b53;
+        font-weight: 750;
+        margin: 0 0 5px;
+    }
+
+    .delete-header p {
+        color: #c04444;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .delete-body {
+        padding: 30px;
+    }
+
+    .delete-warning {
+        background: #fff8e9;
+        border: 1px solid #f7e5bd;
+        color: #91651d;
+        border-radius: 11px;
+        padding: 15px 17px;
+        font-size: 13px;
+        margin-bottom: 25px;
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+    }
+
+    .delete-warning i {
+        font-size: 18px;
+    }
+
+    .delete-info {
+        background: #fafbfe;
+        border: 1px solid #edf0f5;
+        border-radius: 12px;
+        padding: 18px;
+        height: 100%;
+    }
+
+    .delete-label {
+        display: block;
+        color: #8992a5;
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: .8px;
+        margin-bottom: 9px;
+    }
+
+    .delete-value {
+        color: #303b53;
+        font-size: 15px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .delete-level {
+        display: inline-block;
+        padding: 7px 13px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 750;
+    }
+
+    .delete-beginner {
+        background: #fff3d9;
+        color: #a36b13;
+    }
+
+    .delete-intermediate {
+        background: #e6efff;
+        color: #3472c5;
+    }
+
+    .delete-advanced {
+        background: #e1f3eb;
+        color: #27845a;
+    }
+
+    .delete-footer {
+        border-top: 1px solid #edf0f5;
+        padding: 22px 30px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .delete-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 19px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 700;
+        border: none;
+        text-decoration: none;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .delete-btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .delete-btn-danger {
+        background: #d94c5b;
+        color: white;
+    }
+
+    .delete-btn-danger:hover {
+        background: #bd3545;
+        color: white;
+    }
+
+    .delete-btn-secondary {
+        background: #f3f4f8;
+        color: #566176;
+        border: 1px solid #e7e9ef;
+    }
+
+    .delete-btn-secondary:hover {
+        background: #e9ebf2;
+        color: #303b53;
+    }
+
+    @@media(max-width: 600px) {
+        .delete-page {
+            padding: 20px 10px;
+        }
+
+        .delete-title {
+            font-size: 24px;
+        }
+
+        .delete-body {
+            padding: 20px;
+        }
+
+        .delete-footer {
+            padding: 18px 20px;
+        }
+    }
+</style>
+
+<div class="delete-page">
+
+    <div class="delete-eyebrow">COMPÉTENCES / SUPPRESSION</div>
+
+    <h1 class="delete-title">Supprimer une association</h1>
+
+    <p class="delete-subtitle">
+        Vérifiez les informations avant de confirmer cette opération.
+    </p>
+
+    <div class="delete-card">
+
+        <div class="delete-header">
+            <div class="delete-icon">
+                <i class="bi bi-trash3"></i>
+            </div>
+
+            <div>
+                <h4>Confirmer la suppression</h4>
+                <p>Attention : cette action est définitive.</p>
+            </div>
+        </div>
+
+        <div class="delete-body">
+
+            <div class="delete-warning">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+
+                <div>
+                    <strong>Attention !</strong>
+                    <br />
+                    Voulez-vous vraiment supprimer cette association ?
+                    Cette compétence sera retirée du profil.
+                </div>
+            </div>
+
+            <div class="row g-3">
+
+                @if (isAdmin)
+                {
+                    <div class="col-md-6">
+                        <div class="delete-info">
+                            <span class="delete-label">UTILISATEUR</span>
+                            <p class="delete-value">
+                                @(Model.User?.FullName ?? "Utilisateur inconnu")
+                            </p>
+                        </div>
+                    </div>
+                }
+
+                <div class="col-md-6">
+                    <div class="delete-info">
+                        <span class="delete-label">COMPÉTENCE</span>
+                        <p class="delete-value">
+                            @(Model.Skill?.Name ?? "Compétence inconnue")
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="delete-info">
+                        <span class="delete-label">CATÉGORIE</span>
+                        <p class="delete-value">
+                            @(Model.Skill?.Category ?? "Non renseignée")
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="delete-info">
+                        <span class="delete-label">NIVEAU DE MAÎTRISE</span>
+                        <span class="delete-level @levelClass">
+                            @levelName
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <form asp-action="Delete" method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" name="userId" value="@Model.UserId" />
+            <input type="hidden" name="skillId" value="@Model.SkillId" />
+
+            <div class="delete-footer">
+
+                <button type="submit" class="delete-btn delete-btn-danger">
+                    <i class="bi bi-trash3"></i>
+                    Confirmer la suppression
+                </button>
+
+                <a asp-action="Index"
+                   class="delete-btn delete-btn-secondary">
+
+                    <i class="bi bi-arrow-left"></i>
+                    Annuler
+                </a>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>

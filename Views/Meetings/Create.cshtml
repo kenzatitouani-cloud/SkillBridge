@@ -1,0 +1,389 @@
+
+@model SkillBridge.Models.Meeting
+
+@{
+    ViewData["Title"] = "Nouvelle réunion";
+
+    var eligibleUsers = ViewBag.EligibleUsers as List<SkillBridge.Models.User>
+        ?? new List<SkillBridge.Models.User>();
+
+    var selectedIds = ViewBag.SelectedUserIds as List<int>
+        ?? new List<int>();
+}
+
+<style>
+    .meeting-form-page {
+        max-width: 1050px;
+        margin: 30px auto;
+    }
+
+    .meeting-form-hero {
+        background: linear-gradient(120deg, #4338ca, #6366f1);
+        color: white;
+        border-radius: 20px;
+        padding: 27px;
+        margin-bottom: 25px;
+    }
+
+    .meeting-form-card {
+        background: var(--bs-body-bg, white);
+        border: 1px solid var(--bs-border-color, #e5e7eb);
+        border-radius: 18px;
+        padding: 27px;
+        margin-bottom: 20px;
+    }
+
+    .meeting-form-card h5 {
+        font-weight: 750;
+        margin-bottom: 20px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        margin-bottom: 8px;
+    }
+
+    .form-control,
+    .form-select {
+        border-radius: 11px;
+        padding: 11px 13px;
+    }
+
+    .participant-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 12px;
+    }
+
+    .participant-option {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px;
+        border: 1px solid var(--bs-border-color);
+        border-radius: 13px;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .participant-option:hover {
+        border-color: #6366f1;
+        background: rgba(99, 102, 241, .05);
+    }
+
+    .participant-option:has(input:checked) {
+        border-color: #6366f1;
+        background: rgba(99, 102, 241, .09);
+    }
+
+    .participant-option input {
+        width: 18px;
+        height: 18px;
+        accent-color: #4f46e5;
+        flex-shrink: 0;
+    }
+
+    .participant-avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: #eef2ff;
+        color: #4338ca;
+        font-weight: 800;
+        flex-shrink: 0;
+    }
+
+    .meeting-form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 30px;
+    }
+</style>
+
+<div class="container meeting-form-page">
+
+    <!-- En-tête -->
+    <div class="meeting-form-hero">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <span class="badge bg-white text-primary mb-2">
+                    PLANIFICATION
+                </span>
+
+                <h2 class="fw-bold mb-1">Créer une réunion</h2>
+
+                <p class="mb-0 opacity-75">
+                    Planifiez un échange et invitez les membres de votre équipe.
+                </p>
+            </div>
+
+            <a asp-action="Index" class="btn btn-light">
+                ← Retour aux réunions
+            </a>
+        </div>
+    </div>
+
+    <form asp-action="Create" method="post">
+        @Html.AntiForgeryToken()
+
+        <div asp-validation-summary="ModelOnly"
+             class="alert alert-danger"></div>
+
+        <!-- Informations générales -->
+        <div class="meeting-form-card">
+            <h5>📋 Informations générales</h5>
+
+            <div class="row g-3">
+
+                <div class="col-md-8">
+                    <label asp-for="Title" class="form-label">
+                        Titre de la réunion *
+                    </label>
+
+                    <input asp-for="Title"
+                           class="form-control"
+                           placeholder="Ex : Réunion de lancement du projet" />
+
+                    <span asp-validation-for="Title" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="MeetingType" class="form-label">
+                        Type de réunion *
+                    </label>
+
+                    <select asp-for="MeetingType" class="form-select">
+                        <option value="Team">Réunion d'équipe</option>
+                        <option value="Kickoff">Kick-off</option>
+                        <option value="OneToOne">Entretien individuel</option>
+                        <option value="FollowUp">Suivi</option>
+                        <option value="Planning">Planification</option>
+                        <option value="Review">Revue de projet</option>
+                    </select>
+
+                    <span asp-validation-for="MeetingType" class="text-danger"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Description" class="form-label">
+                        Description
+                    </label>
+
+                    <textarea asp-for="Description"
+                              class="form-control"
+                              rows="3"
+                              placeholder="Décrivez l'objectif de cette réunion..."></textarea>
+
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="ProjectId" class="form-label">
+                        Projet associé *
+                    </label>
+
+                    <select asp-for="ProjectId"
+                            asp-items="ViewBag.ProjectId"
+                            class="form-select"
+                            id="projectSelect">
+
+                        <option value="">-- Sélectionner un projet --</option>
+                    </select>
+
+                    <span asp-validation-for="ProjectId" class="text-danger"></span>
+
+                    <small class="text-muted">
+                        Les participants proposés correspondent aux membres des équipes du projet.
+                    </small>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Date et durée -->
+        <div class="meeting-form-card">
+            <h5>🗓️ Date et durée</h5>
+
+            <div class="row g-3">
+
+                <div class="col-md-8">
+                    <label asp-for="StartAt" class="form-label">
+                        Date et heure *
+                    </label>
+
+                    <input asp-for="StartAt"
+                           type="datetime-local"
+                           class="form-control"
+                           value="@(Model is null || Model.StartAt == default ? "" : Model.StartAt.ToString("yyyy-MM-ddTHH:mm"))" />
+
+                    <span asp-validation-for="StartAt" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="DurationMinutes" class="form-label">
+                        Durée (minutes) *
+                    </label>
+
+                    <select asp-for="DurationMinutes" class="form-select">
+                        <option value="15">15 minutes</option>
+                        <option value="30">30 minutes</option>
+                        <option value="45">45 minutes</option>
+                        <option value="60">1 heure</option>
+                        <option value="90">1 h 30</option>
+                        <option value="120">2 heures</option>
+                        <option value="180">3 heures</option>
+                        <option value="240">4 heures</option>
+                    </select>
+
+                    <span asp-validation-for="DurationMinutes" class="text-danger"></span>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Ordre du jour -->
+        <div class="meeting-form-card">
+            <h5>📝 Ordre du jour</h5>
+
+            <label asp-for="Agenda" class="form-label">
+                Points à aborder
+            </label>
+
+            <textarea asp-for="Agenda"
+                      class="form-control"
+                      rows="4"
+                      placeholder="1. Avancement du projet&#10;2. Difficultés rencontrées&#10;3. Prochaines étapes"></textarea>
+
+            <span asp-validation-for="Agenda" class="text-danger"></span>
+        </div>
+
+        <!-- Participants -->
+        <div class="meeting-form-card">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <h5 class="mb-0">👥 Inviter les participants</h5>
+
+                <span class="badge bg-primary-subtle text-primary"
+                      id="selectedCount">
+                    0 sélectionné(s)
+                </span>
+            </div>
+
+            @if (eligibleUsers.Any())
+            {
+                <div class="participant-list">
+
+                    @foreach (var user in eligibleUsers)
+                    {
+                        <label class="participant-option">
+
+                            <input type="checkbox"
+                                   name="selectedUserIds"
+                                   value="@user.UserId"
+                                   class="participant-checkbox"
+                                   checked="@selectedIds.Contains(user.UserId)" />
+
+                            <span class="participant-avatar">
+                                @(string.IsNullOrWhiteSpace(user.FullName)
+                                    ? "?"
+                                    : user.FullName.Substring(0, 1).ToUpper())
+                            </span>
+
+                            <span>
+                                <strong class="d-block">@user.FullName</strong>
+                                <small class="text-muted">@user.Email</small>
+                            </span>
+
+                        </label>
+                    }
+
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info mb-0">
+                    Sélectionnez un projet disposant d'équipes et de membres pour afficher les participants disponibles.
+                </div>
+            }
+
+        </div>
+
+        <!-- Lien de réunion -->
+        <div class="meeting-form-card">
+            <h5>🔗 Lien de réunion (facultatif)</h5>
+
+            <label asp-for="MeetingLink" class="form-label">
+                Lien de visioconférence
+            </label>
+
+            <input asp-for="MeetingLink"
+                   class="form-control"
+                   placeholder="https://..." />
+
+            <span asp-validation-for="MeetingLink" class="text-danger"></span>
+
+            <small class="text-muted">
+                Vous pourrez ajouter un lien de visioconférence ultérieurement.
+            </small>
+        </div>
+
+        <!-- Boutons d'action -->
+        <div class="meeting-form-actions">
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary px-4">
+                Annuler
+            </a>
+
+            <button type="submit"
+                    class="btn sb-meeting-btn px-4">
+                Créer la réunion et envoyer les invitations
+            </button>
+
+        </div>
+
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        // Mise à jour du nombre de participants sélectionnés
+        const checkboxes = document.querySelectorAll(".participant-checkbox");
+        const selectedCount = document.getElementById("selectedCount");
+
+        function updateSelectedCount() {
+            const count = document.querySelectorAll(
+                ".participant-checkbox:checked"
+            ).length;
+
+            if (selectedCount) {
+                selectedCount.textContent = count + " sélectionné(s)";
+            }
+        }
+
+        checkboxes.forEach(checkbox => {
+            checkbox.addEventListener("change", updateSelectedCount);
+        });
+
+        updateSelectedCount();
+
+        // Rechargement lors du changement de projet
+        document.getElementById("projectSelect")
+            ?.addEventListener("change", function () {
+
+                if (this.value) {
+                    const createUrl =
+                        '@(Url.Action("Create", "Meetings") ?? "/Meetings/Create")';
+
+                    window.location.href =
+                        createUrl + '?projectId=' + encodeURIComponent(this.value);
+                }
+            });
+    </script>
+}

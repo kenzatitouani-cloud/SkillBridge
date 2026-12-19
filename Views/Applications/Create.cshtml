@@ -1,0 +1,397 @@
+﻿
+@model SkillBridge.Models.Application
+
+@{
+    ViewData["Title"] = "Déposer une candidature";
+}
+
+<style>
+    .application-page {
+        max-width: 1050px;
+        margin: 0 auto;
+        padding: 25px 15px 50px;
+    }
+
+    .application-heading {
+        margin-bottom: 28px;
+    }
+
+    .application-heading .eyebrow {
+        color: #6658d3;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+    }
+
+    .application-heading h1 {
+        color: #20243a;
+        font-size: 30px;
+        font-weight: 750;
+        margin: 8px 0;
+    }
+
+    .application-heading p {
+        color: #7b8195;
+        margin: 0;
+    }
+
+    .application-card {
+        background: #fff;
+        border: 1px solid #ececf4;
+        border-radius: 18px;
+        box-shadow: 0 10px 35px rgba(35, 37, 70, .06);
+        overflow: hidden;
+    }
+
+    .application-card-header {
+        padding: 25px 30px;
+        border-bottom: 1px solid #eeeef5;
+        background: linear-gradient(110deg, #faf9ff, #fff);
+    }
+
+    .application-card-header h4 {
+        color: #252941;
+        font-size: 18px;
+        font-weight: 700;
+        margin: 0 0 5px;
+    }
+
+    .application-card-header p {
+        color: #85899b;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .application-card-body {
+        padding: 30px;
+    }
+
+    .application-page .form-label {
+        color: #343950;
+        font-size: 13px;
+        font-weight: 650;
+        margin-bottom: 9px;
+    }
+
+    .application-page .form-control,
+    .application-page .form-select {
+        min-height: 48px;
+        border: 1px solid #e3e4ed;
+        border-radius: 10px;
+        color: #343950;
+        font-size: 14px;
+        padding: 11px 14px;
+        box-shadow: none;
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+    .application-page textarea.form-control {
+        min-height: 155px;
+        resize: vertical;
+    }
+
+    .application-page .form-control:focus,
+    .application-page .form-select:focus {
+        border-color: #8174e8;
+        box-shadow: 0 0 0 3px rgba(129, 116, 232, .12);
+    }
+
+    .application-page .form-text {
+        color: #9296a8;
+        font-size: 12px;
+        margin-top: 8px;
+    }
+
+    .application-info {
+        display: flex;
+        gap: 13px;
+        align-items: flex-start;
+        padding: 17px;
+        background: #f5f3ff;
+        border: 1px solid #e9e5ff;
+        border-radius: 12px;
+        margin: 25px 0;
+    }
+
+    .application-info-icon {
+        width: 35px;
+        height: 35px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        background: #e8e3ff;
+        color: #6658d3;
+        font-size: 17px;
+    }
+
+    .application-info strong {
+        display: block;
+        color: #40377e;
+        font-size: 13px;
+        margin-bottom: 4px;
+    }
+
+    .application-info span {
+        color: #777394;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .application-page .btn-submit {
+        background: #6658d3;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 12px 20px;
+        font-size: 13px;
+        font-weight: 650;
+        transition: .2s;
+    }
+
+    .application-page .btn-submit:hover {
+        background: #5144b7;
+        transform: translateY(-1px);
+        box-shadow: 0 5px 15px rgba(102, 88, 211, .2);
+    }
+
+    .application-page .btn-cancel {
+        border: 1px solid #e2e3eb;
+        background: white;
+        color: #666b80;
+        border-radius: 10px;
+        padding: 12px 20px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .application-page .btn-cancel:hover {
+        background: #f7f7fa;
+    }
+
+    .application-side-card {
+        padding: 23px;
+        border: 1px solid #ececf4;
+        border-radius: 16px;
+        background: white;
+        box-shadow: 0 8px 25px rgba(35, 37, 70, .04);
+    }
+
+    .application-side-card h5 {
+        color: #292e45;
+        font-size: 15px;
+        font-weight: 700;
+        margin-bottom: 18px;
+    }
+
+    .application-step {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 17px;
+    }
+
+    .application-step:last-child {
+        margin-bottom: 0;
+    }
+
+    .application-step-number {
+        width: 27px;
+        height: 27px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #f0edff;
+        color: #6658d3;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .application-step strong {
+        display: block;
+        color: #42465b;
+        font-size: 12px;
+        margin-bottom: 3px;
+    }
+
+    .application-step span {
+        color: #9296a7;
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    @@media (max-width: 768px) {
+        .application-card-body {
+            padding: 20px;
+        }
+
+        .application-card-header {
+            padding: 20px;
+        }
+
+        .application-heading h1 {
+            font-size: 25px;
+        }
+    }
+</style>
+
+<div class="application-page">
+
+    <div class="application-heading">
+        <div class="eyebrow">Espace candidat</div>
+        <h1>Déposer une candidature</h1>
+        <p>Faites le premier pas vers une nouvelle collaboration.</p>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-lg-8">
+
+            <div class="application-card">
+
+                <div class="application-card-header">
+                    <h4>Votre candidature</h4>
+                    <p>Complétez les informations ci-dessous pour postuler à un projet.</p>
+                </div>
+
+                <div class="application-card-body">
+
+                    <form asp-action="Create" method="post">
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="alert alert-danger rounded-3"></div>
+
+                        <div class="mb-4">
+                            <label asp-for="ProjectId" class="form-label">
+                                Projet souhaité
+                            </label>
+
+                            <select asp-for="ProjectId"
+                                    asp-items="ViewBag.ProjectId"
+                                    class="form-select">
+                                <option value="">-- Sélectionner un projet --</option>
+                            </select>
+
+                            <span asp-validation-for="ProjectId"
+                                  class="text-danger small"></span>
+
+                            <div class="form-text">
+                                Sélectionnez le projet qui correspond à vos compétences.
+                                Seuls les projets ouverts sont disponibles.
+                            </div>
+                        </div>
+
+                        @if (User.IsInRole("Admin"))
+                        {
+                            <div class="mb-4">
+                                <label asp-for="UserId" class="form-label">
+                                    Candidat
+                                </label>
+
+                                <select asp-for="UserId"
+                                        asp-items="ViewBag.UserId"
+                                        class="form-select">
+                                    <option value="">-- Sélectionner un utilisateur --</option>
+                                </select>
+
+                                <span asp-validation-for="UserId"
+                                      class="text-danger small"></span>
+                            </div>
+                        }
+
+                        <div class="mb-3">
+                            <label asp-for="CoverLetter" class="form-label">
+                                Lettre de motivation
+                            </label>
+
+                            <textarea asp-for="CoverLetter"
+                                      class="form-control"
+                                      rows="6"
+                                      placeholder="Présentez vos compétences, votre expérience et expliquez pourquoi vous souhaitez rejoindre ce projet..."></textarea>
+
+                            <span asp-validation-for="CoverLetter"
+                                  class="text-danger small"></span>
+
+                            <div class="form-text">
+                                Conseil : expliquez ce que vous pouvez apporter à l'équipe.
+                            </div>
+                        </div>
+
+                        <div class="application-info">
+                            <div class="application-info-icon">✓</div>
+                            <div>
+                                <strong>Que se passe-t-il après l'envoi ?</strong>
+                                <span>
+                                    Votre candidature sera enregistrée avec le statut
+                                    « En attente ». Le responsable du projet pourra ensuite
+                                    consulter votre profil et votre motivation.
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-submit">
+                                Envoyer ma candidature
+                            </button>
+
+                            <a asp-action="Index" class="btn btn-cancel">
+                                Annuler
+                            </a>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-lg-4">
+
+            <div class="application-side-card">
+                <h5>Les étapes de votre candidature</h5>
+
+                <div class="application-step">
+                    <div class="application-step-number">1</div>
+                    <div>
+                        <strong>Choisir un projet</strong>
+                        <span>Identifiez une opportunité qui vous intéresse.</span>
+                    </div>
+                </div>
+
+                <div class="application-step">
+                    <div class="application-step-number">2</div>
+                    <div>
+                        <strong>Présenter votre motivation</strong>
+                        <span>Expliquez vos compétences et votre intérêt.</span>
+                    </div>
+                </div>
+
+                <div class="application-step">
+                    <div class="application-step-number">3</div>
+                    <div>
+                        <strong>Envoyer votre candidature</strong>
+                        <span>Votre demande sera transmise au responsable.</span>
+                    </div>
+                </div>
+
+                <div class="application-step">
+                    <div class="application-step-number">4</div>
+                    <div>
+                        <strong>Suivre votre demande</strong>
+                        <span>Consultez le statut de votre candidature dans votre espace.</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

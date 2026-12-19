@@ -1,0 +1,113 @@
+
+@model SkillBridge.Models.ProjectSkill
+
+@{
+    ViewData["Title"] = "Associer une compétence";
+}
+
+<style>
+    .psc-page { max-width:850px; margin:30px auto; }
+    .psc-header { margin-bottom:25px; }
+    .psc-header h1 { color:#202943; font-size:28px; font-weight:800; margin:0; }
+    .psc-header p { color:#8993a8; margin-top:8px; }
+    .psc-card { background:white; border:1px solid #edf0f6; border-radius:20px; padding:30px; box-shadow:0 9px 30px rgba(31,45,75,.05); }
+    .psc-intro { display:flex; align-items:center; gap:15px; padding:18px; background:linear-gradient(135deg,#f5f5ff,#f8f6ff); border:1px solid #e9e8ff; border-radius:14px; margin-bottom:28px; }
+    .psc-icon { width:48px; height:48px; flex-shrink:0; display:flex; align-items:center; justify-content:center; border-radius:14px; background:#e8e8ff; font-size:23px; }
+    .psc-intro strong { color:#414a91; display:block; font-size:15px; margin-bottom:4px; }
+    .psc-intro span { color:#858ba9; font-size:13px; }
+    .psc-label { display:block; color:#34425b; font-weight:750; margin-bottom:9px; }
+    .psc-select { width:100%; min-height:51px; border:1px solid #e2e7ef; border-radius:11px; padding:11px 14px; color:#34425b; background:white; outline:none; transition:.2s; }
+    .psc-select:focus { border-color:#818cf8; box-shadow:0 0 0 3px rgba(99,102,241,.12); }
+    .psc-help { color:#929bb0; font-size:12px; margin-top:8px; }
+    .psc-field { margin-bottom:25px; }
+    .psc-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; border-top:1px solid #edf0f5; padding-top:24px; margin-top:30px; }
+    .psc-save { background:linear-gradient(135deg,#6675df,#805ad5); color:white; border:0; border-radius:11px; padding:13px 21px; font-weight:750; cursor:pointer; transition:.2s; }
+    .psc-save:hover { color:white; opacity:.92; transform:translateY(-2px); box-shadow:0 6px 15px rgba(102,117,223,.2); }
+    .psc-cancel { background:#f1f3f8; color:#58647a; border-radius:11px; padding:13px 21px; text-decoration:none; font-weight:700; transition:.2s; }
+    .psc-cancel:hover { background:#e8ebf2; color:#34425b; }
+    .psc-validation { border-radius:11px; }
+    .psc-required { color:#d14e61; }
+    @@media(max-width:600px) {
+        .psc-card { padding:19px; }
+        .psc-header h1 { font-size:23px; }
+        .psc-actions > * { width:100%; text-align:center; }
+    }
+</style>
+
+<div class="psc-page">
+
+    <div class="psc-header">
+        <h1>Associer une compétence</h1>
+        <p>Ajoutez une nouvelle compétence à un projet existant.</p>
+    </div>
+
+    <div class="psc-card">
+
+        <div class="psc-intro">
+            <div class="psc-icon">🔗</div>
+            <div>
+                <strong>Nouvelle association</strong>
+                <span>Sélectionnez un projet et la compétence correspondante.</span>
+            </div>
+        </div>
+
+        <div asp-validation-summary="ModelOnly"
+             class="alert alert-danger psc-validation"></div>
+
+        <form asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="psc-field">
+                <label asp-for="ProjectId" class="psc-label">
+                    Projet concerné <span class="psc-required">*</span>
+                </label>
+
+                <select asp-for="ProjectId"
+                        asp-items="ViewBag.ProjectId"
+                        class="psc-select">
+                    <option value="">-- Choisir un projet --</option>
+                </select>
+
+                <span asp-validation-for="ProjectId"
+                      class="text-danger small"></span>
+
+                <div class="psc-help">
+                    Choisissez le projet auquel vous souhaitez associer une compétence.
+                </div>
+            </div>
+
+            <div class="psc-field">
+                <label asp-for="SkillId" class="psc-label">
+                    Compétence à associer <span class="psc-required">*</span>
+                </label>
+
+                <select asp-for="SkillId"
+                        asp-items="ViewBag.SkillId"
+                        class="psc-select">
+                    <option value="">-- Choisir une compétence --</option>
+                </select>
+
+                <span asp-validation-for="SkillId"
+                      class="text-danger small"></span>
+
+                <div class="psc-help">
+                    La compétence doit déjà exister dans le catalogue des compétences.
+                </div>
+            </div>
+
+            <div class="psc-actions">
+                <button type="submit" class="psc-save">
+                    ✓ Enregistrer l'association
+                </button>
+
+                <a asp-action="Index" class="psc-cancel">
+                    Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

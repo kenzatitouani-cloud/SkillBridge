@@ -1,0 +1,237 @@
+
+@model IEnumerable<SkillBridge.Models.ProjectSkill>
+
+@{
+    ViewData["Title"] = "Compétences des projets";
+
+    var items = Model?.ToList() ?? new List<SkillBridge.Models.ProjectSkill>();
+    bool canManage = User.IsInRole("Admin") || User.IsInRole("ProjectOwner");
+}
+
+<style>
+    .ps-page { max-width: 1350px; margin: 25px auto; }
+    .ps-header { display:flex; justify-content:space-between; align-items:center; gap:18px; flex-wrap:wrap; margin-bottom:25px; }
+    .ps-title { font-size:28px; font-weight:800; color:#202943; margin:0; }
+    .ps-subtitle { color:#8993a8; margin:7px 0 0; }
+    .ps-add { background:linear-gradient(135deg,#6675df,#805ad5); color:white; padding:12px 18px; border-radius:11px; text-decoration:none; font-weight:700; box-shadow:0 5px 14px rgba(102,117,223,.2); transition:.2s; }
+    .ps-add:hover { color:white; opacity:.92; transform:translateY(-2px); }
+    .ps-card { background:white; border:1px solid #edf0f6; border-radius:19px; padding:24px; box-shadow:0 8px 28px rgba(31,45,75,.045); }
+    .ps-toolbar { display:flex; justify-content:space-between; align-items:center; gap:15px; flex-wrap:wrap; margin-bottom:22px; }
+    .ps-search { width:100%; max-width:350px; border:1px solid #e5e9f2; border-radius:10px; padding:11px 14px; outline:none; }
+    .ps-search:focus { border-color:#7b83df; box-shadow:0 0 0 3px rgba(123,131,223,.12); }
+    .ps-count { background:#f0f1ff; color:#6569c8; border-radius:20px; padding:7px 12px; font-size:12px; font-weight:750; white-space:nowrap; }
+    .ps-table-wrap { overflow-x:auto; }
+    .ps-table { width:100%; border-collapse:collapse; min-width:700px; }
+    .ps-table th { text-align:left; color:#929bb0; font-size:11px; text-transform:uppercase; letter-spacing:.7px; padding:14px 12px; border-bottom:1px solid #edf0f5; }
+    .ps-table td { padding:17px 12px; border-bottom:1px solid #f0f2f7; color:#536078; vertical-align:middle; }
+    .ps-table tbody tr:hover { background:#fafaff; }
+    .ps-table tr:last-child td { border-bottom:0; }
+    .ps-project { color:#293653; font-weight:750; }
+    .ps-skill { display:inline-block; background:#f0efff; color:#6862c7; border-radius:8px; padding:6px 10px; font-size:12px; font-weight:700; }
+    .ps-category { color:#8993a8; font-size:13px; }
+    .ps-action { display:inline-block; padding:7px 10px; border-radius:8px; text-decoration:none; font-size:12px; font-weight:700; margin:2px; transition:.2s; }
+    .ps-action:hover { transform:translateY(-1px); filter:brightness(.96); }
+    .ps-details { color:#626bc8; background:#f0f1ff; }
+    .ps-edit { color:#ad791d; background:#fff5e5; }
+    .ps-delete { color:#d14e61; background:#fff0f1; }
+    .ps-alert { padding:13px 16px; border-radius:11px; margin-bottom:18px; font-weight:600; }
+    .ps-success { color:#16734c; background:#e9f8f0; border:1px solid #c9eed9; }
+    .ps-error { color:#b42335; background:#fff0f1; border:1px solid #ffd5da; }
+    .ps-empty { text-align:center; padding:55px 15px; color:#929bb0; }
+    .ps-empty-icon { font-size:35px; margin-bottom:12px; }
+    .ps-empty h4 { color:#34405b; font-weight:750; }
+    .ps-no-result { display:none; text-align:center; padding:25px; color:#8993a8; }
+    .ps-number { color:#a0a8b9; font-size:12px; }
+    @@media(max-width:700px) {
+        .ps-card { padding:16px; }
+        .ps-title { font-size:23px; }
+        .ps-search { max-width:100%; }
+    }
+</style>
+
+<div class="ps-page">
+
+    <div class="ps-header">
+        <div>
+            <h1 class="ps-title">Compétences des projets</h1>
+            <p class="ps-subtitle">
+                Retrouvez les compétences associées aux différents projets.
+            </p>
+        </div>
+
+        @if (canManage)
+        {
+            <a asp-action="Create" class="ps-add">
+                + Associer une compétence
+            </a>
+        }
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="ps-alert ps-success">
+            ✓ @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="ps-alert ps-error">
+            @TempData["Error"]
+        </div>
+    }
+
+    <div class="ps-card">
+
+        <div class="ps-toolbar">
+            <div>
+                <strong style="color:#293653;">Associations enregistrées</strong>
+                <div class="ps-subtitle" style="font-size:13px;">
+                    Liste des compétences liées aux projets
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <input type="text"
+                       id="psSearch"
+                       class="ps-search"
+                       placeholder="Rechercher un projet ou une compétence..."
+                       aria-label="Rechercher une association" />
+
+                <span class="ps-count">
+                    <span id="psVisibleCount">@items.Count</span> / @items.Count association(s)
+                </span>
+            </div>
+        </div>
+
+        @if (!items.Any())
+        {
+            <div class="ps-empty">
+                <div class="ps-empty-icon">📚</div>
+                <h4>Aucune compétence associée</h4>
+                <p>Aucune association n'est disponible pour le moment.</p>
+
+                @if (canManage)
+                {
+                    <a asp-action="Create" class="ps-add d-inline-block mt-2">
+                        Ajouter une association
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="ps-table-wrap">
+                <table class="ps-table" id="psTable">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Projet</th>
+                            <th>Compétence</th>
+                            <th>Catégorie</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @{
+                            int index = 0;
+                        }
+
+                        @foreach (var item in items)
+                        {
+                            index++;
+
+                            <tr class="ps-row">
+                                <td class="ps-number">@index</td>
+
+                                <td>
+                                    <span class="ps-project">
+                                        @(item.Project?.Title ?? "Projet indisponible")
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="ps-skill">
+                                        @(item.Skill?.Name ?? "Compétence indisponible")
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="ps-category">
+                                        @(item.Skill?.Category ?? "Non définie")
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <a asp-action="Details"
+                                       asp-route-projectId="@item.ProjectId"
+                                       asp-route-skillId="@item.SkillId"
+                                       class="ps-action ps-details">
+                                        Détails
+                                    </a>
+
+                                    @if (canManage)
+                                    {
+                                        <a asp-action="Edit"
+                                           asp-route-projectId="@item.ProjectId"
+                                           asp-route-skillId="@item.SkillId"
+                                           class="ps-action ps-edit">
+                                            Modifier
+                                        </a>
+
+                                        <a asp-action="Delete"
+                                           asp-route-projectId="@item.ProjectId"
+                                           asp-route-skillId="@item.SkillId"
+                                           class="ps-action ps-delete">
+                                            Supprimer
+                                        </a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+
+                <div id="psNoResult" class="ps-no-result">
+                    Aucune association ne correspond à votre recherche.
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const search = document.getElementById("psSearch");
+        const rows = document.querySelectorAll(".ps-row");
+        const noResult = document.getElementById("psNoResult");
+        const visibleCount = document.getElementById("psVisibleCount");
+
+        if (!search) return;
+
+        search.addEventListener("input", function () {
+            const term = this.value.trim().toLocaleLowerCase();
+            let count = 0;
+
+            rows.forEach(function (row) {
+                const matches = row.textContent
+                    .toLocaleLowerCase()
+                    .includes(term);
+
+                row.style.display = matches ? "" : "none";
+
+                if (matches) count++;
+            });
+
+            if (visibleCount) {
+                visibleCount.textContent = count;
+            }
+
+            if (noResult) {
+                noResult.style.display =
+                    count === 0 ? "block" : "none";
+            }
+        });
+    });
+</script>

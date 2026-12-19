@@ -1,0 +1,389 @@
+
+@model SkillBridge.Models.Team
+
+@{
+    ViewData["Title"] = "Détails de l'équipe";
+
+    bool canManage = User.IsInRole("Admin") || User.IsInRole("ProjectOwner");
+
+    var members = Model.TeamMembers?
+        .OrderByDescending(tm => tm.Role == "TeamLead")
+        .ThenBy(tm => tm.User?.FullName)
+        .ToList() ?? new List<SkillBridge.Models.TeamMember>();
+
+    var leader = members.FirstOrDefault(tm => tm.Role == "TeamLead");
+}
+
+<style>
+    .details-page {
+        max-width: 1050px;
+        margin: 0 auto;
+    }
+
+    .details-heading {
+        margin-bottom: 25px;
+    }
+
+    .details-heading h1 {
+        color: #18243a;
+        font-size: 28px;
+        font-weight: 750;
+    }
+
+    .details-heading p {
+        color: #8490a3;
+        margin-top: 7px;
+    }
+
+    .details-card {
+        background: white;
+        border: 1px solid #edf0f5;
+        border-radius: 18px;
+        padding: 30px;
+        box-shadow: 0 8px 25px rgba(25,42,70,.04);
+        margin-bottom: 22px;
+    }
+
+    .team-avatar {
+        width: 58px;
+        height: 58px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 16px;
+        background: #eef2ff;
+        color: #5965c9;
+        font-size: 23px;
+        font-weight: 750;
+        margin-bottom: 20px;
+    }
+
+    .detail-item {
+        padding: 17px 0;
+        border-bottom: 1px solid #edf0f5;
+    }
+
+    .detail-item:last-child {
+        border-bottom: 0;
+    }
+
+    .detail-label {
+        color: #8490a3;
+        font-size: 13px;
+        margin-bottom: 6px;
+    }
+
+    .detail-value {
+        color: #263550;
+        font-size: 16px;
+        font-weight: 650;
+        white-space: pre-line;
+    }
+
+    .section-title {
+        color: #263550;
+        font-size: 19px;
+        font-weight: 750;
+        margin-bottom: 18px;
+    }
+
+    .member-card {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 15px;
+        border: 1px solid #edf0f5;
+        border-radius: 13px;
+        margin-bottom: 12px;
+    }
+
+    .member-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    .member-avatar {
+        width: 42px;
+        height: 42px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: #eef2ff;
+        color: #5965c9;
+        font-weight: 750;
+    }
+
+    .member-name {
+        color: #263550;
+        font-weight: 700;
+    }
+
+    .member-email {
+        color: #8490a3;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+    }
+
+    .role-badge {
+        padding: 6px 11px;
+        border-radius: 20px;
+        background: #f1f3f7;
+        color: #536078;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .leader-badge {
+        background: #fff5e8;
+        color: #a66b12;
+    }
+
+    .btn-edit,
+    .btn-add-member,
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        padding: 11px 18px;
+        text-decoration: none;
+        font-weight: 650;
+        transition: .2s;
+    }
+
+    .btn-edit {
+        background: #5965c9;
+        color: white;
+    }
+
+    .btn-edit:hover {
+        background: #4652b5;
+        color: white;
+    }
+
+    .btn-add-member {
+        background: #16845b;
+        color: white;
+    }
+
+    .btn-add-member:hover {
+        background: #116b49;
+        color: white;
+    }
+
+    .btn-back {
+        background: #f1f3f7;
+        color: #536078;
+    }
+
+    .btn-back:hover {
+        background: #e5e8ef;
+        color: #34425b;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 30px 15px;
+        color: #8490a3;
+    }
+
+    .empty-state h5 {
+        color: #263550;
+        font-weight: 700;
+    }
+
+    @@media(max-width: 600px) {
+        .details-card {
+            padding: 20px;
+        }
+
+        .member-card {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="details-page">
+
+    <div class="details-heading">
+        <h1>Détails de l'équipe</h1>
+        <p>
+            Consultez les informations, le responsable et la composition de cette équipe.
+        </p>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    <div class="details-card">
+
+        <div class="team-avatar">
+            @(string.IsNullOrWhiteSpace(Model.Name)
+                ? "E"
+                : Model.Name.Substring(0, 1).ToUpper())
+        </div>
+
+        <div class="detail-item">
+            <div class="detail-label">Nom de l'équipe</div>
+            <div class="detail-value">@Model.Name</div>
+        </div>
+
+        <div class="detail-item">
+            <div class="detail-label">Description</div>
+            <div class="detail-value">
+                @(string.IsNullOrWhiteSpace(Model.Description)
+                    ? "Aucune description"
+                    : Model.Description)
+            </div>
+        </div>
+
+        <div class="detail-item">
+            <div class="detail-label">Projet associé</div>
+            <div class="detail-value">
+                @(Model.Project?.Title ?? "Aucun projet disponible")
+            </div>
+        </div>
+
+        <div class="detail-item">
+            <div class="detail-label">Chef d'équipe</div>
+            <div class="detail-value">
+                @(leader?.User?.FullName ?? "Aucun chef d'équipe désigné")
+            </div>
+        </div>
+
+        <div class="detail-item">
+            <div class="detail-label">Date de création</div>
+            <div class="detail-value">
+                @Model.CreatedAt.ToString("dd/MM/yyyy à HH:mm")
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap mt-4">
+
+            @if (canManage)
+            {
+                <a asp-controller="TeamMembers"
+                   asp-action="Create"
+                   asp-route-teamId="@Model.TeamId"
+                   class="btn-add-member">
+                    + Ajouter un membre
+                </a>
+
+                <a asp-action="Edit"
+                   asp-route-id="@Model.TeamId"
+                   class="btn-edit">
+                    Modifier l'équipe
+                </a>
+            }
+
+            <a asp-controller="TeamMembers"
+               asp-action="Index"
+               class="btn-back">
+                Gestion des membres
+            </a>
+
+            <a asp-action="Index" class="btn-back">
+                Retour à la liste
+            </a>
+        </div>
+    </div>
+
+    <div class="details-card">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+            <h2 class="section-title mb-0">
+                Composition de l'équipe
+            </h2>
+
+            <span class="badge rounded-pill bg-light text-dark">
+                @members.Count membre(s)
+            </span>
+        </div>
+
+        @if (!members.Any())
+        {
+            <div class="empty-state">
+                <h5>Aucun membre dans cette équipe</h5>
+                <p>Les membres ajoutés apparaîtront ici.</p>
+
+                @if (canManage)
+                {
+                    <a asp-controller="TeamMembers"
+                       asp-action="Create"
+                       asp-route-teamId="@Model.TeamId"
+                       class="btn-add-member mt-2">
+                        + Ajouter le premier membre
+                    </a>
+                }
+            </div>
+        }
+        else
+        {
+            @foreach (var member in members)
+            {
+                var fullName = member.User?.FullName ?? "Utilisateur";
+
+                var firstLetter = string.IsNullOrWhiteSpace(fullName)
+                    ? "U"
+                    : fullName.Substring(0, 1).ToUpper();
+
+                var roleName = member.Role switch
+                {
+                    "TeamLead" => "Chef d'équipe",
+                    "Developer" => "Développeur",
+                    "Designer" => "Designer",
+                    "Tester" => "Testeur",
+                    "Member" => "Membre",
+                    _ => member.Role
+                };
+
+                <div class="member-card">
+
+                    <div class="member-info">
+                        <div class="member-avatar">
+                            @firstLetter
+                        </div>
+
+                        <div>
+                            <div class="member-name">
+                                @fullName
+                            </div>
+
+                            <div class="member-email">
+                                @(member.User?.Email ?? "Email indisponible")
+                            </div>
+                        </div>
+                    </div>
+
+                    <span class="role-badge @(member.Role == "TeamLead" ? "leader-badge" : "")">
+                        @if (member.Role == "TeamLead")
+                        {
+                            <span>★ </span>
+                        }
+
+                        @roleName
+                    </span>
+
+                </div>
+            }
+        }
+    </div>
+</div>

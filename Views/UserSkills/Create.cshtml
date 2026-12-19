@@ -1,0 +1,269 @@
+
+@model SkillBridge.Models.UserSkill
+
+@{
+    ViewData["Title"] = "Associer une compétence";
+    bool isAdmin = User.IsInRole("Admin");
+    var currentUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier);
+}
+
+<style>
+    .us-create-page {
+        max-width: 850px;
+        margin: 30px auto;
+        padding: 15px;
+    }
+
+    .us-heading { margin-bottom: 25px; }
+
+    .us-eyebrow {
+        color: #7167d8;
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 1.3px;
+    }
+
+    .us-heading h2 {
+        color: #25314a;
+        font-size: 27px;
+        font-weight: 750;
+        margin: 8px 0;
+    }
+
+    .us-heading p {
+        color: #8992a5;
+        margin: 0;
+    }
+
+    .us-card {
+        background: white;
+        border: 1px solid #e9edf5;
+        border-radius: 18px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(30,41,59,.05);
+    }
+
+    .us-card-header {
+        padding: 22px 26px;
+        border-bottom: 1px solid #edf0f5;
+    }
+
+    .us-card-header h5 {
+        color: #25314a;
+        font-weight: 750;
+        margin: 0;
+    }
+
+    .us-card-body { padding: 28px; }
+
+    .us-label {
+        display: block;
+        color: #35415a;
+        font-weight: 650;
+        margin-bottom: 9px;
+    }
+
+    .us-input {
+        width: 100%;
+        border: 1px solid #e1e6f0;
+        border-radius: 10px;
+        padding: 12px 14px;
+        color: #34415a;
+        background: #fff;
+        outline: none;
+        transition: .2s;
+    }
+
+    .us-input:focus {
+        border-color: #8870e6;
+        box-shadow: 0 0 0 3px rgba(136,112,230,.12);
+    }
+
+    .us-user-box {
+        background: #f7f8fd;
+        border: 1px solid #e9edf5;
+        border-radius: 11px;
+        padding: 14px 16px;
+        color: #35415a;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .us-user-icon {
+        width: 40px;
+        height: 40px;
+        display: grid;
+        place-items: center;
+        border-radius: 11px;
+        background: #f0edff;
+        color: #6658d3;
+        font-size: 18px;
+    }
+
+    .us-hint {
+        color: #8992a5;
+        font-size: 12px;
+        margin-top: 7px;
+    }
+
+    .us-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        border-top: 1px solid #edf0f5;
+        padding-top: 23px;
+        margin-top: 28px;
+    }
+
+    .us-save {
+        background: linear-gradient(135deg, #6658d3, #8870e6);
+        border: none;
+        color: white;
+        border-radius: 9px;
+        padding: 11px 20px;
+        font-weight: 650;
+        transition: .2s;
+    }
+
+    .us-save:hover {
+        background: linear-gradient(135deg, #5547bd, #7560d5);
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .us-cancel {
+        background: white;
+        border: 1px solid #e0e5ef;
+        color: #65748d;
+        border-radius: 9px;
+        padding: 11px 20px;
+        text-decoration: none;
+        font-weight: 650;
+    }
+
+    .us-cancel:hover {
+        background: #f4f6fc;
+        color: #5575dc;
+    }
+
+    @@media(max-width:600px) {
+        .us-create-page { padding: 10px; }
+        .us-card-body { padding: 20px; }
+        .us-heading h2 { font-size: 23px; }
+    }
+</style>
+
+<div class="us-create-page">
+
+    <div class="us-heading">
+        <div class="us-eyebrow">COMPÉTENCES / ASSOCIATION</div>
+        <h2>Associer une compétence</h2>
+        <p>Ajoutez une compétence à un profil SkillBridge.</p>
+    </div>
+
+    <div class="us-card">
+
+        <div class="us-card-header">
+            <h5>
+                <i class="bi bi-person-plus me-2" style="color:#7167d8"></i>
+                Nouvelle association
+            </h5>
+        </div>
+
+        <div class="us-card-body">
+
+            <form asp-action="Create" method="post">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="alert alert-danger rounded-3"></div>
+
+                @if (isAdmin)
+                {
+                    <div class="mb-4">
+                        <label asp-for="UserId" class="us-label">
+                            Utilisateur
+                        </label>
+
+                        <select asp-for="UserId"
+                                asp-items="ViewBag.UserId"
+                                class="us-input">
+                            <option value="">-- Choisir un utilisateur --</option>
+                        </select>
+
+                        <span asp-validation-for="UserId"
+                              class="text-danger small"></span>
+                    </div>
+                }
+                else
+                {
+                    <input type="hidden"
+                           name="UserId"
+                           value="@currentUserId?.Value" />
+
+                    <div class="mb-4">
+                        <label class="us-label">Votre profil</label>
+
+                        <div class="us-user-box">
+                            <div class="us-user-icon">
+                                <i class="bi bi-person"></i>
+                            </div>
+                            <div>
+                                <strong>@User.Identity?.Name</strong>
+                                <div class="us-hint">Votre compétence sera ajoutée à votre propre profil.</div>
+                            </div>
+                        </div>
+                    </div>
+                }
+
+                <div class="mb-4">
+                    <label asp-for="SkillId" class="us-label">
+                        Compétence
+                    </label>
+
+                    <select asp-for="SkillId"
+                            asp-items="ViewBag.SkillId"
+                            class="us-input">
+                        <option value="">-- Choisir une compétence --</option>
+                    </select>
+
+                    <span asp-validation-for="SkillId"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="Level" class="us-label">
+                        Niveau de maîtrise
+                    </label>
+
+                    <select asp-for="Level" class="us-input">
+                        <option value="Beginner">Débutant</option>
+                        <option value="Intermediate">Intermédiaire</option>
+                        <option value="Advanced">Avancé</option>
+                    </select>
+
+                    <span asp-validation-for="Level"
+                          class="text-danger small"></span>
+                </div>
+
+                <div class="us-actions">
+                    <button type="submit" class="us-save">
+                        <i class="bi bi-check-lg me-1"></i>
+                        Enregistrer
+                    </button>
+
+                    <a asp-action="Index" class="us-cancel">
+                        <i class="bi bi-arrow-left me-1"></i>
+                        Annuler
+                    </a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

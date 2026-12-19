@@ -1,0 +1,353 @@
+﻿
+@model SkillBridge.Models.Application
+
+@{
+    ViewData["Title"] = "Supprimer une candidature";
+
+    string statusLabel =
+        Model.Status == "Pending" ? "En attente" :
+        Model.Status == "Accepted" ? "Acceptée" :
+        Model.Status == "Rejected" ? "Refusée" :
+        Model.Status;
+
+    string statusClass =
+        Model.Status == "Pending" ? "status-pending" :
+        Model.Status == "Accepted" ? "status-accepted" :
+        Model.Status == "Rejected" ? "status-rejected" :
+        "status-other";
+}
+
+<style>
+    .delete-application-page {
+        max-width: 850px;
+        margin: 0 auto;
+        padding: 45px 15px 60px;
+    }
+
+    .delete-card {
+        background: #fff;
+        border: 1px solid #ececf4;
+        border-radius: 20px;
+        box-shadow: 0 12px 40px rgba(35, 37, 70, .07);
+        overflow: hidden;
+    }
+
+    .delete-header {
+        padding: 35px 30px 28px;
+        text-align: center;
+        background: linear-gradient(180deg, #fff7f7, #fff);
+        border-bottom: 1px solid #f5e8e8;
+    }
+
+    .delete-icon {
+        width: 72px;
+        height: 72px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 18px;
+        border-radius: 22px;
+        background: #fff0f0;
+        color: #d84c5a;
+        font-size: 30px;
+    }
+
+    .delete-header h1 {
+        color: #292e45;
+        font-size: 25px;
+        font-weight: 750;
+        margin-bottom: 9px;
+    }
+
+    .delete-header p {
+        color: #85899b;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .delete-body {
+        padding: 30px;
+    }
+
+    .delete-warning {
+        display: flex;
+        gap: 13px;
+        padding: 17px;
+        margin-bottom: 25px;
+        border: 1px solid #f3e2bd;
+        border-radius: 12px;
+        background: #fffaf0;
+    }
+
+    .delete-warning-icon {
+        width: 34px;
+        height: 34px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        background: #fff0d1;
+        color: #b17a18;
+        font-size: 17px;
+    }
+
+    .delete-warning strong {
+        display: block;
+        color: #8c6116;
+        font-size: 13px;
+        margin-bottom: 4px;
+    }
+
+    .delete-warning span {
+        color: #9a8258;
+        font-size: 12px;
+        line-height: 1.6;
+    }
+
+    .delete-section-title {
+        color: #292e45;
+        font-size: 15px;
+        font-weight: 700;
+        margin-bottom: 16px;
+    }
+
+    .delete-details {
+        padding: 22px;
+        border: 1px solid #ececf4;
+        border-radius: 13px;
+        background: #fafaff;
+        margin-bottom: 27px;
+    }
+
+    .delete-info-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding: 12px 0;
+        border-bottom: 1px solid #ededf3;
+    }
+
+    .delete-info-row:first-child {
+        padding-top: 0;
+    }
+
+    .delete-info-row:last-child {
+        padding-bottom: 0;
+        border-bottom: none;
+    }
+
+    .delete-info-label {
+        color: #9296a8;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .delete-info-value {
+        color: #343950;
+        font-size: 13px;
+        font-weight: 650;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+
+    .delete-status {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 8px;
+        font-size: 11px;
+        font-weight: 750;
+    }
+
+    .status-pending {
+        background: #fff5df;
+        color: #a36b08;
+    }
+
+    .status-accepted {
+        background: #e6f7ef;
+        color: #16804b;
+    }
+
+    .status-rejected {
+        background: #fff0f0;
+        color: #c04444;
+    }
+
+    .status-other {
+        background: #f0f1f5;
+        color: #62677b;
+    }
+
+    .delete-actions {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .delete-btn {
+        border-radius: 10px;
+        padding: 12px 19px;
+        font-size: 13px;
+        font-weight: 650;
+        transition: .2s;
+    }
+
+    .delete-btn-danger {
+        background: #d84c5a;
+        border: 1px solid #d84c5a;
+        color: white;
+    }
+
+    .delete-btn-danger:hover {
+        background: #bd3544;
+        border-color: #bd3544;
+        color: white;
+        transform: translateY(-1px);
+    }
+
+    .delete-btn-cancel {
+        background: white;
+        border: 1px solid #e2e3eb;
+        color: #666b80;
+        text-decoration: none;
+    }
+
+    .delete-btn-cancel:hover {
+        background: #f7f7fa;
+        color: #42465b;
+    }
+
+    .delete-footer-note {
+        text-align: center;
+        color: #a0a3b1;
+        font-size: 11px;
+        margin-top: 20px;
+    }
+
+    @@media (max-width: 576px) {
+        .delete-body {
+            padding: 20px;
+        }
+
+        .delete-header {
+            padding: 28px 20px;
+        }
+
+        .delete-info-row {
+            align-items: flex-start;
+        }
+
+        .delete-header h1 {
+            font-size: 22px;
+        }
+    }
+</style>
+
+<div class="delete-application-page">
+
+    <div class="delete-card">
+
+        <div class="delete-header">
+
+            <div class="delete-icon">
+                <i class="bi bi-trash3"></i>
+            </div>
+
+            <h1>Supprimer cette candidature ?</h1>
+
+            <p>
+                Vous êtes sur le point de supprimer définitivement cette demande.
+            </p>
+
+        </div>
+
+        <div class="delete-body">
+
+            <div class="delete-warning">
+                <div class="delete-warning-icon">
+                    <i class="bi bi-exclamation-triangle"></i>
+                </div>
+
+                <div>
+                    <strong>Attention : action irréversible</strong>
+                    <span>
+                        Une fois supprimée, cette candidature ne pourra plus être récupérée.
+                        Vérifiez les informations avant de confirmer.
+                    </span>
+                </div>
+            </div>
+
+            <div class="delete-section-title">
+                Candidature concernée
+            </div>
+
+            <div class="delete-details">
+
+                <div class="delete-info-row">
+                    <span class="delete-info-label">Référence</span>
+                    <span class="delete-info-value">#@Model.ApplicationId</span>
+                </div>
+
+                <div class="delete-info-row">
+                    <span class="delete-info-label">Projet</span>
+                    <span class="delete-info-value">
+                        @(Model.Project?.Title ?? "Projet indisponible")
+                    </span>
+                </div>
+
+                <div class="delete-info-row">
+                    <span class="delete-info-label">Candidat</span>
+                    <span class="delete-info-value">
+                        @(Model.User?.FullName ?? "Utilisateur indisponible")
+                    </span>
+                </div>
+
+                <div class="delete-info-row">
+                    <span class="delete-info-label">Date de candidature</span>
+                    <span class="delete-info-value">
+                        @Model.AppliedAt.ToString("dd/MM/yyyy à HH:mm")
+                    </span>
+                </div>
+
+                <div class="delete-info-row">
+                    <span class="delete-info-label">Statut actuel</span>
+                    <span class="delete-info-value">
+                        <span class="delete-status @statusClass">
+                            @statusLabel
+                        </span>
+                    </span>
+                </div>
+
+            </div>
+
+            <form asp-action="Delete" method="post">
+
+                <input type="hidden" asp-for="ApplicationId" />
+
+                <div class="delete-actions">
+
+                    <button type="submit" class="delete-btn delete-btn-danger">
+                        <i class="bi bi-trash3 me-2"></i>
+                        Confirmer la suppression
+                    </button>
+
+                    <a asp-action="Index" class="delete-btn delete-btn-cancel">
+                        Annuler
+                    </a>
+
+                </div>
+
+            </form>
+
+            <div class="delete-footer-note">
+                SkillBridge · Gestion des candidatures
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

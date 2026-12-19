@@ -1,0 +1,695 @@
+﻿
+@model IEnumerable<SkillBridge.Models.Project>
+
+@{
+    ViewData["Title"] = "Gestion des projets";
+
+    var projects = Model?.ToList() ?? new List<SkillBridge.Models.Project>();
+
+    var statuses = ViewBag.Statuses as List<string> ?? new List<string>();
+    var skills = ViewBag.Skills as List<SkillBridge.Models.Skill> ?? new List<SkillBridge.Models.Skill>();
+
+    var search = ViewBag.Search as string ?? "";
+    var selectedStatus = ViewBag.SelectedStatus as string ?? "";
+    var selectedSkillId = ViewBag.SelectedSkillId as int?;
+    var sortOrder = ViewBag.SortOrder as string ?? "";
+
+    var canManage = User.IsInRole("Admin") || User.IsInRole("ProjectOwner");
+    var isAdmin = User.IsInRole("Admin");
+
+    var totalProjects = projects.Count;
+    var openProjects = projects.Count(p => p.Status == "Open");
+    var completedProjects = projects.Count(p => p.Status == "Completed");
+}
+
+<style>
+    .projects-page {
+        max-width: 1250px;
+        margin: auto;
+        padding: 28px 15px 50px;
+    }
+
+    .projects-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin-bottom: 25px;
+    }
+
+    .projects-header h1 {
+        color: #25314a;
+        font-size: 30px;
+        font-weight: 750;
+        margin: 8px 0;
+    }
+
+    .projects-header p {
+        color: #8992a5;
+        margin: 0;
+    }
+
+    .projects-eyebrow {
+        color: #7167d8;
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 1.3px;
+    }
+
+    .projects-add {
+        background: #6658d3;
+        color: white;
+        border-radius: 10px;
+        padding: 12px 18px;
+        text-decoration: none;
+        font-weight: 650;
+        border: none;
+        display: inline-block;
+    }
+
+    .projects-add:hover {
+        background: #5144b7;
+        color: white;
+    }
+
+    .projects-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        margin-bottom: 22px;
+    }
+
+    .projects-stat {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        background: white;
+        border: 1px solid #e9edf5;
+        border-radius: 15px;
+        padding: 19px 22px;
+    }
+
+    .projects-stat-icon {
+        width: 48px;
+        height: 48px;
+        display: grid;
+        place-items: center;
+        border-radius: 13px;
+        background: #f0edff;
+        color: #6658d3;
+        font-size: 22px;
+        flex-shrink: 0;
+    }
+
+    .projects-stat small {
+        color: #8992a5;
+    }
+
+    .projects-stat strong {
+        display: block;
+        font-size: 24px;
+        color: #25314a;
+    }
+
+    .projects-card {
+        background: white;
+        border: 1px solid #e9edf5;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 25px rgba(30,41,59,.04);
+        margin-bottom: 22px;
+    }
+
+    .projects-card-head {
+        padding: 22px 24px;
+        border-bottom: 1px solid #edf0f5;
+    }
+
+    .projects-card-head h4 {
+        color: #25314a;
+        font-size: 17px;
+        font-weight: 750;
+        margin: 0 0 5px;
+    }
+
+    .projects-card-head p {
+        color: #8992a5;
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .filter-body {
+        padding: 22px 24px;
+    }
+
+    .filter-label {
+        color: #536079;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 7px;
+        display: block;
+    }
+
+    .filter-control {
+        width: 100%;
+        height: 43px;
+        border: 1px solid #e2e7f0;
+        border-radius: 9px;
+        padding: 8px 12px;
+        background: #fff;
+        color: #43506a;
+        font-size: 13px;
+        outline: none;
+    }
+
+    .filter-control:focus {
+        border-color: #8275e5;
+        box-shadow: 0 0 0 3px rgba(102,88,211,.10);
+    }
+
+    .filter-actions {
+        display: flex;
+        gap: 10px;
+        align-items: end;
+        flex-wrap: wrap;
+    }
+
+    .filter-submit {
+        height: 43px;
+        padding: 0 19px;
+        border: 0;
+        border-radius: 9px;
+        background: #6658d3;
+        color: white;
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+    .filter-submit:hover {
+        background: #5144b7;
+    }
+
+    .filter-reset {
+        height: 43px;
+        display: inline-flex;
+        align-items: center;
+        padding: 0 16px;
+        border: 1px solid #e2e7f0;
+        border-radius: 9px;
+        color: #69758b;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 650;
+    }
+
+    .filter-reset:hover {
+        background: #f7f8fc;
+        color: #5144b7;
+    }
+
+    .projects-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .projects-table {
+        width: 100%;
+        min-width: 1120px;
+        border-collapse: collapse;
+    }
+
+    .projects-table th {
+        background: #f8f9fc;
+        color: #8992a5;
+        padding: 16px 18px;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .6px;
+        white-space: nowrap;
+        text-align: left;
+    }
+
+    .projects-table td {
+        padding: 16px 18px;
+        border-top: 1px solid #f0f1f5;
+        color: #4d5870;
+        vertical-align: middle;
+    }
+
+    .projects-table tbody tr:hover {
+        background: #fafaff;
+    }
+
+    .project-title {
+        color: #303b53;
+        font-weight: 700;
+    }
+
+    .project-id {
+        color: #8992a5;
+        font-size: 12px;
+    }
+
+    .project-status {
+        display: inline-block;
+        padding: 7px 11px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .status-open {
+        background: #e1f3eb;
+        color: #27845a;
+    }
+
+    .status-progress {
+        background: #e6efff;
+        color: #3472c5;
+    }
+
+    .status-completed {
+        background: #f0edff;
+        color: #6658d3;
+    }
+
+    .status-closed {
+        background: #fff0f0;
+        color: #c04444;
+    }
+
+    .status-other {
+        background: #f1f2f6;
+        color: #68738a;
+    }
+
+    .project-actions {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        white-space: nowrap;
+    }
+
+    .project-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 10px;
+        border-radius: 8px;
+        text-decoration: none !important;
+        font-size: 12px;
+        font-weight: 700;
+        border: 1px solid transparent;
+        transition: .2s;
+    }
+
+    .project-action:hover {
+        transform: translateY(-2px);
+        filter: brightness(.96);
+    }
+
+    .project-details {
+        background: #edf4ff;
+        color: #4269a8 !important;
+        border-color: #dce9ff;
+    }
+
+    .project-edit {
+        background: #f0edff;
+        color: #6658d3 !important;
+        border-color: #e2ddff;
+    }
+
+    .project-delete {
+        background: #fff0f0;
+        color: #c04444 !important;
+        border-color: #ffdddd;
+    }
+
+    .project-skills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-top: 7px;
+    }
+
+    .project-skill-tag {
+        display: inline-block;
+        padding: 4px 8px;
+        border-radius: 20px;
+        background: #f0edff;
+        color: #6658d3;
+        font-size: 10px;
+        font-weight: 650;
+    }
+
+    .projects-empty {
+        text-align: center;
+        padding: 55px 20px;
+        color: #8992a5;
+    }
+
+    .projects-empty-icon {
+        font-size: 36px;
+        color: #a69ce8;
+    }
+
+    .projects-empty h5 {
+        color: #303b53;
+        font-weight: 700;
+        margin-top: 15px;
+    }
+
+    .results-count {
+        color: #8992a5;
+        font-size: 12px;
+        margin-top: 9px;
+    }
+
+    @@media(max-width: 850px) {
+        .projects-stats {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @@media(max-width: 650px) {
+        .projects-page {
+            padding: 20px 10px;
+        }
+
+        .projects-header h1 {
+            font-size: 24px;
+        }
+
+        .projects-card-head,
+        .filter-body {
+            padding: 18px;
+        }
+    }
+</style>
+
+<div class="projects-page">
+
+    <div class="projects-header">
+        <div>
+            <div class="projects-eyebrow">GESTION ET COLLABORATION</div>
+            <h1>Gestion des projets</h1>
+            <p>Explorez, recherchez et gérez les projets de SkillBridge.</p>
+        </div>
+
+        @if (canManage)
+        {
+            <a asp-action="Create" class="projects-add">
+                + Ajouter un projet
+            </a>
+        }
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-3">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="projects-stats">
+
+        <div class="projects-stat">
+            <div class="projects-stat-icon">▦</div>
+            <div>
+                <small>Projets trouvés</small>
+                <strong>@totalProjects</strong>
+            </div>
+        </div>
+
+        <div class="projects-stat">
+            <div class="projects-stat-icon">✧</div>
+            <div>
+                <small>Projets ouverts</small>
+                <strong>@openProjects</strong>
+            </div>
+        </div>
+
+        <div class="projects-stat">
+            <div class="projects-stat-icon">✓</div>
+            <div>
+                <small>Projets terminés</small>
+                <strong>@completedProjects</strong>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- RECHERCHE ET FILTRES -->
+
+    <div class="projects-card">
+
+        <div class="projects-card-head">
+            <h4>⌕ Recherche avancée</h4>
+            <p>Affinez les résultats selon vos besoins.</p>
+        </div>
+
+        <div class="filter-body">
+
+            <form asp-controller="Projects" asp-action="Index" method="get">
+
+                <div class="row g-3">
+
+                    <div class="col-lg-6 col-md-6">
+                        <label class="filter-label">Rechercher un projet</label>
+                        <input type="text"
+                               name="search"
+                               value="@search"
+                               class="filter-control"
+                               placeholder="Titre ou description..." />
+                    </div>
+
+                    <div class="col-lg-3 col-md-6">
+                        <label class="filter-label">Statut</label>
+                        <select name="status" class="filter-control">
+                            <option value="">Tous les statuts</option>
+
+                            @foreach (var item in statuses)
+                            {
+                                if (selectedStatus == item)
+                                {
+                                    <option value="@item" selected>@item</option>
+                                }
+                                else
+                                {
+                                    <option value="@item">@item</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-lg-3 col-md-6">
+                        <label class="filter-label">Compétence</label>
+                        <select name="skillId" class="filter-control">
+                            <option value="">Toutes les compétences</option>
+
+                            @foreach (var skill in skills)
+                            {
+                                if (selectedSkillId == skill.SkillId)
+                                {
+                                    <option value="@skill.SkillId" selected>@skill.Name</option>
+                                }
+                                else
+                                {
+                                    <option value="@skill.SkillId">@skill.Name</option>
+                                }
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-lg-5 col-md-6">
+                        <label class="filter-label">Trier les résultats</label>
+                        <select name="sortOrder" class="filter-control">
+                            <option value="" selected="@(sortOrder == "")">Plus récents</option>
+                            <option value="oldest" selected="@(sortOrder == "oldest")">Plus anciens</option>
+                            <option value="title" selected="@(sortOrder == "title")">Nom A à Z</option>
+                            <option value="title_desc" selected="@(sortOrder == "title_desc")">Nom Z à A</option>
+                            <option value="deadline" selected="@(sortOrder == "deadline")">Date limite croissante</option>
+                            <option value="deadline_desc" selected="@(sortOrder == "deadline_desc")">Date limite décroissante</option>
+                        </select>
+                    </div>
+
+                    <div class="col-lg-7 col-md-6">
+                        <div class="filter-actions">
+                            <button type="submit" class="filter-submit">
+                                ⌕ Rechercher
+                            </button>
+
+                            <a asp-action="Index" class="filter-reset">
+                                ↺ Réinitialiser
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+
+            </form>
+
+            <div class="results-count">
+                @totalProjects résultat(s) correspondant à votre recherche.
+            </div>
+
+        </div>
+    </div>
+
+    <!-- LISTE DES PROJETS -->
+
+    <div class="projects-card">
+
+        <div class="projects-card-head">
+            <h4>Liste des projets</h4>
+            <p>Consultez les informations et les compétences requises pour chaque projet.</p>
+        </div>
+
+        @if (!projects.Any())
+        {
+            <div class="projects-empty">
+                <div class="projects-empty-icon">⌕</div>
+                <h5>Aucun projet trouvé</h5>
+                <p>Essayez de modifier vos critères de recherche.</p>
+
+                <a asp-action="Index" class="filter-reset">
+                    Réinitialiser les filtres
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="projects-table-wrap">
+
+                <table class="projects-table">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Projet et compétences</th>
+                            <th>Propriétaire</th>
+                            <th>Statut</th>
+                            <th>Début</th>
+                            <th>Fin prévue</th>
+                            <th>Date limite</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        @foreach (var project in projects)
+                        {
+                            var statusClass = project.Status == "Open" ? "status-open"
+                                : project.Status == "In Progress" ? "status-progress"
+                                : project.Status == "Completed" ? "status-completed"
+                                : project.Status == "Closed" ? "status-closed"
+                                : "status-other";
+
+                            var isOwner = int.TryParse(
+                                User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value,
+                                out var loggedUserId
+                            ) && project.OwnerId == loggedUserId;
+
+                            var canEditProject = isAdmin || (User.IsInRole("ProjectOwner") && isOwner);
+
+                            <tr>
+
+                                <td>
+                                    <span class="project-id">#@project.ProjectId</span>
+                                </td>
+
+                                <td>
+                                    <span class="project-title">@project.Title</span>
+
+                                    @if (project.ProjectSkills != null && project.ProjectSkills.Any())
+                                    {
+                                        <div class="project-skills">
+                                            @foreach (var projectSkill in project.ProjectSkills)
+                                            {
+                                                if (projectSkill.Skill != null)
+                                                {
+                                                    <span class="project-skill-tag">
+                                                        @projectSkill.Skill.Name
+                                                    </span>
+                                                }
+                                            }
+                                        </div>
+                                    }
+                                </td>
+
+                                <td>
+                                    @(project.Owner?.FullName ?? "Non renseigné")
+                                </td>
+
+                                <td>
+                                    <span class="project-status @statusClass">
+                                        @(string.IsNullOrWhiteSpace(project.Status) ? "Non défini" : project.Status)
+                                    </span>
+                                </td>
+
+                                <td>
+                                    @(project.StartDate?.ToString("dd/MM/yyyy") ?? "Non définie")
+                                </td>
+
+                                <td>
+                                    @(project.EndDate?.ToString("dd/MM/yyyy") ?? "Non définie")
+                                </td>
+
+                                <td>
+                                    @(project.Deadline?.ToString("dd/MM/yyyy") ?? "Non définie")
+                                </td>
+
+                                <td>
+                                    <div class="project-actions">
+
+                                        <a asp-action="Details"
+                                           asp-route-id="@project.ProjectId"
+                                           class="project-action project-details">
+                                            Détails
+                                        </a>
+
+                                        @if (canEditProject)
+                                        {
+                                            <a asp-action="Edit"
+                                               asp-route-id="@project.ProjectId"
+                                               class="project-action project-edit">
+                                                Modifier
+                                            </a>
+
+                                            <a asp-action="Delete"
+                                               asp-route-id="@project.ProjectId"
+                                               class="project-action project-delete">
+                                                Supprimer
+                                            </a>
+                                        }
+
+                                    </div>
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+        }
+
+    </div>
+
+</div>
+

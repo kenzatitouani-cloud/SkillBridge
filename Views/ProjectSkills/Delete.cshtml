@@ -1,0 +1,98 @@
+
+@model SkillBridge.Models.ProjectSkill
+
+@{
+    ViewData["Title"] = "Supprimer une association";
+}
+
+<style>
+    .ps-delete-page { max-width:780px; margin:35px auto; }
+    .ps-delete-header { margin-bottom:24px; }
+    .ps-delete-header h1 { color:#202943; font-size:28px; font-weight:800; margin:0; }
+    .ps-delete-header p { color:#8993a8; margin-top:8px; }
+    .ps-delete-card { background:white; border:1px solid #edf0f6; border-radius:20px; padding:30px; box-shadow:0 9px 30px rgba(31,45,75,.05); }
+    .ps-delete-warning { display:flex; gap:15px; align-items:flex-start; background:#fff7f5; border:1px solid #ffded8; border-radius:14px; padding:19px; margin-bottom:25px; }
+    .ps-delete-warning-icon { width:45px; height:45px; flex-shrink:0; display:flex; align-items:center; justify-content:center; border-radius:12px; background:#ffe7e2; font-size:22px; }
+    .ps-delete-warning strong { display:block; color:#b83e36; font-size:15px; margin-bottom:5px; }
+    .ps-delete-warning p { color:#95625e; font-size:13px; margin:0; line-height:1.6; }
+    .ps-delete-item { padding:17px 4px; border-bottom:1px solid #edf0f5; }
+    .ps-delete-label { color:#929bb0; font-size:12px; font-weight:750; text-transform:uppercase; letter-spacing:.5px; margin-bottom:7px; }
+    .ps-delete-value { color:#293653; font-size:16px; font-weight:750; }
+    .ps-delete-category { display:inline-block; background:#efeeff; color:#655fc4; padding:7px 13px; border-radius:9px; font-size:13px; font-weight:750; }
+    .ps-delete-actions { display:flex; gap:12px; flex-wrap:wrap; border-top:1px solid #edf0f5; padding-top:25px; margin-top:18px; }
+    .ps-delete-confirm { background:linear-gradient(135deg,#dc5360,#c83d50); color:white; border:0; border-radius:11px; padding:13px 20px; font-weight:750; cursor:pointer; transition:.2s; }
+    .ps-delete-confirm:hover { background:#bd3447; transform:translateY(-2px); box-shadow:0 5px 14px rgba(200,61,80,.2); }
+    .ps-delete-cancel { background:#f1f3f8; color:#58647a; border-radius:11px; padding:13px 20px; text-decoration:none; font-weight:700; transition:.2s; }
+    .ps-delete-cancel:hover { color:#34425b; background:#e8ebf2; }
+    @@media(max-width:600px) {
+        .ps-delete-card { padding:19px; }
+        .ps-delete-header h1 { font-size:23px; }
+        .ps-delete-actions > * { width:100%; text-align:center; }
+    }
+</style>
+
+<div class="ps-delete-page">
+
+    <div class="ps-delete-header">
+        <h1>Supprimer l'association</h1>
+        <p>Vérifiez les informations avant de confirmer cette opération.</p>
+    </div>
+
+    <div class="ps-delete-card">
+
+        <div class="ps-delete-warning">
+            <div class="ps-delete-warning-icon">⚠️</div>
+            <div>
+                <strong>Attention : action irréversible</strong>
+                <p>
+                    Voulez-vous vraiment retirer cette compétence de ce projet ?
+                    Cette association sera définitivement supprimée.
+                    Le projet et la compétence resteront enregistrés.
+                </p>
+            </div>
+        </div>
+
+        <div class="ps-delete-item">
+            <div class="ps-delete-label">Projet concerné</div>
+            <div class="ps-delete-value">
+                @(Model.Project?.Title ?? "Projet indisponible")
+            </div>
+        </div>
+
+        <div class="ps-delete-item">
+            <div class="ps-delete-label">Compétence à supprimer</div>
+            <div class="ps-delete-value">
+                @(Model.Skill?.Name ?? "Compétence indisponible")
+            </div>
+        </div>
+
+        <div class="ps-delete-item">
+            <div class="ps-delete-label">Catégorie</div>
+            <div>
+                <span class="ps-delete-category">
+                    @(Model.Skill?.Category ?? "Non définie")
+                </span>
+            </div>
+        </div>
+
+        <form asp-action="Delete" method="post">
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" name="projectId" value="@Model.ProjectId" />
+            <input type="hidden" name="skillId" value="@Model.SkillId" />
+
+            <div class="ps-delete-actions">
+                <button type="submit"
+                        class="ps-delete-confirm"
+                        onclick="return confirm('Confirmer définitivement la suppression de cette association ?');">
+                    🗑 Confirmer la suppression
+                </button>
+
+                <a asp-action="Index" class="ps-delete-cancel">
+                    ← Annuler
+                </a>
+            </div>
+        </form>
+
+    </div>
+</div>

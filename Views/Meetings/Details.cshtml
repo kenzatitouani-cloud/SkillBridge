@@ -1,0 +1,350 @@
+```cshtml
+@model SkillBridge.Models.Meeting
+
+@{
+    ViewData["Title"] = "Détails de la réunion";
+
+    bool isManager = User.IsInRole("Admin") || User.IsInRole("ProjectOwner");
+
+    var userIdClaim = User.FindFirst(
+        System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+    var currentUserId = int.TryParse(userIdClaim, out var uid) ? uid : 0;
+
+    var myParticipation = Model.Participants
+        .FirstOrDefault(p => p.UserId == currentUserId);
+
+    var participants = Model.Participants.ToList();
+    bool cancelled = Model.Status == "Cancelled";
+}
+
+<style>
+    .details-page {
+        max-width: 1150px;
+        margin: 30px auto;
+    }
+
+    .meeting-hero {
+        background: linear-gradient(120deg, #3730a3, #6366f1);
+        color: white;
+        border-radius: 20px;
+        padding: 30px;
+        margin-bottom: 25px;
+    }
+
+    .meeting-card {
+        background: var(--bs-body-bg, white);
+        border: 1px solid var(--bs-border-color, #e5e7eb);
+        border-radius: 18px;
+        padding: 25px;
+        margin-bottom: 20px;
+    }
+
+    .meeting-card h5 {
+        font-weight: 750;
+        margin-bottom: 20px;
+    }
+
+    .info-box {
+        background: var(--bs-tertiary-bg);
+        border-radius: 13px;
+        padding: 17px;
+        height: 100%;
+    }
+
+    .info-label {
+        color: var(--bs-secondary-color);
+        font-size: 13px;
+        margin-bottom: 5px;
+    }
+
+    .info-value {
+        font-weight: 700;
+        font-size: 15px;
+    }
+
+    .participant-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 15px 0;
+        border-bottom: 1px solid var(--bs-border-color);
+    }
+
+    .participant-row:last-child {
+        border-bottom: none;
+    }
+
+    .participant-avatar {
+        width: 43px;
+        height: 43px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: #eef2ff;
+        color: #4338ca;
+        font-weight: 800;
+        flex-shrink: 0;
+    }
+
+    .text-content {
+        white-space: pre-line;
+        line-height: 1.7;
+    }
+
+    .status-pill {
+        border-radius: 30px;
+        padding: 7px 13px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+</style>
+
+<div class="container details-page">
+
+    <div class="meeting-hero">
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3">
+            <div>
+                <span class="badge bg-white text-primary mb-3">
+                    @Model.MeetingType
+                </span>
+
+                <h2 class="fw-bold mb-2">@Model.Title</h2>
+
+                <p class="mb-2 opacity-75">
+                    Projet : @(Model.Project?.Title ?? "Projet indisponible")
+                </p>
+
+                <span class="status-pill bg-white text-primary">
+                    @(cancelled ? "Annulée" :
+                      Model.Status == "Completed" ? "Terminée" : "Programmée")
+                </span>
+            </div>
+
+            <a asp-action="Index" class="btn btn-light">
+                ← Retour
+            </a>
+        </div>
+    </div>
+
+    @if (cancelled)
+    {
+        <div class="alert alert-danger">
+            <strong>Cette réunion a été annulée.</strong>
+            Les invitations ne peuvent plus recevoir de réponse.
+        </div>
+    }
+
+    <div class="meeting-card">
+        <h5>📅 Informations de la réunion</h5>
+
+        <div class="row g-3">
+            <div class="col-md-4">
+                <div class="info-box">
+                    <div class="info-label">Date</div>
+                    <div class="info-value">@Model.StartAt.ToString("dd/MM/yyyy")</div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="info-box">
+                    <div class="info-label">Heure</div>
+                    <div class="info-value">@Model.StartAt.ToString("HH:mm")</div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="info-box">
+                    <div class="info-label">Durée</div>
+                    <div class="info-value">@Model.DurationMinutes minutes</div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="info-box">
+                    <div class="info-label">Organisateur</div>
+                    <div class="info-value">
+                        @(Model.Organizer?.FullName ?? "Non disponible")
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="info-box">
+                    <div class="info-label">Nombre de participants</div>
+                    <div class="info-value">@participants.Count</div>
+                </div>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <hr />
+            <h6 class="fw-bold">Description</h6>
+            <p class="text-content mb-0">@Model.Description</p>
+        }
+
+        @if (!string.IsNullOrWhiteSpace(Model.MeetingLink))
+        {
+            <hr />
+            <h6 class="fw-bold">Lien de visioconférence</h6>
+            <a href="@Model.MeetingLink"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="btn btn-outline-primary">
+                🔗 Rejoindre la réunion
+            </a>
+        }
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Agenda))
+    {
+        <div class="meeting-card">
+            <h5>📝 Ordre du jour</h5>
+            <div class="text-content">@Model.Agenda</div>
+        </div>
+    }
+
+    <div class="meeting-card">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h5 class="mb-0">👥 Participants</h5>
+            <span class="badge bg-primary-subtle text-primary">
+                @participants.Count membre(s)
+            </span>
+        </div>
+
+        @if (participants.Any())
+        {
+            @foreach (var participant in participants)
+            {
+                <div class="participant-row">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="participant-avatar">
+                            @(string.IsNullOrWhiteSpace(participant.User?.FullName)
+                                ? "?"
+                                : participant.User.FullName.Substring(0, 1).ToUpper())
+                        </div>
+
+                        <div>
+                            <strong>
+                                @(participant.User?.FullName ?? "Utilisateur")
+                            </strong>
+                            <div class="text-muted small">
+                                @(participant.User?.Email ?? "")
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-end">
+                        <span class="badge rounded-pill
+                            @(participant.InvitationStatus == "Accepted"
+                                ? "bg-success"
+                                : participant.InvitationStatus == "Declined"
+                                    ? "bg-danger"
+                                    : "bg-warning text-dark")">
+                            @(participant.InvitationStatus == "Accepted"
+                                ? "Acceptée"
+                                : participant.InvitationStatus == "Declined"
+                                    ? "Refusée"
+                                    : "En attente")
+                        </span>
+
+                        @if (participant.HasAttended)
+                        {
+                            <div class="small text-success mt-1">
+                                Présence confirmée
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <p class="text-muted mt-3 mb-0">Aucun participant invité.</p>
+        }
+    </div>
+
+    @if (myParticipation != null && !isManager && !cancelled)
+    {
+        <div class="meeting-card">
+            <h5>✉️ Votre invitation</h5>
+
+            <p>
+                Votre réponse actuelle :
+                <strong>@myParticipation.InvitationStatus</strong>
+            </p>
+
+            @if (myParticipation.InvitationStatus != "Accepted")
+            {
+                <form asp-action="Respond" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.MeetingId" />
+                    <input type="hidden" name="response" value="Accepted" />
+                    <button type="submit" class="btn btn-success me-2">
+                        ✓ Accepter
+                    </button>
+                </form>
+            }
+
+            @if (myParticipation.InvitationStatus != "Declined")
+            {
+                <form asp-action="Respond" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.MeetingId" />
+                    <input type="hidden" name="response" value="Declined" />
+                    <button type="submit" class="btn btn-outline-danger">
+                        ✕ Refuser
+                    </button>
+                </form>
+            }
+        </div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.Notes))
+    {
+        <div class="meeting-card">
+            <h5>📌 Notes de réunion</h5>
+            <div class="text-content">@Model.Notes</div>
+        </div>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.Decisions))
+    {
+        <div class="meeting-card">
+            <h5>✅ Décisions prises</h5>
+            <div class="text-content">@Model.Decisions</div>
+        </div>
+    }
+
+    @if (isManager)
+    {
+        <div class="meeting-card">
+            <h5>⚙️ Gestion de la réunion</h5>
+
+            <a asp-action="Edit"
+               asp-route-id="@Model.MeetingId"
+               class="btn btn-primary me-2">
+                ✏️ Modifier
+            </a>
+
+            @if (!cancelled)
+            {
+                <form asp-action="Cancel"
+                      asp-route-id="@Model.MeetingId"
+                      method="post"
+                      class="d-inline"
+                      onsubmit="return confirm('Voulez-vous vraiment annuler cette réunion ?');">
+
+                    @Html.AntiForgeryToken()
+
+                    <button type="submit" class="btn btn-outline-danger">
+                        Annuler la réunion
+                    </button>
+                </form>
+            }
+        </div>
+    }
+</div>
+```

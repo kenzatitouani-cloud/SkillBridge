@@ -1,0 +1,119 @@
+@model IEnumerable<SkillBridge.Models.Recommendation>
+@using System.Security.Claims
+@{
+    ViewData["Title"] = "Recommandations";
+    var recommendations = Model?.ToList() ?? new List<SkillBridge.Models.Recommendation>();
+    var currentUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+    var isAdmin = User.IsInRole("Admin");
+    var averageScore = recommendations.Any() ? recommendations.Average(r => r.MatchScore) : 0;
+}
+
+<style>
+    .rec-page{padding:28px 0;color:#202943}
+    .rec-card{background:#fff;border:1px solid #edf0f5;border-radius:18px;box-shadow:0 8px 28px rgba(31,45,80,.05);overflow:hidden}
+    .rec-stat{background:#fff;border:1px solid #edf0f5;border-radius:15px;padding:18px}
+    .rec-stat strong{display:block;font-size:25px;color:#202943}
+    .rec-stat span{font-size:12px;color:#8791a5}
+    .rec-table th{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:#8791a5;background:#f8f9fc;padding:16px}
+    .rec-table td{padding:16px;vertical-align:middle;border-color:#f0f2f6}
+    .rec-table tr:hover{background:#fafbff}
+    .rec-btn{background:#6658d3;color:#fff;border:0;border-radius:10px;padding:11px 17px;text-decoration:none;font-weight:600}
+    .rec-btn:hover{background:#5143bd;color:#fff}
+    .rec-action{display:inline-block;padding:7px 10px;border-radius:8px;text-decoration:none;font-size:12px;font-weight:600;margin:2px}
+    .rec-avatar{width:36px;height:36px;border-radius:11px;background:#eeebff;color:#6658d3;display:inline-flex;align-items:center;justify-content:center;font-weight:700;margin-right:9px}
+    .rec-score{background:#e3f7ed;color:#168454;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:700}
+</style>
+
+<div class="container rec-page">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <div class="small text-uppercase fw-bold text-secondary mb-2">Communauté SkillBridge</div>
+            <h2 class="fw-bold mb-1">Recommandations</h2>
+            <p class="text-secondary mb-0">Découvrez les talents recommandés par la communauté.</p>
+        </div>
+        <a asp-action="Create" class="rec-btn">＋ Nouvelle recommandation</a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="rec-stat"><span>TOTAL DES RECOMMANDATIONS</span><strong>@recommendations.Count</strong></div>
+        </div>
+        <div class="col-md-6">
+            <div class="rec-stat"><span>SCORE MOYEN DE CORRESPONDANCE</span><strong>@averageScore.ToString("0.##") %</strong></div>
+        </div>
+    </div>
+
+    <div class="rec-card">
+        <div class="p-4 border-bottom">
+            <h5 class="fw-bold mb-1">Talents recommandés</h5>
+            <small class="text-secondary">@recommendations.Count recommandation(s) enregistrée(s)</small>
+        </div>
+
+        @if (!recommendations.Any())
+        {
+            <div class="text-center py-5">
+                <div class="fs-1 mb-2">🤝</div>
+                <h5 class="fw-bold">Aucune recommandation disponible</h5>
+                <p class="text-secondary">Soyez le premier à recommander un membre de la communauté.</p>
+                <a asp-action="Create" class="rec-btn">Créer une recommandation</a>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table rec-table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Recommandé par</th>
+                            <th>Talent recommandé</th>
+                            <th>Correspondance</th>
+                            <th>Raison</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var recommendation in recommendations)
+                    {
+                        var canManage = isAdmin || recommendation.UserId.ToString() == currentUserId;
+                        var recommendedName = recommendation.RecommendedUser?.FullName ?? "Utilisateur";
+                        <tr>
+                            <td>
+                                <span class="rec-avatar">@(recommendation.User?.FullName?.Length > 0 ? recommendation.User.FullName.Substring(0, 1).ToUpper() : "?")</span>
+                                <span class="fw-semibold">@(recommendation.User?.FullName ?? "—")</span>
+                            </td>
+                            <td class="fw-semibold">@recommendedName</td>
+                            <td><span class="rec-score">@recommendation.MatchScore.ToString("0.##") %</span></td>
+                            <td><span class="text-secondary">@(recommendation.Reason ?? "Non précisée")</span></td>
+                            <td>@recommendation.CreatedAt.ToString("dd/MM/yyyy")</td>
+                            <td class="text-nowrap">
+                                <a asp-action="Details" asp-route-id="@recommendation.RecommendationId" class="rec-action" style="background:#edf0ff;color:#5143bd">Détails</a>
+                                @if (canManage)
+                                {
+                                    <a asp-action="Edit" asp-route-id="@recommendation.RecommendationId" class="rec-action" style="background:#fff3df;color:#a66b00">Modifier</a>
+                                    <a asp-action="Delete" asp-route-id="@recommendation.RecommendationId" class="rec-action" style="background:#ffeded;color:#c34d55">Supprimer</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>

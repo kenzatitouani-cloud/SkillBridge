@@ -1,0 +1,107 @@
+
+@model SkillBridge.Models.ProjectSkill
+
+@{
+    ViewData["Title"] = "Détails de l'association";
+    bool canManage = User.IsInRole("Admin") || User.IsInRole("ProjectOwner");
+}
+
+<style>
+    .psd-page { max-width:850px; margin:30px auto; }
+    .psd-header { margin-bottom:25px; }
+    .psd-header h1 { color:#202943; font-size:28px; font-weight:800; margin:0; }
+    .psd-header p { color:#8993a8; margin-top:8px; }
+    .psd-card { background:white; border:1px solid #edf0f6; border-radius:20px; padding:30px; box-shadow:0 9px 30px rgba(31,45,75,.05); }
+    .psd-banner { display:flex; align-items:center; gap:16px; padding:20px; background:linear-gradient(135deg,#f2f1ff,#f7f5ff); border:1px solid #e8e6ff; border-radius:15px; margin-bottom:25px; }
+    .psd-icon { width:54px; height:54px; display:flex; align-items:center; justify-content:center; flex-shrink:0; border-radius:15px; background:#e7e5ff; font-size:25px; }
+    .psd-banner strong { display:block; color:#484d9c; font-size:16px; }
+    .psd-banner span { display:block; color:#858ba9; font-size:13px; margin-top:4px; }
+    .psd-item { padding:19px 4px; border-bottom:1px solid #edf0f5; }
+    .psd-label { color:#929bb0; font-size:12px; font-weight:750; text-transform:uppercase; letter-spacing:.6px; margin-bottom:8px; }
+    .psd-value { color:#293653; font-size:16px; font-weight:750; }
+    .psd-tag { display:inline-block; background:#efeeff; color:#655fc4; padding:7px 13px; border-radius:9px; font-size:13px; font-weight:750; }
+    .psd-id { color:#69758c; background:#f5f6fa; padding:5px 10px; border-radius:7px; font-size:13px; font-weight:700; }
+    .psd-actions { display:flex; gap:12px; flex-wrap:wrap; border-top:1px solid #edf0f5; padding-top:25px; margin-top:20px; }
+    .psd-edit { background:linear-gradient(135deg,#6675df,#805ad5); color:white; border-radius:11px; padding:13px 20px; text-decoration:none; font-weight:750; transition:.2s; }
+    .psd-edit:hover { color:white; opacity:.92; transform:translateY(-2px); }
+    .psd-back { background:#f1f3f8; color:#58647a; border-radius:11px; padding:13px 20px; text-decoration:none; font-weight:700; transition:.2s; }
+    .psd-back:hover { color:#34425b; background:#e8ebf2; }
+    @@media(max-width:600px) {
+        .psd-card { padding:19px; }
+        .psd-header h1 { font-size:23px; }
+        .psd-actions > * { width:100%; text-align:center; }
+    }
+</style>
+
+<div class="psd-page">
+
+    <div class="psd-header">
+        <h1>Détails de l'association</h1>
+        <p>Consultez les informations de la compétence liée au projet.</p>
+    </div>
+
+    <div class="psd-card">
+
+        <div class="psd-banner">
+            <div class="psd-icon">🔗</div>
+            <div>
+                <strong>Association projet-compétence</strong>
+                <span>Informations détaillées de cette association.</span>
+            </div>
+        </div>
+
+        <div class="psd-item">
+            <div class="psd-label">Projet associé</div>
+            <div class="psd-value">
+                @(Model.Project?.Title ?? "Projet indisponible")
+            </div>
+        </div>
+
+        <div class="psd-item">
+            <div class="psd-label">Compétence associée</div>
+            <div class="psd-value">
+                @(Model.Skill?.Name ?? "Compétence indisponible")
+            </div>
+        </div>
+
+        <div class="psd-item">
+            <div class="psd-label">Catégorie</div>
+            <div>
+                <span class="psd-tag">
+                    @(Model.Skill?.Category ?? "Non définie")
+                </span>
+            </div>
+        </div>
+
+        <div class="psd-item">
+            <div class="psd-label">Identifiant du projet</div>
+            <div class="psd-value">
+                <span class="psd-id">@Model.ProjectId</span>
+            </div>
+        </div>
+
+        <div class="psd-item">
+            <div class="psd-label">Identifiant de la compétence</div>
+            <div class="psd-value">
+                <span class="psd-id">@Model.SkillId</span>
+            </div>
+        </div>
+
+        <div class="psd-actions">
+            @if (canManage)
+            {
+                <a asp-action="Edit"
+                   asp-route-projectId="@Model.ProjectId"
+                   asp-route-skillId="@Model.SkillId"
+                   class="psd-edit">
+                    ✎ Modifier
+                </a>
+            }
+
+            <a asp-action="Index" class="psd-back">
+                ← Retour à la liste
+            </a>
+        </div>
+
+    </div>
+</div>

@@ -1,0 +1,458 @@
+﻿
+@model IEnumerable<SkillBridge.Models.Skill>
+
+@{
+    ViewData["Title"] = "Gestion des compétences";
+
+    var skills = Model?.ToList() ?? new List<SkillBridge.Models.Skill>();
+    bool isAdmin = User.IsInRole("Admin");
+}
+
+<style>
+    .skills-page {
+        max-width: 1200px;
+        margin: auto;
+        padding: 28px 15px 50px;
+    }
+
+    .skills-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin-bottom: 25px;
+    }
+
+    .skills-heading h1 {
+        color: #25314a;
+        font-size: 28px;
+        font-weight: 750;
+        margin: 7px 0;
+    }
+
+    .skills-heading p { color: #8992a5; margin: 0; }
+
+    .skills-eyebrow {
+        color: #7167d8;
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 1.3px;
+    }
+
+    .skills-add {
+        background: linear-gradient(135deg, #6658d3, #8870e6);
+        color: white;
+        border-radius: 10px;
+        padding: 12px 17px;
+        text-decoration: none;
+        font-weight: 650;
+        transition: .2s;
+    }
+
+    .skills-add:hover {
+        background: #5144b7;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .skills-stat {
+        background: white;
+        border: 1px solid #e9edf5;
+        border-radius: 15px;
+        padding: 19px 22px;
+        margin-bottom: 22px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .skills-stat-icon {
+        width: 48px;
+        height: 48px;
+        display: grid;
+        place-items: center;
+        border-radius: 13px;
+        background: #f0edff;
+        color: #6658d3;
+        font-size: 22px;
+    }
+
+    .skills-stat small { color: #8992a5; }
+
+    .skills-stat strong {
+        display: block;
+        font-size: 24px;
+        color: #25314a;
+    }
+
+    .skills-card {
+        background: white;
+        border: 1px solid #e9edf5;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 25px rgba(30,41,59,.04);
+    }
+
+    .skills-card-head {
+        padding: 21px 24px;
+        border-bottom: 1px solid #edf0f5;
+    }
+
+    .skills-card-head h4 {
+        color: #25314a;
+        font-size: 16px;
+        font-weight: 750;
+        margin: 0 0 5px;
+    }
+
+    .skills-card-head p {
+        color: #8992a5;
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .skills-search {
+        position: relative;
+        margin-top: 18px;
+        max-width: 420px;
+    }
+
+    .skills-search i {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #929bb0;
+    }
+
+    .skills-search input {
+        width: 100%;
+        padding: 11px 14px 11px 40px;
+        border: 1px solid #e3e7f0;
+        border-radius: 10px;
+        outline: none;
+        color: #34415a;
+        background: #fafbfe;
+        transition: .2s;
+    }
+
+    .skills-search input:focus {
+        border-color: #8870e6;
+        box-shadow: 0 0 0 3px rgba(136,112,230,.12);
+        background: white;
+    }
+
+    .skills-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .skills-table {
+        width: 100%;
+        min-width: 650px;
+        border-collapse: collapse;
+    }
+
+    .skills-table th {
+        background: #f8f9fc;
+        color: #8992a5;
+        padding: 15px 20px;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .6px;
+        white-space: nowrap;
+    }
+
+    .skills-table td {
+        padding: 15px 20px;
+        border-top: 1px solid #f0f1f5;
+        color: #4d5870;
+        vertical-align: middle;
+    }
+
+    .skills-table tbody tr:hover { background: #fafaff; }
+
+    .skill-name {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        color: #303b53;
+        font-weight: 650;
+    }
+
+    .skill-avatar {
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        border-radius: 11px;
+        background: #f0edff;
+        color: #6658d3;
+        font-weight: 750;
+        flex-shrink: 0;
+    }
+
+    .skill-category {
+        display: inline-block;
+        background: #eef3ff;
+        color: #4968a8;
+        padding: 6px 10px;
+        border-radius: 7px;
+        font-size: 11px;
+        font-weight: 650;
+    }
+
+    .skill-id { color: #8992a5; font-size: 12px; }
+
+    .skill-actions {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        white-space: nowrap;
+    }
+
+    .skill-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 650;
+        border: 1px solid transparent;
+        transition: .2s;
+    }
+
+    .skill-action:hover {
+        transform: translateY(-1px);
+        filter: brightness(.96);
+    }
+
+    .action-details { background: #edf4ff; color: #4269a8; }
+    .action-edit { background: #f0edff; color: #6658d3; }
+    .action-delete { background: #fff0f0; color: #c04444; }
+
+    .skills-empty {
+        padding: 55px 20px;
+        text-align: center;
+        color: #8992a5;
+    }
+
+    .skills-empty i {
+        font-size: 35px;
+        color: #7167d8;
+    }
+
+    .skills-no-results {
+        display: none;
+        padding: 35px 20px;
+        text-align: center;
+        color: #8992a5;
+    }
+
+    @@media(max-width:600px) {
+        .skills-page { padding: 20px 10px; }
+        .skills-heading h1 { font-size: 23px; }
+        .skills-card-head { padding: 18px; }
+    }
+</style>
+
+<div class="skills-page">
+
+    <div class="skills-heading">
+        <div>
+            <div class="skills-eyebrow">RESSOURCES ET EXPERTISE</div>
+            <h1>Gestion des compétences</h1>
+            <p>Découvrez les compétences disponibles sur SkillBridge.</p>
+        </div>
+
+        @if (isAdmin)
+        {
+            <a asp-action="Create" class="skills-add">
+                <i class="bi bi-plus-lg me-1"></i>
+                Ajouter une compétence
+            </a>
+        }
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-3">
+            <i class="bi bi-check-circle me-2"></i>
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-3">
+            <i class="bi bi-exclamation-circle me-2"></i>
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="skills-stat">
+        <div class="skills-stat-icon">
+            <i class="bi bi-lightbulb"></i>
+        </div>
+        <div>
+            <small>Total des compétences enregistrées</small>
+            <strong>@skills.Count</strong>
+        </div>
+    </div>
+
+    <div class="skills-card">
+
+        <div class="skills-card-head">
+            <h4>Bibliothèque des compétences</h4>
+            <p>
+                @(isAdmin
+                    ? "Consultez et gérez les compétences de la plateforme."
+                    : "Consultez les compétences disponibles sur la plateforme.")
+            </p>
+
+            @if (skills.Any())
+            {
+                <div class="skills-search">
+                    <i class="bi bi-search"></i>
+                    <input type="text"
+                           id="skillSearch"
+                           placeholder="Rechercher une compétence ou catégorie..."
+                           autocomplete="off" />
+                </div>
+            }
+        </div>
+
+        @if (skills.Any())
+        {
+            <div class="skills-table-wrap">
+                <table class="skills-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Compétence</th>
+                            <th>Catégorie</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="skillsTableBody">
+                        @foreach (var skill in skills)
+                        {
+                            var initial = !string.IsNullOrWhiteSpace(skill.Name)
+                                ? skill.Name.Substring(0, 1).ToUpper()
+                                : "?";
+
+                            var category = string.IsNullOrWhiteSpace(skill.Category)
+                                ? "Non catégorisée"
+                                : skill.Category;
+
+                            <tr class="skill-row"
+                                data-search="@($"{skill.Name} {category}".ToLowerInvariant())">
+
+                                <td>
+                                    <span class="skill-id">#@skill.SkillId</span>
+                                </td>
+
+                                <td>
+                                    <div class="skill-name">
+                                        <div class="skill-avatar">@initial</div>
+                                        @skill.Name
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="skill-category">@category</span>
+                                </td>
+
+                                <td>
+                                    <div class="skill-actions">
+                                        <a asp-action="Details"
+                                           asp-route-id="@skill.SkillId"
+                                           class="skill-action action-details"
+                                           title="Voir les détails">
+                                            <i class="bi bi-eye"></i>
+                                            Détails
+                                        </a>
+
+                                        @if (isAdmin)
+                                        {
+                                            <a asp-action="Edit"
+                                               asp-route-id="@skill.SkillId"
+                                               class="skill-action action-edit"
+                                               title="Modifier">
+                                                <i class="bi bi-pencil-square"></i>
+                                                Modifier
+                                            </a>
+
+                                            <a asp-action="Delete"
+                                               asp-route-id="@skill.SkillId"
+                                               class="skill-action action-delete"
+                                               title="Supprimer">
+                                                <i class="bi bi-trash"></i>
+                                                Supprimer
+                                            </a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="skills-no-results" id="noSkillsFound">
+                <i class="bi bi-search fs-3 d-block mb-2"></i>
+                Aucune compétence ne correspond à votre recherche.
+            </div>
+        }
+        else
+        {
+            <div class="skills-empty">
+                <i class="bi bi-lightbulb d-block mb-3"></i>
+                <h5>Aucune compétence enregistrée</h5>
+                <p>Les compétences apparaîtront ici lorsqu'elles seront ajoutées.</p>
+
+                @if (isAdmin)
+                {
+                    <a asp-action="Create" class="skills-add d-inline-block mt-2">
+                        <i class="bi bi-plus-lg me-1"></i>
+                        Ajouter une compétence
+                    </a>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const searchInput = document.getElementById("skillSearch");
+
+        if (!searchInput) return;
+
+        const rows = document.querySelectorAll(".skill-row");
+        const noResults = document.getElementById("noSkillsFound");
+
+        searchInput.addEventListener("input", function () {
+            const searchValue = this.value.trim().toLowerCase();
+            let visibleCount = 0;
+
+            rows.forEach(function (row) {
+                const content = row.dataset.search || "";
+                const matches = content.includes(searchValue);
+
+                row.style.display = matches ? "" : "none";
+
+                if (matches) visibleCount++;
+            });
+
+            noResults.style.display = visibleCount === 0 ? "block" : "none";
+        });
+    });
+</script>

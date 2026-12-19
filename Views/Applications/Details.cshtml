@@ -1,0 +1,509 @@
+﻿ 
+@model SkillBridge.Models.Application
+
+@{
+    ViewData["Title"] = "Détails de la candidature";
+
+    bool isAdmin = User.IsInRole("Admin");
+    bool isProjectOwner = User.IsInRole("ProjectOwner");
+
+    var currentUserId = User.FindFirst(
+        System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+
+    bool isApplicant = currentUserId == Model.UserId.ToString();
+
+    bool canEdit = isAdmin || isProjectOwner || isApplicant;
+    bool canDelete = isAdmin || isApplicant;
+
+    bool isOwnerOfThisProject =
+        int.TryParse(currentUserId, out int parsedUserId)
+        && Model.Project?.OwnerId == parsedUserId;
+
+    bool canDownloadCv =
+        Model.User != null
+        && !string.IsNullOrWhiteSpace(Model.User.CvFilePath)
+        && (isAdmin || (isProjectOwner && isOwnerOfThisProject));
+
+    string statusLabel =
+        Model.Status == "Pending" ? "En attente" :
+        Model.Status == "Accepted" ? "Acceptée" :
+        Model.Status == "Rejected" ? "Refusée" :
+        Model.Status;
+
+    string statusClass =
+        Model.Status == "Pending" ? "status-pending" :
+        Model.Status == "Accepted" ? "status-accepted" :
+        Model.Status == "Rejected" ? "status-rejected" :
+        "status-other";
+
+    string applicantName = Model.User?.FullName ?? "Utilisateur indisponible";
+    string applicantInitial = !string.IsNullOrWhiteSpace(applicantName)
+        ? applicantName.Substring(0, 1).ToUpper()
+        : "?";
+}
+
+<style>
+    .application-details-page {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 25px 15px 50px;
+    }
+
+    .details-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin-bottom: 28px;
+    }
+
+    .details-eyebrow {
+        color: #6658d3;
+        font-size: 12px;
+        font-weight: 750;
+        letter-spacing: 1.4px;
+        text-transform: uppercase;
+    }
+
+    .details-heading h1 {
+        color: #20243a;
+        font-size: 29px;
+        font-weight: 750;
+        margin: 8px 0;
+    }
+
+    .details-heading p {
+        color: #85899b;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .details-card {
+        background: #fff;
+        border: 1px solid #ececf4;
+        border-radius: 18px;
+        box-shadow: 0 10px 35px rgba(35, 37, 70, .06);
+        overflow: hidden;
+        margin-bottom: 20px;
+    }
+
+    .details-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding: 24px 28px;
+        border-bottom: 1px solid #eeeef5;
+        background: linear-gradient(110deg, #faf9ff, #fff);
+    }
+
+    .details-card-header h4 {
+        color: #292e45;
+        font-size: 17px;
+        font-weight: 700;
+        margin: 0 0 5px;
+    }
+
+    .details-card-header p {
+        color: #9296a8;
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .details-card-body {
+        padding: 28px;
+    }
+
+    .details-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 13px;
+        border-radius: 9px;
+        font-size: 12px;
+        font-weight: 750;
+    }
+
+    .status-pending {
+        background: #fff5df;
+        color: #a36b08;
+    }
+
+    .status-accepted {
+        background: #e6f7ef;
+        color: #16804b;
+    }
+
+    .status-rejected {
+        background: #fff0f0;
+        color: #c04444;
+    }
+
+    .status-other {
+        background: #f0f1f5;
+        color: #62677b;
+    }
+
+    .details-info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .details-info-item {
+        padding: 17px;
+        border: 1px solid #eff0f5;
+        border-radius: 12px;
+        background: #fff;
+    }
+
+    .details-info-label {
+        display: block;
+        color: #969aab;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .6px;
+        text-transform: uppercase;
+        margin-bottom: 9px;
+    }
+
+    .details-info-value {
+        color: #30354b;
+        font-size: 14px;
+        font-weight: 650;
+        overflow-wrap: anywhere;
+    }
+
+    .applicant-avatar {
+        width: 39px;
+        height: 39px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: #eeeaff;
+        color: #6658d3;
+        font-size: 15px;
+        font-weight: 750;
+        margin-right: 9px;
+        vertical-align: middle;
+    }
+
+    .letter-heading {
+        color: #292e45;
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 15px;
+    }
+
+    .letter-content {
+        padding: 22px;
+        border: 1px solid #ececf4;
+        border-radius: 13px;
+        background: #fafaff;
+        color: #51566d;
+        font-size: 14px;
+        line-height: 1.9;
+        overflow-wrap: anywhere;
+    }
+
+    .letter-empty {
+        color: #9296a8;
+        font-size: 13px;
+        font-style: italic;
+    }
+
+    .details-side-card {
+        padding: 23px;
+        border: 1px solid #ececf4;
+        border-radius: 16px;
+        background: white;
+        box-shadow: 0 8px 25px rgba(35, 37, 70, .04);
+        margin-bottom: 18px;
+    }
+
+    .details-side-card h5 {
+        color: #292e45;
+        font-size: 15px;
+        font-weight: 700;
+        margin-bottom: 13px;
+    }
+
+    .details-side-card p {
+        color: #85899b;
+        font-size: 12px;
+        line-height: 1.7;
+        margin: 10px 0 0;
+    }
+
+    .details-side-icon {
+        width: 39px;
+        height: 39px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        background: #f0edff;
+        color: #6658d3;
+        font-size: 18px;
+        margin-bottom: 14px;
+    }
+
+    .details-btn {
+        display: inline-block;
+        border-radius: 10px;
+        padding: 11px 19px;
+        font-size: 13px;
+        font-weight: 650;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+    .details-btn-primary {
+        background: #6658d3;
+        color: white;
+        border: 1px solid #6658d3;
+    }
+
+    .details-btn-primary:hover {
+        background: #5144b7;
+        color: white;
+        transform: translateY(-1px);
+    }
+
+    .details-btn-danger {
+        background: #fff;
+        color: #d34d59;
+        border: 1px solid #f1d4d7;
+    }
+
+    .details-btn-danger:hover {
+        background: #fff1f2;
+        color: #bd3544;
+    }
+
+    .details-btn-secondary {
+        background: #fff;
+        color: #666b80;
+        border: 1px solid #e2e3eb;
+    }
+
+    .details-btn-secondary:hover {
+        background: #f7f7fa;
+        color: #42465b;
+    }
+
+    .details-btn-cv {
+        background: #e9f7ef;
+        color: #16804b;
+        border: 1px solid #ccebd9;
+    }
+
+    .details-btn-cv:hover {
+        background: #d8f1e3;
+        color: #116b3e;
+        transform: translateY(-1px);
+    }
+
+    @@media (max-width: 768px) {
+        .details-info-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .details-card-body {
+            padding: 20px;
+        }
+
+        .details-card-header {
+            padding: 20px;
+        }
+
+        .details-heading h1 {
+            font-size: 25px;
+        }
+    }
+</style>
+
+<div class="application-details-page">
+
+    <div class="details-heading">
+        <div>
+            <div class="details-eyebrow">Gestion des candidatures</div>
+            <h1>Détails de la candidature</h1>
+            <p>Référence de candidature #@Model.ApplicationId</p>
+        </div>
+
+        <a asp-action="Index" class="details-btn details-btn-secondary">
+            ← Retour à la liste
+        </a>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-lg-8">
+
+            <div class="details-card">
+
+                <div class="details-card-header">
+                    <div>
+                        <h4>Informations générales</h4>
+                        <p>Informations principales de cette candidature</p>
+                    </div>
+
+                    <span class="details-status @statusClass">
+                        @statusLabel
+                    </span>
+                </div>
+
+                <div class="details-card-body">
+
+                    <div class="details-info-grid">
+
+                        <div class="details-info-item">
+                            <span class="details-info-label">Projet concerné</span>
+                            <div class="details-info-value">
+                                @(Model.Project?.Title ?? "Projet indisponible")
+                            </div>
+                        </div>
+
+                        <div class="details-info-item">
+                            <span class="details-info-label">Candidat</span>
+                            <div class="details-info-value">
+                                <span class="applicant-avatar">@applicantInitial</span>
+                                @applicantName
+                            </div>
+                        </div>
+
+                        <div class="details-info-item">
+                            <span class="details-info-label">Date de candidature</span>
+                            <div class="details-info-value">
+                                @Model.AppliedAt.ToString("dd/MM/yyyy à HH:mm")
+                            </div>
+                        </div>
+
+                        <div class="details-info-item">
+                            <span class="details-info-label">Statut actuel</span>
+                            <div>
+                                <span class="details-status @statusClass">
+                                    @statusLabel
+                                </span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <hr class="my-4" />
+
+                    <div class="letter-heading">
+                        Lettre de motivation
+                    </div>
+
+                    <div class="letter-content">
+                        @if (!string.IsNullOrWhiteSpace(Model.CoverLetter))
+                        {
+                            <p class="mb-0" style="white-space: pre-line;">@Model.CoverLetter</p>
+                        }
+                        else
+                        {
+                            <p class="letter-empty mb-0">
+                                Aucune lettre de motivation fournie.
+                            </p>
+                        }
+                    </div>
+
+                </div>
+            </div>
+
+            @if (canDownloadCv)
+            {
+                <div class="details-side-card">
+                    <div class="details-side-icon">📄</div>
+                    <h5>CV du candidat</h5>
+                    <p>
+                        Le candidat a fourni un CV PDF. Vous êtes autorisé à le consulter
+                        dans le cadre de cette candidature.
+                    </p>
+
+                    <a asp-controller="Applications"
+                       asp-action="DownloadCandidateCv"
+                       asp-route-id="@Model.ApplicationId"
+                       class="details-btn details-btn-cv mt-3">
+                        ↓ Télécharger le CV PDF
+                    </a>
+                </div>
+            }
+
+            <div class="d-flex flex-wrap gap-2">
+
+                @if (canEdit)
+                {
+                    <a asp-action="Edit"
+                       asp-route-id="@Model.ApplicationId"
+                       class="details-btn details-btn-primary">
+                        Modifier la candidature
+                    </a>
+                }
+
+                @if (canDelete)
+                {
+                    <a asp-action="Delete"
+                       asp-route-id="@Model.ApplicationId"
+                       class="details-btn details-btn-danger">
+                        Supprimer
+                    </a>
+                }
+
+                <a asp-action="Index"
+                   class="details-btn details-btn-secondary">
+                    Retour
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-4">
+
+            <div class="details-side-card">
+                <div class="details-side-icon">✓</div>
+                <h5>Suivi de candidature</h5>
+
+                <span class="details-status @statusClass">
+                    @statusLabel
+                </span>
+
+                <p>
+                    Ce statut permet de suivre l'évolution de la demande.
+                    Une candidature en attente doit encore être examinée.
+                </p>
+            </div>
+
+            <div class="details-side-card">
+                <div class="details-side-icon">i</div>
+                <h5>Informations complémentaires</h5>
+
+                <p>
+                    Les actions disponibles dépendent de votre rôle
+                    et de vos autorisations sur cette candidature.
+                </p>
+
+                @if (isAdmin)
+                {
+                    <p>Vous consultez cette candidature en tant qu'administrateur.</p>
+                }
+                else if (isProjectOwner)
+                {
+                    <p>Vous consultez cette candidature en tant que responsable de projet.</p>
+                }
+                else if (isApplicant)
+                {
+                    <p>Vous consultez votre propre candidature.</p>
+                }
+            </div>
+
+        </div>
+
+    </div>
+</div>

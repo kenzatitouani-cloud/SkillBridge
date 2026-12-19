@@ -1,0 +1,88 @@
+﻿@model SkillBridge.Models.User
+
+@{
+    ViewData["Title"] = "Ajouter un utilisateur";
+}
+
+<style>
+    .user-page { max-width: 900px; margin: 35px auto; }
+    .user-card { background: white; border: 1px solid #e9edf5; border-radius: 18px; box-shadow: 0 8px 30px rgba(30,41,59,.05); overflow: hidden; }
+    .user-header { padding: 28px 32px; background: linear-gradient(120deg,#f4f3ff,#f8faff); border-bottom: 1px solid #edf0f7; }
+    .user-header h2 { color: #202b45; font-weight: 750; margin: 0; }
+    .user-header p { color: #778198; margin: 7px 0 0; }
+    .user-body { padding: 32px; }
+    .user-label { color: #39445b; font-weight: 650; margin-bottom: 8px; }
+    .user-input { border: 1px solid #e0e5ef; border-radius: 10px; padding: 11px 14px; }
+    .user-input:focus { border-color: #7771e8; box-shadow: 0 0 0 3px rgba(119,113,232,.12); }
+    .user-btn { border-radius: 10px; padding: 11px 20px; font-weight: 600; }
+    @@media(max-width:576px) { .user-body,.user-header { padding: 20px; } }
+</style>
+
+<div class="user-page">
+    <div class="mb-4">
+        <span class="text-muted small fw-semibold">UTILISATEURS / CRÉATION</span>
+        <h2 class="fw-bold mt-2" style="color:#202b45;">Ajouter un utilisateur</h2>
+        <p class="text-muted">Créez un nouveau compte sur la plateforme SkillBridge.</p>
+    </div>
+
+    <div class="user-card">
+        <div class="user-header">
+            <h2><i class="bi bi-person-plus me-2"></i>Nouveau compte</h2>
+            <p>Renseignez les informations du nouvel utilisateur.</p>
+        </div>
+
+        <div class="user-body">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="All" class="alert alert-danger rounded-3"></div>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label asp-for="FullName" class="form-label user-label">Nom complet</label>
+                        <input asp-for="FullName" class="form-control user-input" placeholder="Ex : Ahmed Benali" />
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Email" class="form-label user-label">Adresse email</label>
+                        <input asp-for="Email" class="form-control user-input" placeholder="exemple@email.com" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label user-label">Mot de passe</label>
+                        <input type="password" name="password" class="form-control user-input"
+                               autocomplete="new-password" placeholder="Créer un mot de passe" required />
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Education" class="form-label user-label">Formation</label>
+                        <input asp-for="Education" class="form-control user-input" placeholder="Ex : Informatique" />
+                        <span asp-validation-for="Education" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Bio" class="form-label user-label">Biographie</label>
+                        <textarea asp-for="Bio" class="form-control user-input" rows="4"
+                                  placeholder="Présentez brièvement cet utilisateur..."></textarea>
+                        <span asp-validation-for="Bio" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-primary user-btn">
+                        <i class="bi bi-check-lg me-1"></i> Créer l'utilisateur
+                    </button>
+                    <a asp-action="Index" class="btn btn-light border user-btn">
+                        Annuler
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

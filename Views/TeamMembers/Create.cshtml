@@ -1,0 +1,261 @@
+
+@model SkillBridge.Models.TeamMember
+
+@{
+    ViewData["Title"] = "Ajouter un membre";
+    bool teamPreselected = Model.TeamId > 0;
+}
+
+<style>
+    .form-page {
+        max-width: 850px;
+        margin: 0 auto;
+    }
+
+    .form-heading {
+        margin-bottom: 25px;
+    }
+
+    .form-heading h1 {
+        color: #18243a;
+        font-size: 28px;
+        font-weight: 750;
+    }
+
+    .form-heading p {
+        color: #8490a3;
+        margin-top: 7px;
+    }
+
+    .form-card {
+        background: white;
+        border: 1px solid #edf0f5;
+        border-radius: 18px;
+        padding: 30px;
+        box-shadow: 0 8px 25px rgba(25,42,70,.04);
+    }
+
+    .form-label {
+        color: #34425b;
+        font-weight: 650;
+        margin-bottom: 9px;
+    }
+
+    .form-select {
+        border: 1px solid #e2e7ef;
+        border-radius: 10px;
+        padding: 12px 14px;
+        min-height: 48px;
+    }
+
+    .form-select:focus {
+        border-color: #818cf8;
+        box-shadow: 0 0 0 3px rgba(99,102,241,.12);
+    }
+
+    .form-hint {
+        color: #8490a3;
+        font-size: 13px;
+        margin-top: 7px;
+    }
+
+    .btn-save,
+    .btn-cancel {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        padding: 11px 20px;
+        font-weight: 650;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+    .btn-save {
+        background: #5965c9;
+        color: white;
+        border: 0;
+    }
+
+    .btn-save:hover {
+        background: #4652b5;
+        color: white;
+    }
+
+    .btn-cancel {
+        background: #f1f3f7;
+        color: #536078;
+    }
+
+    .btn-cancel:hover {
+        background: #e5e8ef;
+        color: #34425b;
+    }
+
+    .form-section-title {
+        color: #263550;
+        font-size: 16px;
+        font-weight: 750;
+        margin-bottom: 20px;
+    }
+
+    .selected-team-note {
+        padding: 12px 15px;
+        background: #eef2ff;
+        color: #4d57a8;
+        border-radius: 10px;
+        font-size: 13px;
+        margin-bottom: 22px;
+    }
+
+    @@media(max-width: 600px) {
+        .form-card {
+            padding: 20px;
+        }
+
+        .btn-save,
+        .btn-cancel {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="form-page">
+
+    <div class="form-heading">
+        <h1>Ajouter un membre</h1>
+        <p>
+            Associez un utilisateur à une équipe et définissez sa responsabilité.
+        </p>
+    </div>
+
+    <div class="form-card">
+
+        <div class="form-section-title">
+            Informations du membre
+        </div>
+
+        @if (teamPreselected)
+        {
+            <div class="selected-team-note">
+                <strong>Équipe présélectionnée :</strong>
+                Choisissez simplement la personne à ajouter et son rôle.
+            </div>
+        }
+
+        <form asp-controller="TeamMembers"
+              asp-action="Create"
+              method="post">
+
+            @Html.AntiForgeryToken()
+
+            <div asp-validation-summary="All"
+                 class="alert alert-danger">
+            </div>
+
+            <div class="mb-4">
+
+                <label asp-for="TeamId" class="form-label">
+                    Équipe
+                </label>
+
+                <select asp-for="TeamId"
+                        asp-items="ViewBag.TeamId"
+                        class="form-select w-100">
+
+                    <option value="">-- Sélectionner une équipe --</option>
+                </select>
+
+                <span asp-validation-for="TeamId"
+                      class="text-danger small">
+                </span>
+
+                <div class="form-hint">
+                    @if (teamPreselected)
+                    {
+                        <span>L'équipe a été sélectionnée automatiquement. Vous pouvez la modifier si nécessaire.</span>
+                    }
+                    else
+                    {
+                        <span>Choisissez l'équipe à laquelle l'utilisateur sera associé.</span>
+                    }
+                </div>
+            </div>
+
+            <div class="mb-4">
+
+                <label asp-for="UserId" class="form-label">
+                    Utilisateur à ajouter
+                </label>
+
+                <select asp-for="UserId"
+                        asp-items="ViewBag.UserId"
+                        class="form-select w-100">
+
+                    <option value="">-- Sélectionner un utilisateur --</option>
+                </select>
+
+                <span asp-validation-for="UserId"
+                      class="text-danger small">
+                </span>
+
+                <div class="form-hint">
+                    Sélectionnez un utilisateur actif de la plateforme.
+                </div>
+            </div>
+
+            <div class="mb-4">
+
+                <label asp-for="Role" class="form-label">
+                    Responsabilité dans l'équipe
+                </label>
+
+                <select asp-for="Role" class="form-select w-100">
+                    <option value="Member">Membre</option>
+                    <option value="TeamLead">Chef d'équipe</option>
+                    <option value="Developer">Développeur</option>
+                    <option value="Designer">Designer</option>
+                    <option value="Tester">Testeur</option>
+                </select>
+
+                <span asp-validation-for="Role"
+                      class="text-danger small">
+                </span>
+
+                <div class="form-hint">
+                    Une seule personne peut être désignée chef d'équipe.
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 flex-wrap pt-3">
+
+                <button type="submit" class="btn-save">
+                    Ajouter le membre
+                </button>
+
+                @if (teamPreselected)
+                {
+                    <a asp-controller="Teams"
+                       asp-action="Details"
+                       asp-route-id="@Model.TeamId"
+                       class="btn-cancel">
+                        Annuler
+                    </a>
+                }
+                else
+                {
+                    <a asp-action="Index" class="btn-cancel">
+                        Annuler
+                    </a>
+                }
+
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

@@ -1,0 +1,669 @@
+﻿
+@{
+    ViewData["Title"] = "Vue d'ensemble";
+    Layout = "_Layout";
+
+    int totalUsers = Convert.ToInt32(ViewBag.TotalUsers ?? 0);
+    int activeUsers = Convert.ToInt32(ViewBag.ActiveUsers ?? 0);
+    int totalProjects = Convert.ToInt32(ViewBag.TotalProjects ?? 0);
+    int openProjects = Convert.ToInt32(ViewBag.OpenProjects ?? 0);
+    int totalApplications = Convert.ToInt32(ViewBag.TotalApplications ?? 0);
+    int pendingApplications = Convert.ToInt32(ViewBag.PendingApplications ?? 0);
+    int totalSkills = Convert.ToInt32(ViewBag.TotalSkills ?? 0);
+    int totalTeams = Convert.ToInt32(ViewBag.TotalTeams ?? 0);
+
+    int activePercent = totalUsers > 0
+        ? Math.Min(100, activeUsers * 100 / totalUsers) : 0;
+
+    int openPercent = totalProjects > 0
+        ? Math.Min(100, openProjects * 100 / totalProjects) : 0;
+
+    int pendingPercent = totalApplications > 0
+        ? Math.Min(100, pendingApplications * 100 / totalApplications) : 0;
+}
+
+<style>
+    .admin-page {
+        color: #202943;
+        font-family: 'DM Sans', sans-serif;
+        animation: adminEnter .5s ease both;
+    }
+
+    .admin-page * { box-sizing: border-box; }
+
+    .admin-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+
+    .admin-kicker {
+        color: #7180c8;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1.8px;
+        text-transform: uppercase;
+        margin-bottom: 9px;
+    }
+
+    .admin-title {
+        color: #202943;
+        font-size: clamp(25px, 3vw, 33px);
+        font-weight: 800;
+        letter-spacing: -1.4px;
+        margin: 0;
+    }
+
+    .admin-subtitle {
+        color: #8992a7;
+        font-size: 13px;
+        margin: 9px 0 0;
+    }
+
+    .admin-date {
+        padding: 11px 16px;
+        border: 1px solid #eaecf3;
+        border-radius: 12px;
+        background: white;
+        color: #66718a;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .admin-date span { margin-right: 7px; color: #6378dc; }
+
+    .admin-banner {
+        position: relative;
+        overflow: hidden;
+        background: #202c50;
+        border-radius: 19px;
+        padding: 27px 30px;
+        color: white;
+        margin-bottom: 25px;
+    }
+
+    .admin-banner::after {
+        content: "";
+        position: absolute;
+        width: 250px;
+        height: 250px;
+        border: 1px solid rgba(255,255,255,.12);
+        border-radius: 50%;
+        right: 8%;
+        top: -155px;
+        box-shadow: 0 0 0 30px rgba(255,255,255,.025),
+                    0 0 0 60px rgba(255,255,255,.025);
+    }
+
+    .banner-content { position: relative; z-index: 1; }
+
+    .banner-tag {
+        color: #b9c5ff;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+    }
+
+    .banner-title {
+        font-size: 21px;
+        font-weight: 800;
+        margin: 9px 0 6px;
+    }
+
+    .banner-text {
+        color: #c3cce4;
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .banner-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 11px 16px;
+        background: #8293ef;
+        color: white;
+        border-radius: 10px;
+        font-size: 11px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: .2s;
+    }
+
+    .banner-link:hover {
+        background: #6c80e7;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin-bottom: 26px;
+    }
+
+    .stat-card {
+        position: relative;
+        background: white;
+        border: 1px solid #eceef4;
+        border-radius: 16px;
+        padding: 19px;
+        min-width: 0;
+        transition: .25s ease;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 13px 30px rgba(31,44,80,.07);
+        border-color: #dce2fa;
+    }
+
+    .stat-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .stat-icon {
+        width: 39px;
+        height: 39px;
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        font-size: 17px;
+    }
+
+    .stat-caption {
+        color: #9099ac;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: .6px;
+        text-transform: uppercase;
+    }
+
+    .stat-number {
+        color: #202943;
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: -1px;
+        margin-top: 17px;
+        line-height: 1;
+    }
+
+    .stat-foot {
+        color: #929bad;
+        font-size: 10px;
+        margin-top: 10px;
+    }
+
+    .stat-foot strong { color: #536bd1; }
+
+    .admin-columns {
+        display: grid;
+        grid-template-columns: minmax(0, 1.65fr) minmax(260px, .85fr);
+        gap: 19px;
+        margin-bottom: 22px;
+    }
+
+    .admin-panel {
+        background: white;
+        border: 1px solid #eceef4;
+        border-radius: 17px;
+        padding: 22px;
+        min-width: 0;
+    }
+
+    .panel-heading {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 21px;
+    }
+
+    .panel-kicker {
+        color: #8e98ac;
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+    }
+
+    .panel-title {
+        color: #202943;
+        font-size: 16px;
+        font-weight: 800;
+        margin: 5px 0 0;
+    }
+
+    .panel-link {
+        color: #5b70d5;
+        font-size: 11px;
+        font-weight: 700;
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    .panel-link:hover { color: #344db5; }
+
+    .project-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .project-table th {
+        padding: 12px 9px;
+        text-align: left;
+        color: #99a1b1;
+        font-size: 9px;
+        letter-spacing: .8px;
+        text-transform: uppercase;
+        border-bottom: 1px solid #eff0f5;
+        font-weight: 800;
+    }
+
+    .project-table td {
+        padding: 15px 9px;
+        font-size: 11px;
+        border-bottom: 1px solid #f1f2f6;
+        color: #66718a;
+    }
+
+    .project-table tr:last-child td { border-bottom: none; }
+
+    .project-name {
+        color: #303b56;
+        font-weight: 700;
+    }
+
+    .project-symbol {
+        display: inline-grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        background: #f0f2ff;
+        color: #6579d7;
+        border-radius: 9px;
+        margin-right: 8px;
+        vertical-align: middle;
+    }
+
+    .project-status {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 20px;
+        background: #edf7f1;
+        color: #34845b;
+        font-size: 9px;
+        font-weight: 800;
+    }
+
+    .empty-projects {
+        text-align: center;
+        padding: 35px 10px;
+        color: #9aa2b2;
+        font-size: 12px;
+    }
+
+    .empty-projects span {
+        display: block;
+        font-size: 26px;
+        margin-bottom: 10px;
+    }
+
+    .overview-item { margin-bottom: 23px; }
+    .overview-item:last-child { margin-bottom: 0; }
+
+    .overview-line {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 10px;
+        font-size: 11px;
+    }
+
+    .overview-line span:first-child {
+        color: #737e94;
+        font-weight: 600;
+    }
+
+    .overview-line strong {
+        color: #303b56;
+        font-size: 11px;
+    }
+
+    .progress-track {
+        height: 7px;
+        background: #f0f1f6;
+        border-radius: 20px;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        border-radius: 20px;
+        transition: width .8s ease;
+    }
+
+    .quick-section { margin-top: 23px; }
+
+    .quick-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 17px;
+    }
+
+    .quick-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px;
+        border: 1px solid #eceef4;
+        border-radius: 13px;
+        text-decoration: none;
+        background: white;
+        transition: .22s ease;
+        min-width: 0;
+    }
+
+    .quick-card:hover {
+        border-color: #d4dcfb;
+        background: #fafbff;
+        transform: translateY(-3px);
+        box-shadow: 0 8px 20px rgba(31,44,80,.05);
+    }
+
+    .quick-icon {
+        flex-shrink: 0;
+        width: 38px;
+        height: 38px;
+        display: grid;
+        place-items: center;
+        border-radius: 11px;
+        font-size: 16px;
+    }
+
+    .quick-name {
+        display: block;
+        color: #303b56;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .quick-description {
+        display: block;
+        color: #9aa2b2;
+        font-size: 9px;
+        margin-top: 4px;
+    }
+
+    @@media(max-width: 1050px) {
+        .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .admin-columns { grid-template-columns: 1fr; }
+    }
+
+    @@media(max-width: 600px) {
+        .admin-banner { padding: 22px; }
+        .admin-banner .banner-link { margin-top: 18px; }
+        .stats-grid { gap: 10px; }
+        .stat-card { padding: 14px; }
+        .stat-number { font-size: 25px; }
+        .admin-panel { padding: 16px; }
+        .quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .project-table th, .project-table td { padding: 11px 5px; }
+    }
+
+    @@keyframes adminEnter {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+</style>
+
+<div class="admin-page">
+
+    <header class="admin-header">
+        <div>
+            <div class="admin-kicker">SkillBridge / Administration</div>
+            <h1 class="admin-title">Vue d'ensemble</h1>
+            <p class="admin-subtitle">
+                Bonjour @ViewBag.CurrentUserName, voici ce qui se passe sur votre plateforme.
+            </p>
+        </div>
+
+        <div class="admin-date">
+            <span>◷</span> @DateTime.Now.ToString("dd MMMM yyyy")
+        </div>
+    </header>
+
+    <section class="admin-banner">
+        <div class="banner-content d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <div class="banner-tag">Centre de pilotage</div>
+                <div class="banner-title">Bienvenue dans votre espace Admin.</div>
+                <p class="banner-text">
+                    Gardez le contrôle sur les membres, les projets et les activités de SkillBridge.
+                </p>
+            </div>
+
+            <a asp-controller="Users" asp-action="Index" class="banner-link">
+                Gérer les utilisateurs <span>→</span>
+            </a>
+        </div>
+    </section>
+
+    <section class="stats-grid">
+
+        <article class="stat-card">
+            <div class="stat-top">
+                <span class="stat-caption">Utilisateurs</span>
+                <span class="stat-icon" style="background:#eef1ff;color:#6478d8;">♙</span>
+            </div>
+            <div class="stat-number">@totalUsers</div>
+            <div class="stat-foot"><strong>@activeUsers</strong> comptes actifs</div>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-top">
+                <span class="stat-caption">Projets</span>
+                <span class="stat-icon" style="background:#eaf7f1;color:#3a9b70;">▤</span>
+            </div>
+            <div class="stat-number">@totalProjects</div>
+            <div class="stat-foot"><strong>@openProjects</strong> projets ouverts</div>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-top">
+                <span class="stat-caption">Candidatures</span>
+                <span class="stat-icon" style="background:#f4edff;color:#8a62d5;">✉</span>
+            </div>
+            <div class="stat-number">@totalApplications</div>
+            <div class="stat-foot"><strong>@pendingApplications</strong> en attente</div>
+        </article>
+
+        <article class="stat-card">
+            <div class="stat-top">
+                <span class="stat-caption">Compétences</span>
+                <span class="stat-icon" style="background:#fff4e9;color:#dc9749;">✧</span>
+            </div>
+            <div class="stat-number">@totalSkills</div>
+            <div class="stat-foot"><strong>@totalTeams</strong> équipes créées</div>
+        </article>
+
+    </section>
+
+    <section class="admin-columns">
+
+        <div class="admin-panel">
+            <div class="panel-heading">
+                <div>
+                    <div class="panel-kicker">Suivi de l'activité</div>
+                    <h2 class="panel-title">Projets récents</h2>
+                </div>
+
+                <a asp-controller="Projects" asp-action="Index" class="panel-link">
+                    Tous les projets →
+                </a>
+            </div>
+
+            <div class="table-responsive">
+                <table class="project-table">
+                    <thead>
+                        <tr>
+                            <th>Projet</th>
+                            <th>Statut</th>
+                            <th>Date de création</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                    @if (ViewBag.RecentProjects != null && ViewBag.RecentProjects.Count > 0)
+                    {
+                        foreach (var project in ViewBag.RecentProjects)
+                        {
+                            <tr>
+                                <td>
+                                    <span class="project-symbol">▤</span>
+                                    <span class="project-name">@project.Title</span>
+                                </td>
+                                <td>
+                                    <span class="project-status">@project.Status</span>
+                                </td>
+                                <td>@project.CreatedAt.ToString("dd/MM/yyyy")</td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="3">
+                                <div class="empty-projects">
+                                    <span>▤</span>
+                                    Aucun projet pour le moment.
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <aside class="admin-panel">
+            <div class="panel-heading">
+                <div>
+                    <div class="panel-kicker">Indicateurs</div>
+                    <h2 class="panel-title">État de la plateforme</h2>
+                </div>
+                <span style="font-size:18px;color:#7182d8;">◉</span>
+            </div>
+
+            <div class="overview-item">
+                <div class="overview-line">
+                    <span>Comptes actifs</span>
+                    <strong>@activeUsers / @totalUsers</strong>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" style="width:@activePercent%;background:#657be0;"></div>
+                </div>
+            </div>
+
+            <div class="overview-item">
+                <div class="overview-line">
+                    <span>Projets ouverts</span>
+                    <strong>@openProjects / @totalProjects</strong>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" style="width:@openPercent%;background:#49ad87;"></div>
+                </div>
+            </div>
+
+            <div class="overview-item">
+                <div class="overview-line">
+                    <span>Candidatures en attente</span>
+                    <strong>@pendingApplications / @totalApplications</strong>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" style="width:@pendingPercent%;background:#a17cda;"></div>
+                </div>
+            </div>
+
+            <div style="border-top:1px solid #eff0f5;margin-top:24px;padding-top:18px;">
+                <div class="panel-kicker">Ressources disponibles</div>
+                <div class="d-flex justify-content-between mt-2">
+                    <span style="font-size:11px;color:#78839a;">Compétences</span>
+                    <strong style="font-size:12px;">@totalSkills</strong>
+                </div>
+                <div class="d-flex justify-content-between mt-2">
+                    <span style="font-size:11px;color:#78839a;">Équipes</span>
+                    <strong style="font-size:12px;">@totalTeams</strong>
+                </div>
+            </div>
+        </aside>
+
+    </section>
+
+    <section class="quick-section">
+        <div class="panel-kicker">Administration</div>
+        <h2 class="panel-title">Accès rapide</h2>
+
+        <div class="quick-grid">
+
+            <a asp-controller="Users" asp-action="Index" class="quick-card">
+                <span class="quick-icon" style="background:#eef1ff;color:#6478d8;">♙</span>
+                <span>
+                    <span class="quick-name">Utilisateurs</span>
+                    <span class="quick-description">Comptes et profils</span>
+                </span>
+            </a>
+
+            <a asp-controller="Projects" asp-action="Index" class="quick-card">
+                <span class="quick-icon" style="background:#eaf7f1;color:#3a9b70;">▤</span>
+                <span>
+                    <span class="quick-name">Projets</span>
+                    <span class="quick-description">Gestion des projets</span>
+                </span>
+            </a>
+
+            <a asp-controller="Applications" asp-action="Index" class="quick-card">
+                <span class="quick-icon" style="background:#f4edff;color:#8a62d5;">✉</span>
+                <span>
+                    <span class="quick-name">Candidatures</span>
+                    <span class="quick-description">Suivi des demandes</span>
+                </span>
+            </a>
+
+            <a asp-controller="Skills" asp-action="Index" class="quick-card">
+                <span class="quick-icon" style="background:#fff4e9;color:#dc9749;">✧</span>
+                <span>
+                    <span class="quick-name">Compétences</span>
+                    <span class="quick-description">Catalogue des skills</span>
+                </span>
+            </a>
+
+            <a asp-controller="Teams" asp-action="Index" class="quick-card">
+                <span class="quick-icon" style="background:#eaf5ff;color:#4389bd;">♧</span>
+                <span>
+                    <span class="quick-name">Équipes</span>
+                    <span class="quick-description">Groupes collaboratifs</span>
+                </span>
+            </a>
+
+            <a asp-controller="Recommendations" asp-action="Index" class="quick-card">
+                <span class="quick-icon" style="background:#fff0f2;color:#d77a91;">✦</span>
+                <span>
+                    <span class="quick-name">Suggestions</span>
+                    <span class="quick-description">Recommandations</span>
+                </span>
+            </a>
+
+        </div>
+    </section>
+
+</div>

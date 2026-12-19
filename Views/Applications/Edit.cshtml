@@ -1,0 +1,513 @@
+﻿
+@model SkillBridge.Models.Application
+
+@{
+    ViewData["Title"] = "Modifier une candidature";
+
+    bool isAdmin = User.IsInRole("Admin");
+    bool isProjectOwner = User.IsInRole("ProjectOwner");
+    bool isApplicant = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value == Model.UserId.ToString();
+
+    string statusLabel = Model.Status == "Pending" ? "En attente" :
+                         Model.Status == "Accepted" ? "Acceptée" :
+                         Model.Status == "Rejected" ? "Refusée" :
+                         Model.Status;
+}
+
+<style>
+    .edit-application-page {
+        max-width: 1050px;
+        margin: 0 auto;
+        padding: 25px 15px 50px;
+    }
+
+    .edit-heading {
+        margin-bottom: 28px;
+    }
+
+    .edit-heading .eyebrow {
+        color: #6658d3;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+    }
+
+    .edit-heading h1 {
+        color: #20243a;
+        font-size: 30px;
+        font-weight: 750;
+        margin: 8px 0;
+    }
+
+    .edit-heading p {
+        color: #85899b;
+        margin: 0;
+    }
+
+    .edit-card {
+        background: #fff;
+        border: 1px solid #ececf4;
+        border-radius: 18px;
+        box-shadow: 0 10px 35px rgba(35, 37, 70, .06);
+        overflow: hidden;
+    }
+
+    .edit-card-header {
+        padding: 25px 30px;
+        border-bottom: 1px solid #eeeef5;
+        background: linear-gradient(110deg, #faf9ff, #fff);
+    }
+
+    .edit-card-header h4 {
+        color: #252941;
+        font-size: 18px;
+        font-weight: 700;
+        margin: 0 0 5px;
+    }
+
+    .edit-card-header p {
+        color: #85899b;
+        font-size: 13px;
+        margin: 0;
+    }
+
+    .edit-card-body {
+        padding: 30px;
+    }
+
+    .edit-application-page .form-label {
+        color: #343950;
+        font-size: 13px;
+        font-weight: 650;
+        margin-bottom: 9px;
+    }
+
+    .edit-application-page .form-control,
+    .edit-application-page .form-select {
+        min-height: 48px;
+        border: 1px solid #e3e4ed;
+        border-radius: 10px;
+        color: #343950;
+        font-size: 14px;
+        padding: 11px 14px;
+        box-shadow: none;
+        transition: border-color .2s, box-shadow .2s;
+    }
+
+    .edit-application-page textarea.form-control {
+        min-height: 145px;
+        resize: vertical;
+    }
+
+    .edit-application-page .form-control:focus,
+    .edit-application-page .form-select:focus {
+        border-color: #8174e8;
+        box-shadow: 0 0 0 3px rgba(129, 116, 232, .12);
+    }
+
+    .edit-application-page .form-control[readonly],
+    .edit-application-page textarea[readonly] {
+        background: #f7f7fb;
+        color: #777c90;
+        border-color: #ececf3;
+        cursor: default;
+    }
+
+    .readonly-note {
+        color: #9296a8;
+        font-size: 11px;
+        margin-top: 7px;
+    }
+
+    .edit-section-label {
+        color: #6658d3;
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 18px;
+    }
+
+    .edit-info {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding: 16px;
+        margin: 25px 0;
+        border: 1px solid #e9e5ff;
+        border-radius: 12px;
+        background: #f5f3ff;
+    }
+
+    .edit-info-icon {
+        width: 34px;
+        height: 34px;
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        background: #e8e3ff;
+        color: #6658d3;
+    }
+
+    .edit-info strong {
+        display: block;
+        color: #40377e;
+        font-size: 13px;
+        margin-bottom: 4px;
+    }
+
+    .edit-info span {
+        color: #777394;
+        font-size: 12px;
+        line-height: 1.5;
+    }
+
+    .edit-application-page .btn-save {
+        background: #6658d3;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        padding: 12px 20px;
+        font-size: 13px;
+        font-weight: 650;
+        transition: .2s;
+    }
+
+    .edit-application-page .btn-save:hover {
+        background: #5144b7;
+        transform: translateY(-1px);
+        box-shadow: 0 5px 15px rgba(102, 88, 211, .2);
+    }
+
+    .edit-application-page .btn-back {
+        border: 1px solid #e2e3eb;
+        background: white;
+        color: #666b80;
+        border-radius: 10px;
+        padding: 12px 20px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .edit-application-page .btn-back:hover {
+        background: #f7f7fa;
+    }
+
+    .edit-side-card {
+        padding: 23px;
+        border: 1px solid #ececf4;
+        border-radius: 16px;
+        background: white;
+        box-shadow: 0 8px 25px rgba(35, 37, 70, .04);
+        margin-bottom: 18px;
+    }
+
+    .edit-side-card h5 {
+        color: #292e45;
+        font-size: 15px;
+        font-weight: 700;
+        margin-bottom: 15px;
+    }
+
+    .edit-role {
+        display: inline-block;
+        padding: 6px 10px;
+        background: #f0edff;
+        color: #6658d3;
+        border-radius: 7px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .edit-side-card p {
+        color: #85899b;
+        font-size: 12px;
+        line-height: 1.6;
+        margin: 12px 0 0;
+    }
+
+    .edit-status {
+        display: inline-block;
+        padding: 7px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .status-pending {
+        background: #fff5df;
+        color: #a36b08;
+    }
+
+    .status-accepted {
+        background: #e6f7ef;
+        color: #16804b;
+    }
+
+    .status-rejected {
+        background: #fff0f0;
+        color: #c04444;
+    }
+
+    .status-other {
+        background: #f0f1f5;
+        color: #62677b;
+    }
+
+    @@media (max-width: 768px) {
+        .edit-card-body {
+            padding: 20px;
+        }
+
+        .edit-card-header {
+            padding: 20px;
+        }
+
+        .edit-heading h1 {
+            font-size: 25px;
+        }
+    }
+</style>
+
+<div class="edit-application-page">
+
+    <div class="edit-heading">
+        <div class="eyebrow">Gestion des candidatures</div>
+        <h1>Modifier une candidature</h1>
+        <p>Consultez les informations et effectuez les modifications autorisées.</p>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-lg-8">
+
+            <div class="edit-card">
+
+                <div class="edit-card-header">
+                    <h4>Informations de la candidature</h4>
+                    <p>Référence de candidature : #@Model.ApplicationId</p>
+                </div>
+
+                <div class="edit-card-body">
+
+                    <form asp-action="Edit" method="post">
+
+                        <input type="hidden" asp-for="ApplicationId" />
+
+                        <div asp-validation-summary="ModelOnly"
+                             class="alert alert-danger rounded-3"></div>
+
+                        <div class="edit-section-label">Projet et candidat</div>
+
+                        @if (isAdmin)
+                        {
+                            <div class="mb-4">
+                                <label asp-for="ProjectId" class="form-label">
+                                    Projet
+                                </label>
+
+                                <select asp-for="ProjectId"
+                                        asp-items="ViewBag.ProjectId"
+                                        class="form-select">
+                                    <option value="">-- Sélectionner un projet --</option>
+                                </select>
+
+                                <span asp-validation-for="ProjectId"
+                                      class="text-danger small"></span>
+                            </div>
+
+                            <div class="mb-4">
+                                <label asp-for="UserId" class="form-label">
+                                    Candidat
+                                </label>
+
+                                <select asp-for="UserId"
+                                        asp-items="ViewBag.UserId"
+                                        class="form-select">
+                                    <option value="">-- Sélectionner un utilisateur --</option>
+                                </select>
+
+                                <span asp-validation-for="UserId"
+                                      class="text-danger small"></span>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="mb-4">
+                                <label class="form-label">Projet</label>
+                                <input class="form-control"
+                                       value="@Model.Project?.Title"
+                                       readonly />
+                                <div class="readonly-note">Information non modifiable.</div>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label">Candidat</label>
+                                <input class="form-control"
+                                       value="@Model.User?.FullName"
+                                       readonly />
+                                <div class="readonly-note">Information non modifiable.</div>
+                            </div>
+                        }
+
+                        <div class="edit-section-label mt-4">Motivation</div>
+
+                        @if (isApplicant || isAdmin)
+                        {
+                            <div class="mb-4">
+                                <label asp-for="CoverLetter" class="form-label">
+                                    Lettre de motivation
+                                </label>
+
+                                <textarea asp-for="CoverLetter"
+                                          class="form-control"
+                                          rows="6"
+                                          placeholder="Présentez votre motivation..."></textarea>
+
+                                <span asp-validation-for="CoverLetter"
+                                      class="text-danger small"></span>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="mb-4">
+                                <label class="form-label">Lettre de motivation</label>
+
+                                <textarea class="form-control"
+                                          rows="5"
+                                          readonly>@Model.CoverLetter</textarea>
+
+                                <div class="readonly-note">
+                                    Vous pouvez consulter cette lettre, mais vous ne pouvez pas la modifier.
+                                </div>
+                            </div>
+                        }
+
+                        <div class="edit-section-label mt-4">Décision</div>
+
+                        @if (isProjectOwner || isAdmin)
+                        {
+                            <div class="mb-4">
+                                <label asp-for="Status" class="form-label">
+                                    Décision concernant la candidature
+                                </label>
+
+                                <select asp-for="Status" class="form-select">
+                                    <option value="Pending">En attente</option>
+                                    <option value="Accepted">Acceptée</option>
+                                    <option value="Rejected">Refusée</option>
+                                </select>
+
+                                <span asp-validation-for="Status"
+                                      class="text-danger small"></span>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="mb-4">
+                                <label class="form-label">Statut actuel</label>
+
+                                <div>
+                                    <span class="edit-status @(Model.Status == "Pending" ? "status-pending" : Model.Status == "Accepted" ? "status-accepted" : Model.Status == "Rejected" ? "status-rejected" : "status-other")">
+                                        @statusLabel
+                                    </span>
+                                </div>
+
+                                <div class="readonly-note">
+                                    Seul le responsable du projet ou un administrateur peut modifier le statut.
+                                </div>
+                            </div>
+                        }
+
+                        <div class="edit-info">
+                            <div class="edit-info-icon">i</div>
+                            <div>
+                                <strong>À savoir</strong>
+                                <span>
+                                    Les modifications disponibles dépendent de votre rôle
+                                    et de vos autorisations sur cette candidature.
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 mt-4">
+                            <button type="submit" class="btn btn-save">
+                                Enregistrer les modifications
+                            </button>
+
+                            <a asp-action="Index" class="btn btn-back">
+                                Retour
+                            </a>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+
+        <div class="col-lg-4">
+
+            <div class="edit-side-card">
+                <h5>Votre espace</h5>
+
+                @if (isAdmin)
+                {
+                    <span class="edit-role">Administrateur</span>
+                    <p>
+                        Vous pouvez modifier le projet, le candidat,
+                        la lettre de motivation et le statut.
+                    </p>
+                }
+                else if (isProjectOwner)
+                {
+                    <span class="edit-role">Responsable de projet</span>
+                    <p>
+                        Vous pouvez consulter la candidature et prendre
+                        une décision concernant son statut.
+                    </p>
+                }
+                else if (isApplicant)
+                {
+                    <span class="edit-role">Candidat</span>
+                    <p>
+                        Vous pouvez consulter et modifier votre lettre
+                        de motivation.
+                    </p>
+                }
+                else
+                {
+                    <span class="edit-role">Consultation</span>
+                    <p>
+                        Vous pouvez consulter les informations disponibles
+                        sans modifier les données protégées.
+                    </p>
+                }
+            </div>
+
+            <div class="edit-side-card">
+                <h5>Statut de la candidature</h5>
+
+                <span class="edit-status @(Model.Status == "Pending" ? "status-pending" : Model.Status == "Accepted" ? "status-accepted" : Model.Status == "Rejected" ? "status-rejected" : "status-other")">
+                    @statusLabel
+                </span>
+
+                <p>
+                    Le statut indique où en est le traitement
+                    de cette candidature.
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
+

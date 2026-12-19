@@ -1,0 +1,217 @@
+
+@model IEnumerable<SkillBridge.Models.ProjectMatchViewModel>
+
+@{
+    ViewData["Title"] = "Projets recommandés";
+    var recommendations = Model.ToList();
+    var total = recommendations.Count;
+    var excellent = recommendations.Count(x => x.MatchPercentage >= 75);
+    var average = recommendations.Count == 0
+        ? 0
+        : (int)Math.Round(recommendations.Average(x => x.MatchPercentage));
+}
+
+<style>
+    .matching-page { max-width: 1250px; margin: auto; }
+    .matching-heading { margin-bottom: 25px; }
+    .matching-eyebrow {
+        color: #7c6ce0; font-size: 10px; font-weight: 800;
+        letter-spacing: 1.5px; text-transform: uppercase;
+    }
+    .matching-heading h2 {
+        color: #293957; font-size: 27px; font-weight: 800;
+        margin: 7px 0;
+    }
+    .matching-heading p { color: #8793a7; margin: 0; }
+    .matching-stats {
+        display: grid; grid-template-columns: repeat(3, 1fr);
+        gap: 16px; margin-bottom: 25px;
+    }
+    .matching-stat {
+        background: white; border: 1px solid #edf0f6;
+        border-radius: 16px; padding: 19px;
+        box-shadow: 0 5px 18px rgba(35,50,85,.035);
+    }
+    .matching-stat small { color: #8b96a9; font-weight: 600; }
+    .matching-stat strong {
+        display: block; color: #34415d;
+        font-size: 27px; margin-top: 7px;
+    }
+    .matching-card {
+        background: white; border: 1px solid #edf0f6;
+        border-radius: 17px; padding: 23px;
+        margin-bottom: 16px;
+        box-shadow: 0 5px 18px rgba(35,50,85,.035);
+    }
+    .matching-card-top {
+        display: flex; justify-content: space-between;
+        align-items: flex-start; gap: 15px;
+    }
+    .matching-card h3 {
+        font-size: 18px; font-weight: 800;
+        color: #34415d; margin: 0 0 7px;
+    }
+    .matching-owner { color: #929db0; font-size: 12px; }
+    .matching-score {
+        min-width: 85px; text-align: center;
+        padding: 10px 13px; border-radius: 13px;
+        background: #edf8f1; color: #168653;
+    }
+    .matching-score.medium { background: #fff7e8; color: #bd801d; }
+    .matching-score.low { background: #f1f3f8; color: #748097; }
+    .matching-score strong { display: block; font-size: 22px; }
+    .matching-score small { font-size: 10px; font-weight: 700; }
+    .matching-progress {
+        height: 8px; background: #edf0f6;
+        border-radius: 20px; overflow: hidden; margin: 18px 0;
+    }
+    .matching-progress span {
+        display: block; height: 100%;
+        border-radius: 20px; background: #7665dc;
+    }
+    .matching-label {
+        color: #66748c; font-size: 11px;
+        font-weight: 800; margin: 15px 0 9px;
+    }
+    .matching-tags { display: flex; flex-wrap: wrap; gap: 7px; }
+    .matching-tag {
+        display: inline-block; border-radius: 20px;
+        padding: 6px 10px; font-size: 11px; font-weight: 650;
+    }
+    .matching-tag.good { background: #eaf7ef; color: #218451; }
+    .matching-tag.missing { background: #fff3e9; color: #bd7839; }
+    .matching-empty {
+        text-align: center; padding: 55px 20px;
+        background: white; border: 1px solid #edf0f6;
+        border-radius: 18px;
+    }
+    .matching-empty h3 { color: #34415d; font-weight: 800; }
+    .matching-empty p { color: #8b96a9; }
+    .matching-button {
+        display: inline-block; text-decoration: none;
+        background: #7162d9; color: white;
+        border-radius: 10px; padding: 10px 16px;
+        font-size: 12px; font-weight: 700; margin-top: 12px;
+    }
+    .matching-button:hover { background: #5d4dc5; color: white; }
+    @@media(max-width:650px) {
+        .matching-stats { grid-template-columns: 1fr; }
+        .matching-card-top { flex-direction: column; }
+    }
+</style>
+
+<div class="matching-page">
+    <div class="matching-heading">
+        <div class="matching-eyebrow">SkillBridge Intelligence</div>
+        <h2>Projets recommandés ✦</h2>
+        <p>Découvrez les projets qui correspondent le mieux à vos compétences.</p>
+    </div>
+
+    <div class="matching-stats">
+        <div class="matching-stat">
+            <small>Projets disponibles</small>
+            <strong>@total</strong>
+        </div>
+        <div class="matching-stat">
+            <small>Correspondances à 75 % ou plus</small>
+            <strong>@excellent</strong>
+        </div>
+        <div class="matching-stat">
+            <small>Compatibilité moyenne</small>
+            <strong>@average%</strong>
+        </div>
+    </div>
+
+    @if (!recommendations.Any())
+    {
+        <div class="matching-empty">
+            <h3>Aucun projet disponible pour le moment</h3>
+            <p>Les projets ouverts apparaîtront ici dès qu'ils seront publiés.</p>
+            <a asp-controller="Projects" asp-action="Index"
+               class="matching-button">Découvrir les projets</a>
+        </div>
+    }
+    else
+    {
+        @foreach (var item in recommendations)
+        {
+            var scoreClass = item.MatchPercentage >= 75
+                ? ""
+                : item.MatchPercentage >= 40 ? "medium" : "low";
+
+            <div class="matching-card">
+                <div class="matching-card-top">
+                    <div>
+                        <h3>@item.Project.Title</h3>
+                        <div class="matching-owner">
+                            Projet proposé par @(item.Project.Owner?.FullName ?? "Utilisateur")
+                        </div>
+                    </div>
+
+                    <div class="matching-score @scoreClass">
+                        <strong>@item.MatchPercentage%</strong>
+                        <small>COMPATIBILITÉ</small>
+                    </div>
+                </div>
+
+                <div class="matching-progress">
+                    <span style="width:@item.MatchPercentage%"></span>
+                </div>
+
+                <p style="color:#718097;font-size:13px;margin:0;">
+                    @(item.Project.Description.Length > 180
+                        ? item.Project.Description.Substring(0, 180) + "..."
+                        : item.Project.Description)
+                </p>
+
+                <div class="matching-label">
+                    COMPÉTENCES QUE VOUS POSSÉDEZ
+                </div>
+                <div class="matching-tags">
+                    @if (item.MatchedSkills.Any())
+                    {
+                        @foreach (var skill in item.MatchedSkills)
+                        {
+                            <span class="matching-tag good">✓ @skill</span>
+                        }
+                    }
+                    else
+                    {
+                        <span style="color:#929db0;font-size:12px;">
+                            Aucune compétence correspondante.
+                        </span>
+                    }
+                </div>
+
+                <div class="matching-label">
+                    COMPÉTENCES À DÉVELOPPER
+                </div>
+                <div class="matching-tags">
+                    @if (item.MissingSkills.Any())
+                    {
+                        @foreach (var skill in item.MissingSkills)
+                        {
+                            <span class="matching-tag missing">+ @skill</span>
+                        }
+                    }
+                    else if (item.MatchedSkills.Any())
+                    {
+                        <span class="matching-tag good">Toutes les compétences demandées sont acquises !</span>
+                    }
+                    else
+                    {
+                        <span style="color:#929db0;font-size:12px;">
+                            Ce projet ne demande aucune compétence enregistrée.
+                        </span>
+                    }
+                </div>
+
+                <a asp-controller="Projects" asp-action="Details"
+                   asp-route-id="@item.Project.ProjectId"
+                   class="matching-button">
+                    Voir le projet →
+                </a>
+            </div>
+        }
+    }
+</div>

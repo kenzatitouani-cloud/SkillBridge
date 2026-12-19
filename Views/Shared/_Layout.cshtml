@@ -1,0 +1,485 @@
+﻿
+@using System.Security.Claims
+@using Microsoft.EntityFrameworkCore
+@inject SkillBridge.Data.SkillBridgeDbContext DbContext
+
+@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+
+    var isAdmin = User.IsInRole("Admin");
+    var isProjectOwner = User.IsInRole("ProjectOwner");
+
+    var userIdValue = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    SkillBridge.Models.User? currentUser = null;
+
+    if (int.TryParse(userIdValue, out var userId))
+    {
+        currentUser = await DbContext.Users
+            .FirstOrDefaultAsync(u => u.UserId == userId);
+    }
+
+    var displayName = currentUser?.FullName
+        ?? User.Identity?.Name
+        ?? "Utilisateur";
+
+    var displayRole = isAdmin ? "Administrateur"
+        : isProjectOwner ? "Chef de projet"
+        : "Membre";
+
+    var firstLetter = string.IsNullOrWhiteSpace(displayName)
+        ? "U"
+        : displayName.Substring(0, 1).ToUpper();
+
+    var profilePicture = currentUser?.ProfilePictureUrl;
+    var profilePictureUrl = string.IsNullOrWhiteSpace(profilePicture)
+        ? ""
+        : Url.Content(profilePicture);
+}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - SkillBridge</title>
+
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/SkillBridge.styles.css" asp-append-version="true" />
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+    <style>
+        :root {
+            --sb-bg: #f6f8fc;
+            --sb-white: #ffffff;
+            --sb-text: #283650;
+            --sb-muted: #8994a9;
+            --sb-blue: #648ff0;
+            --sb-purple: #8870e6;
+            --sb-border: #edf0f6;
+            --sb-gradient: linear-gradient(135deg, #648ff0, #8870e6);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--sb-bg);
+            color: var(--sb-text);
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .sb-layout {
+            min-height: 100vh;
+        }
+
+        .sb-sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            width: 258px;
+            padding: 25px 17px;
+            background: #fff;
+            border-right: 1px solid var(--sb-border);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            z-index: 1000;
+        }
+
+        .sb-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 4px 10px 27px;
+            color: var(--sb-text);
+            font-size: 23px;
+            font-weight: 800;
+        }
+
+        .sb-brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            background: var(--sb-gradient);
+            color: white;
+            display: grid;
+            place-items: center;
+            font-size: 21px;
+            box-shadow: 0 5px 13px rgba(100, 143, 240, .25);
+        }
+
+        .sb-user {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding: 13px 10px;
+            margin-bottom: 20px;
+            border-radius: 13px;
+            background: #f8f9fd;
+            border: 1px solid #f0f1f8;
+            color: var(--sb-text);
+            transition: .2s;
+        }
+
+        .sb-user:hover {
+            background: #f0f3ff;
+            color: var(--sb-blue);
+        }
+
+        .sb-avatar {
+            width: 43px;
+            height: 43px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            overflow: hidden;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, #dce9ff, #eee5ff);
+            color: #648ff0;
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .sb-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .sb-user-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .sb-user-name {
+            font-size: 13px;
+            font-weight: 750;
+            overflow-wrap: anywhere;
+        }
+
+        .sb-user-role {
+            margin-top: 3px;
+            color: var(--sb-muted);
+            font-size: 11px;
+        }
+
+        .sb-section {
+            padding: 15px 11px 8px;
+            color: #a0a9ba;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 1.2px;
+        }
+
+        .sb-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 13px;
+            margin: 3px 0;
+            border-radius: 10px;
+            color: #78849b;
+            font-size: 13px;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .sb-link i {
+            width: 19px;
+            text-align: center;
+            font-size: 15px;
+        }
+
+        .sb-link:hover {
+            background: #f2f5ff;
+            color: var(--sb-blue);
+        }
+
+        .sb-link.active {
+            background: linear-gradient(110deg, #edf2ff, #f3f0ff);
+            color: #6485e8;
+            font-weight: 750;
+        }
+
+        .sb-bottom {
+            margin-top: auto;
+            padding-top: 20px;
+        }
+
+        .sb-main {
+            min-height: 100vh;
+            margin-left: 258px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .sb-topbar {
+            height: 78px;
+            padding: 0 32px;
+            background: white;
+            border-bottom: 1px solid var(--sb-border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .sb-topbar-title {
+            font-size: 19px;
+            font-weight: 750;
+            color: var(--sb-text);
+        }
+
+        .sb-topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--sb-muted);
+            font-size: 12px;
+        }
+
+        .sb-status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #48c99a;
+            display: inline-block;
+        }
+
+        .sb-content {
+            flex: 1;
+            width: 100%;
+            padding: 30px 32px;
+        }
+
+        .sb-footer {
+            padding: 17px 32px;
+            background: white;
+            border-top: 1px solid var(--sb-border);
+            color: #a0a9ba;
+            font-size: 11px;
+        }
+
+        .auth-layout {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .auth-content {
+            flex: 1;
+            padding: 30px 20px;
+        }
+
+        @@media (max-width: 900px) {
+            .sb-sidebar {
+                width: 225px;
+            }
+
+            .sb-main {
+                margin-left: 225px;
+            }
+
+            .sb-content {
+                padding: 22px;
+            }
+        }
+
+        @@media (max-width: 650px) {
+            .sb-sidebar {
+                position: relative;
+                width: 100%;
+                max-height: none;
+                min-height: auto;
+            }
+
+            .sb-main {
+                margin-left: 0;
+            }
+
+            .sb-topbar {
+                padding: 0 18px;
+            }
+
+            .sb-content {
+                padding: 18px 12px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <div class="sb-layout">
+        <aside class="sb-sidebar">
+
+            <a asp-controller="Home" asp-action="Index" class="sb-brand">
+                <span class="sb-brand-icon">
+                    <i class="fa-solid fa-link"></i>
+                </span>
+                <span>SkillBridge</span>
+            </a>
+
+            <a asp-controller="Users" asp-action="MyProfile" class="sb-user">
+                <div class="sb-avatar">
+                    @if (!string.IsNullOrWhiteSpace(profilePictureUrl))
+                    {
+                        <img src="@profilePictureUrl" alt="Photo de profil" />
+                    }
+                    else
+                    {
+                        @firstLetter
+                    }
+                </div>
+                <div class="sb-user-info">
+                    <div class="sb-user-name">@displayName</div>
+                    <div class="sb-user-role">@displayRole</div>
+                </div>
+                <i class="fa-solid fa-chevron-right" style="font-size:10px;color:#a0a9ba"></i>
+            </a>
+
+            <div class="sb-section">MENU PRINCIPAL</div>
+
+            <a asp-controller="Home" asp-action="Index"
+               class="sb-link @(currentController == "Home" ? "active" : "")">
+                <i class="fa-solid fa-house"></i> Tableau de bord
+            </a>
+
+            <div class="sb-section">MON ESPACE</div>
+
+            <a asp-controller="Projects" asp-action="Index"
+               class="sb-link @(currentController == "Projects" ? "active" : "")">
+                <i class="fa-solid fa-folder-open"></i> Projets
+            </a>
+
+            <a asp-controller="Applications" asp-action="Index"
+               class="sb-link @(currentController == "Applications" ? "active" : "")">
+                <i class="fa-solid fa-paper-plane"></i> Candidatures
+            </a>
+
+            <a asp-controller="Skills" asp-action="Index"
+               class="sb-link @(currentController == "Skills" ? "active" : "")">
+                <i class="fa-solid fa-lightbulb"></i> Compétences
+            </a>
+
+            <a asp-controller="UserSkills" asp-action="Index"
+               class="sb-link @(currentController == "UserSkills" ? "active" : "")">
+                <i class="fa-solid fa-bullseye"></i> Mes compétences
+            </a>
+
+            <div class="sb-section">COMMUNAUTÉ</div>
+
+            <a asp-controller="Teams" asp-action="Index"
+               class="sb-link @(currentController == "Teams" ? "active" : "")">
+                <i class="fa-solid fa-people-group"></i> Équipes
+            </a>
+
+            <a asp-controller="TeamMembers" asp-action="Index"
+               class="sb-link @(currentController == "TeamMembers" ? "active" : "")">
+                <i class="fa-solid fa-user-group"></i> Membres des équipes
+            </a>
+
+            <a asp-controller="Meetings" asp-action="Index"
+               class="sb-link @(currentController == "Meetings" ? "active" : "")">
+                <i class="fa-solid fa-calendar-days"></i> Réunions
+            </a>
+
+            <a asp-controller="Messages" asp-action="Index"
+               class="sb-link @(currentController == "Messages" ? "active" : "")">
+                <i class="fa-solid fa-envelope"></i> Messages
+            </a>
+
+            <a asp-controller="Notifications" asp-action="Index"
+               class="sb-link @(currentController == "Notifications" ? "active" : "")">
+                <i class="fa-solid fa-bell"></i> Notifications
+            </a>
+
+            <div class="sb-section">GESTION DE PROJETS</div>
+
+            <a asp-controller="ProjectTasks" asp-action="Kanban"
+               class="sb-link @(currentController == "ProjectTasks" ? "active" : "")">
+                <i class="fa-solid fa-table-columns"></i> Tableau Kanban
+            </a>
+
+            <a asp-controller="Recommendations" asp-action="Index"
+               class="sb-link @(currentController == "Recommendations" ? "active" : "")">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Recommandations
+            </a>
+
+            @if (isAdmin)
+            {
+                <div class="sb-section">ADMINISTRATION</div>
+
+                <a asp-controller="Users" asp-action="Index"
+                   class="sb-link @(currentController == "Users" ? "active" : "")">
+                    <i class="fa-solid fa-users"></i> Utilisateurs
+                </a>
+
+                <a asp-controller="Analytics" asp-action="Index"
+                   class="sb-link @(currentController == "Analytics" ? "active" : "")">
+                    <i class="fa-solid fa-chart-line"></i> Analytics
+                </a>
+            }
+
+            <div class="sb-bottom">
+                <a asp-controller="Users" asp-action="MyProfile"
+                   class="sb-link @(currentController == "Users" ? "active" : "")">
+                    <i class="fa-solid fa-user-gear"></i> Mon profil
+                </a>
+
+                <form asp-controller="Auth" asp-action="Logout" method="post">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="sb-link border-0 bg-transparent w-100 text-start">
+                        <i class="fa-solid fa-right-from-bracket"></i> Déconnexion
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        <div class="sb-main">
+            <header class="sb-topbar">
+                <div class="sb-topbar-title">@ViewData["Title"]</div>
+                <div class="sb-topbar-right">
+                    <span class="sb-status-dot"></span>
+                    Espace connecté
+                </div>
+            </header>
+
+            <main class="sb-content">
+                @RenderBody()
+            </main>
+
+            <footer class="sb-footer">
+                © @DateTime.Now.Year SkillBridge — Plateforme collaborative de gestion de projets.
+            </footer>
+        </div>
+    </div>
+}
+else
+{
+    <div class="auth-layout">
+        <main class="auth-content">
+            @RenderBody()
+        </main>
+        <footer class="sb-footer text-center">
+            © @DateTime.Now.Year SkillBridge
+        </footer>
+    </div>
+}
+
+<script src="~/lib/jquery/dist/jquery.min.js"></script>
+<script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

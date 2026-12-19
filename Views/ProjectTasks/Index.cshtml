@@ -1,0 +1,470 @@
+
+@model IEnumerable<SkillBridge.Models.ProjectTask>
+
+@{
+    ViewData["Title"] = "Tâches des projets";
+
+    var tasks = Model?.ToList() ?? new List<SkillBridge.Models.ProjectTask>();
+
+    var pending = tasks.Count(t => t.Status == "ToDo");
+    var progress = tasks.Count(t => t.Status == "InProgress");
+    var done = tasks.Count(t => t.Status == "Done");
+
+    bool canManage = User.IsInRole("Admin") || User.IsInRole("ProjectOwner");
+}
+
+<style>
+    .tasks-page {
+        max-width: 1350px;
+        margin: auto;
+        padding: 28px 15px 50px;
+    }
+
+    .tasks-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 18px;
+        margin-bottom: 28px;
+    }
+
+    .tasks-header h1 {
+        color: #25314a;
+        font-size: 30px;
+        font-weight: 750;
+        margin: 8px 0;
+    }
+
+    .tasks-header p {
+        color: #8992a5;
+        margin: 0;
+    }
+
+    .tasks-eyebrow {
+        color: #7167d8;
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 1.3px;
+    }
+
+    .tasks-add {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #6658d3;
+        color: white;
+        border-radius: 10px;
+        padding: 12px 18px;
+        text-decoration: none;
+        font-weight: 650;
+        white-space: nowrap;
+        transition: .2s;
+    }
+
+    .tasks-add:hover {
+        background: #5144b7;
+        color: white;
+    }
+
+    .tasks-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        margin-bottom: 22px;
+    }
+
+    .tasks-stat {
+        background: white;
+        border: 1px solid #e9edf5;
+        border-radius: 15px;
+        padding: 19px 22px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    .tasks-stat-icon {
+        width: 46px;
+        height: 46px;
+        flex: 0 0 46px;
+        display: grid;
+        place-items: center;
+        border-radius: 13px;
+        background: #f0edff;
+        color: #6658d3;
+        font-size: 21px;
+        font-weight: 700;
+    }
+
+    .tasks-stat small {
+        color: #8992a5;
+        font-size: 11px;
+        font-weight: 650;
+    }
+
+    .tasks-stat strong {
+        display: block;
+        font-size: 24px;
+        color: #25314a;
+    }
+
+    .tasks-card {
+        background: white;
+        border: 1px solid #e9edf5;
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 8px 25px rgba(30,41,59,.04);
+    }
+
+    .tasks-card-head {
+        padding: 22px 24px;
+        border-bottom: 1px solid #edf0f5;
+    }
+
+    .tasks-card-head h4 {
+        color: #25314a;
+        font-size: 17px;
+        font-weight: 750;
+        margin: 0 0 5px;
+    }
+
+    .tasks-card-head p {
+        color: #8992a5;
+        font-size: 12px;
+        margin: 0;
+    }
+
+    .tasks-table-wrap {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .tasks-table {
+        width: 100%;
+        min-width: 1050px;
+        border-collapse: collapse;
+    }
+
+    .tasks-table th {
+        background: #f8f9fc;
+        color: #8992a5;
+        padding: 16px 18px;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: .6px;
+        white-space: nowrap;
+        text-align: left;
+    }
+
+    .tasks-table td {
+        padding: 16px 18px;
+        border-top: 1px solid #f0f1f5;
+        color: #4d5870;
+        vertical-align: middle;
+    }
+
+    .tasks-table tbody tr:hover {
+        background: #fafaff;
+    }
+
+    .task-title {
+        color: #303b53;
+        font-weight: 700;
+    }
+
+    .task-status {
+        display: inline-flex;
+        align-items: center;
+        padding: 7px 11px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .status-todo {
+        background: #f1f2f6;
+        color: #68738a;
+    }
+
+    .status-progress {
+        background: #e6efff;
+        color: #3472c5;
+    }
+
+    .status-done {
+        background: #e1f3eb;
+        color: #27845a;
+    }
+
+    .status-other {
+        background: #f0edff;
+        color: #6658d3;
+    }
+
+    .task-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        white-space: nowrap;
+    }
+
+    .task-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 10px;
+        border-radius: 8px;
+        text-decoration: none !important;
+        font-size: 12px;
+        font-weight: 700;
+        border: 1px solid transparent;
+        transition: .2s;
+        white-space: nowrap;
+    }
+
+    .task-action:hover {
+        transform: translateY(-2px);
+        filter: brightness(.96);
+    }
+
+    .task-details {
+        background: #edf4ff;
+        color: #4269a8 !important;
+        border-color: #dce9ff;
+    }
+
+    .task-edit {
+        background: #f0edff;
+        color: #6658d3 !important;
+        border-color: #e2ddff;
+    }
+
+    .task-delete {
+        background: #fff0f0;
+        color: #c04444 !important;
+        border-color: #ffdddd;
+    }
+
+    .tasks-empty {
+        text-align: center;
+        padding: 55px 20px;
+        color: #8992a5;
+    }
+
+    .tasks-empty h5 {
+        color: #303b53;
+        font-weight: 700;
+        margin-top: 15px;
+    }
+
+    .tasks-empty p {
+        margin-bottom: 15px;
+    }
+
+    .tasks-info {
+        color: #8992a5;
+        font-size: 12px;
+        margin-top: 14px;
+    }
+
+    @@media(max-width: 750px) {
+        .tasks-page {
+            padding: 20px 10px;
+        }
+
+        .tasks-header h1 {
+            font-size: 24px;
+        }
+
+        .tasks-stats {
+            grid-template-columns: 1fr;
+        }
+
+        .tasks-card-head {
+            padding: 18px;
+        }
+
+        .tasks-add {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="tasks-page">
+
+    <div class="tasks-header">
+        <div>
+            <div class="tasks-eyebrow">GESTION ET ORGANISATION</div>
+            <h1>Tâches des projets</h1>
+            <p>Organisez le travail et suivez l'avancement de vos projets.</p>
+        </div>
+
+        @if (canManage)
+        {
+            <a asp-action="Create" class="tasks-add">
+                + Nouvelle tâche
+            </a>
+        }
+    </div>
+
+    <div class="tasks-stats">
+        <div class="tasks-stat">
+            <div class="tasks-stat-icon">#</div>
+            <div>
+                <small>TOTAL DES TÂCHES</small>
+                <strong>@tasks.Count</strong>
+            </div>
+        </div>
+
+        <div class="tasks-stat">
+            <div class="tasks-stat-icon">↻</div>
+            <div>
+                <small>EN COURS</small>
+                <strong>@progress</strong>
+            </div>
+        </div>
+
+        <div class="tasks-stat">
+            <div class="tasks-stat-icon">✓</div>
+            <div>
+                <small>TERMINÉES</small>
+                <strong>@done</strong>
+            </div>
+        </div>
+    </div>
+
+    <div class="tasks-card">
+
+        <div class="tasks-card-head">
+            <h4>Liste des tâches</h4>
+            <p>
+                @tasks.Count tâche(s) enregistrée(s) · @pending à faire
+            </p>
+        </div>
+
+        @if (!tasks.Any())
+        {
+            <div class="tasks-empty">
+                <h5>Aucune tâche enregistrée</h5>
+
+                @if (canManage)
+                {
+                    <p>Créez votre première tâche pour commencer.</p>
+
+                    <a asp-action="Create" class="tasks-add">
+                        + Créer une tâche
+                    </a>
+                }
+                else
+                {
+                    <p>
+                        Aucune tâche ne vous a été assignée pour le moment.
+                    </p>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="tasks-table-wrap">
+                <table class="tasks-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Tâche</th>
+                            <th>Projet</th>
+                            <th>Responsable</th>
+                            <th>Date limite</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var task in tasks)
+                        {
+                            var statusClass = task.Status == "ToDo"
+                                ? "status-todo"
+                                : task.Status == "InProgress"
+                                    ? "status-progress"
+                                    : task.Status == "Done"
+                                        ? "status-done"
+                                        : "status-other";
+
+                            var statusLabel = task.Status == "ToDo"
+                                ? "À faire"
+                                : task.Status == "InProgress"
+                                    ? "En cours"
+                                    : task.Status == "Done"
+                                        ? "Terminée"
+                                        : (task.Status ?? "Non défini");
+
+                            <tr>
+                                <td>
+                                    <span style="color:#8992a5;font-size:12px;">
+                                        #@task.TaskId
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="task-title">@task.Title</span>
+                                </td>
+
+                                <td>
+                                    @(task.Project?.Title ?? "Non renseigné")
+                                </td>
+
+                                <td>
+                                    @(task.AssignedUser?.FullName ?? "Non assigné")
+                                </td>
+
+                                <td style="white-space:nowrap;">
+                                    @(task.DueDate?.ToString("dd/MM/yyyy") ?? "Non définie")
+                                </td>
+
+                                <td>
+                                    <span class="task-status @statusClass">
+                                        @statusLabel
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="task-actions">
+                                        <a asp-action="Details"
+                                           asp-route-id="@task.TaskId"
+                                           class="task-action task-details">
+                                            Détails
+                                        </a>
+
+                                        @if (canManage)
+                                        {
+                                            <a asp-action="Edit"
+                                               asp-route-id="@task.TaskId"
+                                               class="task-action task-edit">
+                                                Modifier
+                                            </a>
+
+                                            <a asp-action="Delete"
+                                               asp-route-id="@task.TaskId"
+                                               class="task-action task-delete">
+                                                Supprimer
+                                            </a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (!canManage)
+            {
+                <div class="tasks-info" style="padding:0 24px 18px;">
+                    Vous pouvez modifier le statut de vos tâches depuis le tableau Kanban.
+                </div>
+            }
+        }
+    </div>
+</div>

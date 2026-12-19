@@ -1,0 +1,299 @@
+
+@model SkillBridge.Models.UserSkill
+
+@{
+    ViewData["Title"] = "Détails de la compétence";
+
+    bool isAdmin = User.IsInRole("Admin");
+
+    string levelClass = Model.Level switch
+    {
+        "Advanced" => "detail-advanced",
+        "Intermediate" => "detail-intermediate",
+        _ => "detail-beginner"
+    };
+
+    string levelName = Model.Level switch
+    {
+        "Advanced" => "Avancé",
+        "Intermediate" => "Intermédiaire",
+        _ => "Débutant"
+    };
+}
+
+<style>
+    .detail-page {
+        max-width: 950px;
+        margin: auto;
+        padding: 30px 15px 50px;
+    }
+
+    .detail-eyebrow {
+        color: #7167d8;
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 1.3px;
+    }
+
+    .detail-title {
+        color: #25314a;
+        font-size: 30px;
+        font-weight: 750;
+        margin: 9px 0;
+    }
+
+    .detail-subtitle {
+        color: #8992a5;
+    }
+
+    .detail-card {
+        background: white;
+        border: 1px solid #e9edf5;
+        border-radius: 20px;
+        box-shadow: 0 10px 35px rgba(30,41,59,.05);
+        overflow: hidden;
+        margin-top: 28px;
+    }
+
+    .detail-card-header {
+        padding: 28px;
+        background: linear-gradient(120deg, #f4f2ff, #eef4ff);
+        display: flex;
+        align-items: center;
+        gap: 18px;
+    }
+
+    .detail-icon {
+        width: 65px;
+        height: 65px;
+        border-radius: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: white;
+        color: #6658d3;
+        font-size: 29px;
+        box-shadow: 0 5px 15px rgba(102,88,211,.10);
+    }
+
+    .detail-card-header h4 {
+        color: #303b53;
+        font-weight: 750;
+        margin: 0 0 5px;
+    }
+
+    .detail-card-header p {
+        color: #8992a5;
+        margin: 0;
+        font-size: 13px;
+    }
+
+    .detail-body {
+        padding: 30px;
+    }
+
+    .detail-info {
+        background: #fafbfe;
+        border: 1px solid #edf0f5;
+        border-radius: 13px;
+        padding: 19px;
+        height: 100%;
+    }
+
+    .detail-label {
+        display: block;
+        color: #8992a5;
+        font-size: 10px;
+        font-weight: 750;
+        letter-spacing: .8px;
+        margin-bottom: 10px;
+    }
+
+    .detail-value {
+        color: #303b53;
+        font-size: 15px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .detail-level {
+        display: inline-block;
+        padding: 8px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 750;
+    }
+
+    .detail-beginner {
+        background: #fff3d9;
+        color: #a36b13;
+    }
+
+    .detail-intermediate {
+        background: #e6efff;
+        color: #3472c5;
+    }
+
+    .detail-advanced {
+        background: #e1f3eb;
+        color: #27845a;
+    }
+
+    .detail-footer {
+        border-top: 1px solid #edf0f5;
+        padding: 22px 30px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .detail-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 19px;
+        border-radius: 9px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        transition: .2s;
+    }
+
+    .detail-btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .detail-btn-primary {
+        background: #6658d3;
+        color: white;
+    }
+
+    .detail-btn-primary:hover {
+        background: #5144b7;
+        color: white;
+    }
+
+    .detail-btn-secondary {
+        background: #f3f4f8;
+        color: #566176;
+        border: 1px solid #e7e9ef;
+    }
+
+    .detail-btn-secondary:hover {
+        background: #e9ebf2;
+        color: #303b53;
+    }
+
+    @@media(max-width: 600px) {
+        .detail-page {
+            padding: 20px 10px;
+        }
+
+        .detail-title {
+            font-size: 24px;
+        }
+
+        .detail-card-header,
+        .detail-body {
+            padding: 20px;
+        }
+
+        .detail-footer {
+            padding: 18px 20px;
+        }
+    }
+</style>
+
+<div class="detail-page">
+
+    <div class="detail-eyebrow">COMPÉTENCES / DÉTAILS</div>
+
+    <h1 class="detail-title">Détails de la compétence</h1>
+
+    <p class="detail-subtitle">
+        Consultez les informations relatives à cette compétence.
+    </p>
+
+    <div class="detail-card">
+
+        <div class="detail-card-header">
+            <div class="detail-icon">
+                <i class="bi bi-person-check"></i>
+            </div>
+
+            <div>
+                <h4>Association de compétence</h4>
+                <p>
+                    Référence #@Model.UserId · Compétence #@Model.SkillId
+                </p>
+            </div>
+        </div>
+
+        <div class="detail-body">
+            <div class="row g-3">
+
+                @if (isAdmin)
+                {
+                    <div class="col-md-6">
+                        <div class="detail-info">
+                            <span class="detail-label">UTILISATEUR</span>
+                            <p class="detail-value">
+                                @(Model.User?.FullName ?? "Utilisateur inconnu")
+                            </p>
+                        </div>
+                    </div>
+                }
+
+                <div class="col-md-6">
+                    <div class="detail-info">
+                        <span class="detail-label">COMPÉTENCE</span>
+                        <p class="detail-value">
+                            @(Model.Skill?.Name ?? "Non renseignée")
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-info">
+                        <span class="detail-label">CATÉGORIE</span>
+                        <p class="detail-value">
+                            @(Model.Skill?.Category ?? "Non renseignée")
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="detail-info">
+                        <span class="detail-label">NIVEAU DE MAÎTRISE</span>
+                        <span class="detail-level @levelClass">
+                            @levelName
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="detail-footer">
+
+            <a asp-action="Edit"
+               asp-route-userId="@Model.UserId"
+               asp-route-skillId="@Model.SkillId"
+               class="detail-btn detail-btn-primary">
+
+                <i class="bi bi-pencil-square"></i>
+                Modifier le niveau
+            </a>
+
+            <a asp-action="Index"
+               class="detail-btn detail-btn-secondary">
+
+                <i class="bi bi-arrow-left"></i>
+                Retour aux compétences
+            </a>
+
+        </div>
+
+    </div>
+</div>

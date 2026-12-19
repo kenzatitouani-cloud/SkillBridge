@@ -1,0 +1,83 @@
+@model SkillBridge.Models.Recommendation
+@{
+    ViewData["Title"] = "Nouvelle recommandation";
+}
+
+<style>
+    .rec-form-page{padding:28px 0;color:#202943}
+    .rec-form-card{background:#fff;border:1px solid #edf0f5;border-radius:18px;padding:30px;box-shadow:0 8px 28px rgba(31,45,80,.05)}
+    .rec-form-card .form-control,.rec-form-card .form-select{border:1px solid #e3e7ef;border-radius:10px;padding:11px 13px}
+    .rec-form-card .form-control:focus,.rec-form-card .form-select:focus{border-color:#8275e5;box-shadow:0 0 0 3px rgba(102,88,211,.1)}
+    .rec-label{font-size:13px;font-weight:600;margin-bottom:8px;color:#39445d}
+    .rec-submit{background:#6658d3;color:#fff;border:0;border-radius:10px;padding:11px 20px;font-weight:600}
+    .rec-submit:hover{background:#5143bd;color:#fff}
+</style>
+
+<div class="container rec-form-page">
+    <div class="mb-4">
+        <div class="small text-uppercase fw-bold text-secondary mb-2">Communauté SkillBridge</div>
+        <h2 class="fw-bold">Créer une recommandation</h2>
+        <p class="text-secondary">Mettez en valeur les compétences d'un membre de la communauté.</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="rec-form-card">
+                <form asp-action="Create" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <div class="mb-3">
+                            <label asp-for="UserId" class="rec-label">Utilisateur qui recommande</label>
+                            <select asp-for="UserId" asp-items="ViewBag.UserId" class="form-select">
+                                <option value="">-- Choisir un utilisateur --</option>
+                            </select>
+                            <span asp-validation-for="UserId" class="text-danger small"></span>
+                        </div>
+                    }
+
+                    <div class="mb-3">
+                        <label asp-for="RecommendedUserId" class="rec-label">Utilisateur recommandé</label>
+                        <select asp-for="RecommendedUserId" asp-items="ViewBag.RecommendedUserId" class="form-select">
+                            <option value="">-- Choisir un utilisateur --</option>
+                        </select>
+                        <span asp-validation-for="RecommendedUserId" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="MatchScore" class="rec-label">Score de correspondance (%)</label>
+                        <input asp-for="MatchScore" type="number" min="0" max="100" step="0.01" class="form-control" placeholder="Ex. : 92" />
+                        <span asp-validation-for="MatchScore" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="Reason" class="rec-label">Raison de la recommandation</label>
+                        <textarea asp-for="Reason" class="form-control" rows="5" placeholder="Expliquez pourquoi vous recommandez cette personne..."></textarea>
+                        <span asp-validation-for="Reason" class="text-danger small"></span>
+                    </div>
+
+                    <div class="d-flex gap-2 mt-4">
+                        <button type="submit" class="rec-submit">Enregistrer la recommandation</button>
+                        <a asp-action="Index" class="btn btn-light rounded-3 px-4">Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="rec-form-card">
+                <h5 class="fw-bold mb-3">Une recommandation utile</h5>
+                <p class="text-secondary small">Choisissez le membre dont vous souhaitez valoriser le profil.</p>
+                <hr />
+                <p class="text-secondary small">Attribuez un score qui reflète la pertinence de cette recommandation.</p>
+                <hr />
+                <p class="text-secondary small mb-0">Ajoutez une raison claire pour expliquer votre choix.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

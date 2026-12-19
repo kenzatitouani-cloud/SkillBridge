@@ -1,0 +1,355 @@
+﻿
+@model SkillBridge.Models.User
+
+@{
+    ViewData["Title"] = "Modifier mon profil";
+    bool isAdmin = User.IsInRole("Admin");
+}
+
+<style>
+    .edit-page { max-width: 1050px; margin: 35px auto; }
+    .edit-card {
+        background: white;
+        border: 1px solid #e9edf5;
+        border-radius: 18px;
+        box-shadow: 0 8px 30px rgba(30,41,59,.05);
+        overflow: hidden;
+    }
+    .edit-header {
+        padding: 27px 32px;
+        background: linear-gradient(120deg,#f4f3ff,#f8faff);
+        border-bottom: 1px solid #edf0f7;
+    }
+    .edit-header h2 { color: #25314a; font-weight: 750; margin: 0; }
+    .edit-header p { color: #8791a5; margin: 7px 0 0; }
+    .edit-body { padding: 32px; }
+    .edit-label { color: #39445b; font-weight: 650; margin-bottom: 8px; }
+    .edit-input {
+        border: 1px solid #e0e5ef;
+        border-radius: 10px;
+        padding: 11px 14px;
+    }
+    .edit-input:focus {
+        border-color: #7771e8;
+        box-shadow: 0 0 0 3px rgba(119,113,232,.12);
+    }
+    .edit-section {
+        color: #303b53;
+        font-size: 16px;
+        font-weight: 750;
+        margin-bottom: 20px;
+    }
+    .section-description { color: #8993a7; font-size: 13px; margin-top: -12px; margin-bottom: 20px; }
+    .edit-btn {
+        border-radius: 10px;
+        padding: 11px 20px;
+        font-weight: 600;
+        transition: all .2s ease;
+    }
+    .edit-save-btn {
+        background: linear-gradient(135deg,#648ff0,#8870e6);
+        border: none;
+        color: #fff;
+        box-shadow: 0 5px 13px rgba(100,130,225,.22);
+    }
+    .edit-save-btn:hover {
+        background: linear-gradient(135deg,#527de0,#7560d5);
+        color: #fff;
+        transform: translateY(-2px);
+    }
+    .edit-back-btn { background: #fff; color: #65748d; border: 1px solid #e0e5ef; }
+    .edit-back-btn:hover { background: #f4f6fc; color: #5575dc; }
+    .profile-preview {
+        width: 115px; height: 115px; border-radius: 50%;
+        object-fit: cover; border: 4px solid #eeeefe;
+    }
+    .upload-box {
+        border: 1px dashed #cbd2e2;
+        border-radius: 13px;
+        padding: 20px;
+        background: #fafbff;
+    }
+    .professional-box {
+        background: #fbfbff;
+        border: 1px solid #ecebfa;
+        border-radius: 14px;
+        padding: 22px;
+    }
+    .private-note {
+        background: #fff9ed;
+        border: 1px solid #f4e3bd;
+        color: #876522;
+        border-radius: 10px;
+        padding: 12px 15px;
+        font-size: 13px;
+    }
+    @@media(max-width:576px) {
+        .edit-body, .edit-header { padding: 20px; }
+        .professional-box { padding: 16px; }
+    }
+</style>
+
+<div class="edit-page">
+    <div class="mb-4">
+        <span class="text-muted small fw-semibold">PROFIL / PARAMÈTRES</span>
+        <h2 class="fw-bold mt-2" style="color:#25314a;">Modifier le profil</h2>
+        <p class="text-muted">Présentez votre parcours et vos compétences professionnelles.</p>
+    </div>
+
+    <div class="edit-card">
+        <div class="edit-header">
+            <h2><i class="bi bi-person-gear me-2"></i>Mon espace professionnel</h2>
+            <p>Gérez vos informations personnelles, votre expérience et vos documents.</p>
+        </div>
+
+        <div class="edit-body">
+            <form asp-action="Edit"
+                  asp-route-id="@Model.UserId"
+                  method="post"
+                  enctype="multipart/form-data">
+
+                <input type="hidden" asp-for="UserId" />
+
+                <div asp-validation-summary="All" class="alert alert-danger rounded-3"></div>
+
+                <!-- INFORMATIONS PERSONNELLES -->
+                <h5 class="edit-section">
+                    <i class="bi bi-person me-2"></i>Informations personnelles
+                </h5>
+
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <label asp-for="FullName" class="form-label edit-label">Nom complet</label>
+                        <input asp-for="FullName" class="form-control edit-input" placeholder="Votre nom complet" />
+                        <span asp-validation-for="FullName" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Email" class="form-label edit-label">Adresse email</label>
+                        <input asp-for="Email" type="email" class="form-control edit-input" placeholder="Votre adresse email" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Education" class="form-label edit-label">Formation</label>
+                        <input asp-for="Education" class="form-control edit-input" placeholder="Ex : Ingénierie informatique" />
+                        <span asp-validation-for="Education" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label asp-for="Location" class="form-label edit-label">Localisation</label>
+                        <input asp-for="Location" class="form-control edit-input" placeholder="Ex : Casablanca, Maroc" />
+                        <span asp-validation-for="Location" class="text-danger small"></span>
+                    </div>
+
+                    <div class="col-12">
+                        <label asp-for="Bio" class="form-label edit-label">Biographie</label>
+                        <textarea asp-for="Bio" class="form-control edit-input" rows="4"
+                                  placeholder="Présentez-vous en quelques phrases..."></textarea>
+                        <span asp-validation-for="Bio" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+
+                <!-- PROFIL PROFESSIONNEL -->
+                <h5 class="edit-section">
+                    <i class="bi bi-briefcase me-2"></i>Profil professionnel
+                </h5>
+                <p class="section-description">
+                    Ces informations permettent aux porteurs de projets de mieux comprendre votre profil.
+                </p>
+
+                <div class="professional-box">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label asp-for="Specialty" class="form-label edit-label">Spécialité</label>
+                            <input asp-for="Specialty" class="form-control edit-input"
+                                   placeholder="Ex : Développement web, Cybersécurité..." />
+                            <span asp-validation-for="Specialty" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="Availability" class="form-label edit-label">Disponibilité</label>
+                            <select asp-for="Availability" class="form-select edit-input">
+                                <option value="">Choisir votre disponibilité</option>
+                                <option value="Disponible immédiatement">Disponible immédiatement</option>
+                                <option value="Disponible à temps plein">Disponible à temps plein</option>
+                                <option value="Disponible à temps partiel">Disponible à temps partiel</option>
+                                <option value="Disponible le week-end">Disponible le week-end</option>
+                                <option value="Non disponible actuellement">Non disponible actuellement</option>
+                            </select>
+                            <span asp-validation-for="Availability" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="Experience" class="form-label edit-label">Expérience professionnelle</label>
+                            <textarea asp-for="Experience" class="form-control edit-input" rows="5"
+                                      placeholder="Décrivez vos expériences, stages, projets réalisés, responsabilités et réalisations..."></textarea>
+                            <span asp-validation-for="Experience" class="text-danger small"></span>
+                            <small class="text-muted">Maximum 2000 caractères.</small>
+                        </div>
+
+                        <div class="col-12">
+                            <label asp-for="PortfolioUrl" class="form-label edit-label">Lien vers votre portfolio</label>
+                            <input asp-for="PortfolioUrl" type="url" class="form-control edit-input"
+                                   placeholder="https://monsite.com ou https://github.com/..." />
+                            <span asp-validation-for="PortfolioUrl" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+
+                <!-- TARIFICATION -->
+                <h5 class="edit-section">
+                    <i class="bi bi-currency-exchange me-2"></i>Tarification souhaitée
+                </h5>
+                <p class="section-description">
+                    Indiquez votre tarif indicatif pour faciliter les échanges avec les porteurs de projets.
+                </p>
+
+                <div class="professional-box">
+                    <div class="private-note mb-3">
+                        <i class="bi bi-lock-fill me-1"></i>
+                        Votre tarif est une information confidentielle. Il ne doit pas être affiché publiquement.
+                    </div>
+
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label asp-for="RateType" class="form-label edit-label">Type de tarification</label>
+                            <select asp-for="RateType" class="form-select edit-input">
+                                <option value="">Choisir un type de tarif</option>
+                                <option value="Horaire">Tarif horaire</option>
+                                <option value="Journalier">Tarif journalier</option>
+                                <option value="Projet">Forfait par projet</option>
+                            </select>
+                            <span asp-validation-for="RateType" class="text-danger small"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label asp-for="DesiredRate" class="form-label edit-label">Tarif souhaité (DH)</label>
+                            <div class="input-group">
+                                <input asp-for="DesiredRate" type="number" min="0" max="1000000"
+                                       step="0.01" class="form-control edit-input"
+                                       placeholder="Ex : 150" />
+                                <span class="input-group-text">DH</span>
+                            </div>
+                            <span asp-validation-for="DesiredRate" class="text-danger small"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-4" />
+
+                <!-- PHOTO -->
+                <h5 class="edit-section">
+                    <i class="bi bi-camera me-2"></i>Photo de profil
+                </h5>
+
+                <div class="upload-box mb-4">
+                    <div class="d-flex align-items-center flex-wrap gap-4">
+                        <div>
+                            @if (!string.IsNullOrWhiteSpace(Model.ProfilePictureUrl))
+                            {
+                                <img id="profilePreview" src="@Model.ProfilePictureUrl"
+                                     class="profile-preview" alt="Photo de profil" />
+                            }
+                            else
+                            {
+                                <div id="profilePlaceholder"
+                                     class="profile-preview d-flex align-items-center justify-content-center bg-light text-primary fs-1">
+                                    <i class="bi bi-person"></i>
+                                </div>
+                                <img id="profilePreview" class="profile-preview d-none"
+                                     alt="Aperçu de la photo" />
+                            }
+                        </div>
+
+                        <div class="flex-grow-1">
+                            <label for="profilePicture" class="form-label edit-label">
+                                Choisir une photo depuis votre ordinateur
+                            </label>
+                            <input type="file" id="profilePicture" name="profilePicture"
+                                   class="form-control edit-input"
+                                   accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp" />
+                            <small class="text-muted">JPG, PNG ou WEBP — maximum 5 Mo.</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- CV -->
+                <h5 class="edit-section">
+                    <i class="bi bi-file-earmark-pdf me-2"></i>Curriculum Vitae (CV)
+                </h5>
+
+                <div class="upload-box mb-4">
+                    @if (!string.IsNullOrWhiteSpace(Model.CvFilePath))
+                    {
+                        <p class="text-success mb-2">
+                            <i class="bi bi-check-circle-fill me-1"></i>
+                            Un CV est déjà enregistré.
+                        </p>
+                        <a asp-action="DownloadCv" asp-route-id="@Model.UserId"
+                           class="btn btn-outline-primary btn-sm mb-3">
+                            <i class="bi bi-download me-1"></i>Télécharger mon CV actuel
+                        </a>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-3">Aucun CV n'a encore été déposé.</p>
+                    }
+
+                    <label for="cvFile" class="form-label edit-label">
+                        @(string.IsNullOrWhiteSpace(Model.CvFilePath) ? "Déposer votre CV" : "Remplacer votre CV")
+                    </label>
+                    <input type="file" id="cvFile" name="cvFile"
+                           class="form-control edit-input" accept=".pdf,application/pdf" />
+                    <small class="text-muted">Format PDF uniquement — maximum 10 Mo.</small>
+                </div>
+
+                <hr class="my-4" />
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn edit-btn edit-save-btn">
+                        <i class="bi bi-check-lg me-1"></i>
+                        Enregistrer les modifications
+                    </button>
+
+                    @if (isAdmin)
+                    {
+                        <a asp-action="Index" class="btn edit-btn edit-back-btn">Retour</a>
+                    }
+                    else
+                    {
+                        <a asp-controller="Home" asp-action="Index"
+                           class="btn edit-btn edit-back-btn">
+                            Retour au tableau de bord
+                        </a>
+                    }
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.getElementById("profilePicture").addEventListener("change", function (event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const preview = document.getElementById("profilePreview");
+            const placeholder = document.getElementById("profilePlaceholder");
+
+            preview.src = URL.createObjectURL(file);
+            preview.classList.remove("d-none");
+
+            if (placeholder) {
+                placeholder.classList.add("d-none");
+            }
+        });
+    </script>
+}

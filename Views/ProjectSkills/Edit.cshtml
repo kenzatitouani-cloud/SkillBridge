@@ -1,0 +1,111 @@
+
+@model SkillBridge.Models.ProjectSkill
+
+@{
+    ViewData["Title"] = "Modifier une association";
+}
+
+<style>
+    .pse-page { max-width:850px; margin:30px auto; }
+    .pse-header { margin-bottom:25px; }
+    .pse-header h1 { color:#202943; font-size:28px; font-weight:800; margin:0; }
+    .pse-header p { color:#8993a8; margin-top:8px; }
+    .pse-card { background:white; border:1px solid #edf0f6; border-radius:20px; padding:30px; box-shadow:0 9px 30px rgba(31,45,75,.05); }
+    .pse-info { background:linear-gradient(135deg,#f5f5ff,#f8f6ff); border:1px solid #e9e8ff; padding:20px; border-radius:14px; margin-bottom:28px; }
+    .pse-info-title { color:#555bb0; font-weight:800; margin-bottom:15px; }
+    .pse-info-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:11px; color:#536078; }
+    .pse-info-row strong { color:#34425b; min-width:160px; }
+    .pse-current { display:inline-block; background:#e9e8ff; color:#625bc2; border-radius:8px; padding:6px 11px; font-size:13px; font-weight:750; }
+    .pse-label { display:block; color:#34425b; font-weight:750; margin-bottom:9px; }
+    .pse-select { width:100%; min-height:51px; border:1px solid #e2e7ef; border-radius:11px; padding:11px 14px; background:white; color:#34425b; outline:none; transition:.2s; }
+    .pse-select:focus { border-color:#818cf8; box-shadow:0 0 0 3px rgba(99,102,241,.12); }
+    .pse-help { color:#929bb0; font-size:12px; margin-top:8px; }
+    .pse-preview { margin-top:20px; padding:15px; background:#fafaff; border:1px solid #ededff; border-radius:11px; color:#5965c9; font-size:13px; line-height:1.6; }
+    .pse-actions { display:flex; gap:12px; flex-wrap:wrap; border-top:1px solid #edf0f5; padding-top:24px; margin-top:30px; }
+    .pse-save { background:linear-gradient(135deg,#6675df,#805ad5); color:white; border:0; border-radius:11px; padding:13px 21px; font-weight:750; cursor:pointer; transition:.2s; }
+    .pse-save:hover { color:white; opacity:.92; transform:translateY(-2px); box-shadow:0 6px 15px rgba(102,117,223,.2); }
+    .pse-cancel { background:#f1f3f8; color:#58647a; border-radius:11px; padding:13px 21px; text-decoration:none; font-weight:700; transition:.2s; }
+    .pse-cancel:hover { color:#34425b; background:#e8ebf2; }
+    .pse-error { border-radius:11px; }
+    .pse-required { color:#d14e61; }
+    @@media(max-width:600px) {
+        .pse-card { padding:19px; }
+        .pse-header h1 { font-size:23px; }
+        .pse-actions > * { width:100%; text-align:center; }
+        .pse-info-row strong { min-width:100%; }
+    }
+</style>
+
+<div class="pse-page">
+
+    <div class="pse-header">
+        <h1>Modifier l'association</h1>
+        <p>Changez la compétence liée à ce projet.</p>
+    </div>
+
+    <div class="pse-card">
+
+        <div class="pse-info">
+            <div class="pse-info-title">📋 Association actuelle</div>
+
+            <div class="pse-info-row">
+                <strong>Projet :</strong>
+                <span>@(Model.Project?.Title ?? "Projet indisponible")</span>
+            </div>
+
+            <div class="pse-info-row">
+                <strong>Compétence actuelle :</strong>
+                <span class="pse-current">
+                    @(Model.Skill?.Name ?? "Compétence indisponible")
+                </span>
+            </div>
+        </div>
+
+        <form asp-action="Edit" method="post">
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" name="projectId" value="@Model.ProjectId" />
+            <input type="hidden" name="skillId" value="@Model.SkillId" />
+
+            <div asp-validation-summary="All"
+                 class="alert alert-danger pse-error"></div>
+
+            <div class="mb-3">
+                <label for="newSkillId" class="pse-label">
+                    Nouvelle compétence <span class="pse-required">*</span>
+                </label>
+
+                <select id="newSkillId"
+                        name="newSkillId"
+                        asp-items="ViewBag.SkillId"
+                        class="pse-select"
+                        required>
+                    <option value="">-- Choisir une nouvelle compétence --</option>
+                </select>
+
+                <div class="pse-help">
+                    Sélectionnez la compétence qui remplacera l'association actuelle.
+                </div>
+            </div>
+
+            <div class="pse-preview">
+                <strong>À savoir :</strong>
+                le projet restera inchangé. Seule la compétence associée sera modifiée.
+            </div>
+
+            <div class="pse-actions">
+                <button type="submit" class="pse-save">
+                    ✓ Enregistrer les modifications
+                </button>
+
+                <a asp-action="Index" class="pse-cancel">
+                    Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -1,0 +1,143 @@
+﻿@{
+    ViewData["Title"] = "Tableau de bord";
+}
+
+<div class="dashboard">
+
+    <section class="welcome-panel">
+        <div class="welcome-content">
+            <span class="welcome-tag">VOTRE ESPACE COLLABORATIF</span>
+            <h1>Bienvenue sur SkillBridge 👋</h1>
+            <p>
+                Connectez les talents, développez vos compétences
+                et donnez vie à vos projets.
+            </p>
+            <a asp-controller="Projects" asp-action="Index" class="btn btn-light welcome-btn">
+                Explorer les projets <span>→</span>
+            </a>
+        </div>
+        <div class="welcome-decoration">
+            <div class="decoration-circle circle-one"></div>
+            <div class="decoration-circle circle-two"></div>
+            <div class="decoration-card">
+                <span>✦</span>
+                <strong>Build together.</strong>
+                <small>Grow together.</small>
+            </div>
+        </div>
+    </section>
+
+    <div class="dashboard-heading">
+        <div>
+            <span class="section-eyebrow">VUE D'ENSEMBLE</span>
+            <h2>Tableau de bord</h2>
+            <p>Voici un aperçu de l'activité de votre plateforme.</p>
+        </div>
+        <span class="dashboard-date">@DateTime.Now.ToString("dd MMMM yyyy")</span>
+    </div>
+
+    <div class="stats-grid">
+
+        <a asp-controller="Users" asp-action="Index" class="stat-card stat-blue">
+            <div class="stat-top">
+                <span class="stat-icon">♙</span>
+                <span class="stat-label">COMMUNAUTÉ</span>
+            </div>
+            <div class="stat-number">@ViewBag.TotalUsers</div>
+            <div class="stat-footer">
+                <span>Utilisateurs</span>
+                <span class="stat-arrow">↗</span>
+            </div>
+        </a>
+
+        <a asp-controller="Projects" asp-action="Index" class="stat-card stat-purple">
+            <div class="stat-top">
+                <span class="stat-icon">▦</span>
+                <span class="stat-label">COLLABORATION</span>
+            </div>
+            <div class="stat-number">@ViewBag.TotalProjects</div>
+            <div class="stat-footer">
+                <span>Projets</span>
+                <span class="stat-arrow">↗</span>
+            </div>
+        </a>
+
+        <a asp-controller="Skills" asp-action="Index" class="stat-card stat-orange">
+            <div class="stat-top">
+                <span class="stat-icon">✧</span>
+                <span class="stat-label">EXPERTISE</span>
+            </div>
+            <div class="stat-number">@ViewBag.TotalSkills</div>
+            <div class="stat-footer">
+                <span>Compétences</span>
+                <span class="stat-arrow">↗</span>
+            </div>
+        </a>
+
+        <a asp-controller="Applications" asp-action="Index" class="stat-card stat-green">
+            <div class="stat-top">
+                <span class="stat-icon">▤</span>
+                <span class="stat-label">OPPORTUNITÉS</span>
+            </div>
+            <div class="stat-number">@ViewBag.TotalApplications</div>
+            <div class="stat-footer">
+                <span>Candidatures</span>
+                <span class="stat-arrow">↗</span>
+            </div>
+        </a>
+
+    </div>
+
+    <div class="dashboard-bottom">
+        <section class="quick-panel">
+            <div class="panel-heading">
+                <div>
+                    <span class="section-eyebrow">GAGNEZ DU TEMPS</span>
+                    <h3>Accès rapide</h3>
+                </div>
+                <span class="panel-heading-icon">✦</span>
+            </div>
+
+            <div class="quick-grid">
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-controller="Users" asp-action="Create" class="quick-action">
+                        <span class="quick-icon quick-blue">♙</span>
+                        <span><strong>Nouvel utilisateur</strong><small>Ajouter un membre</small></span>
+                        <span class="quick-arrow">→</span>
+                    </a>
+                }
+
+                <a asp-controller="Skills" asp-action="Create" class="quick-action">
+                    <span class="quick-icon quick-orange">✧</span>
+                    <span><strong>Ajouter une compétence</strong><small>Enrichir les profils</small></span>
+                    <span class="quick-arrow">→</span>
+                </a>
+
+                @if (User.IsInRole("Admin") || User.IsInRole("ProjectOwner"))
+                {
+                    <a asp-controller="Projects" asp-action="Create" class="quick-action">
+                        <span class="quick-icon quick-purple">▦</span>
+                        <span><strong>Créer un projet</strong><small>Lancer une collaboration</small></span>
+                        <span class="quick-arrow">→</span>
+                    </a>
+                }
+
+                <a asp-controller="Applications" asp-action="Create" class="quick-action">
+                    <span class="quick-icon quick-green">▤</span>
+                    <span><strong>Postuler à un projet</strong><small>Envoyer une candidature</small></span>
+                    <span class="quick-arrow">→</span>
+                </a>
+            </div>
+        </section>
+
+        <aside class="tip-panel">
+            <div class="tip-symbol">✦</div>
+            <span class="section-eyebrow">L'ESPRIT SKILLBRIDGE</span>
+            <h3>Les bonnes idées naissent ensemble.</h3>
+            <p>Partagez votre expertise, découvrez de nouveaux talents et construisez quelque chose de concret.</p>
+            <a asp-controller="Projects" asp-action="Index">Découvrir les projets <span>→</span></a>
+        </aside>
+    </div>
+
+</div>

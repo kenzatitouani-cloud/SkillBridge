@@ -1,0 +1,72 @@
+﻿
+@model SkillBridge.Models.Skill
+
+@{
+    ViewData["Title"] = "Supprimer une compétence";
+}
+
+<style>
+    .delete-page { max-width: 750px; margin: 35px auto; }
+    .delete-card { background: white; border: 1px solid #e8eaf2; border-radius: 20px; padding: 35px; box-shadow: 0 8px 30px rgba(30,41,59,.05); }
+    .delete-icon { width: 65px; height: 65px; display: grid; place-items: center; border-radius: 18px; background: #fff0f0; color: #dc3545; font-size: 28px; }
+    .delete-info { background: #f8f9fc; border: 1px solid #edf0f5; border-radius: 12px; padding: 16px; }
+    .delete-label { color: #98a2b3; font-size: 12px; font-weight: 700; text-transform: uppercase; }
+    .delete-value { color: #263247; font-weight: 600; margin-top: 6px; }
+    .delete-btn { background: #dc3545; color: white; border: 0; border-radius: 10px; padding: 11px 20px; font-weight: 600; }
+    .delete-btn:hover { background: #bb2d3b; color: white; }
+</style>
+
+<div class="delete-page">
+    <div class="mb-4">
+        <div class="text-muted small mb-2">COMPÉTENCES / SUPPRESSION</div>
+        <h2 class="fw-bold">Supprimer une compétence</h2>
+        <p class="text-muted">Vérifiez les informations avant de confirmer.</p>
+    </div>
+
+    <div class="delete-card">
+        <div class="d-flex align-items-center gap-3 mb-4">
+            <div class="delete-icon"><i class="bi bi-trash3"></i></div>
+            <div>
+                <h4 class="fw-bold mb-1">Confirmer la suppression</h4>
+                <p class="text-danger mb-0 small">Cette action est définitive.</p>
+            </div>
+        </div>
+
+        <div class="alert alert-warning rounded-3">
+            Êtes-vous sûr de vouloir supprimer cette compétence ?
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-md-4">
+                <div class="delete-info">
+                    <div class="delete-label">Identifiant</div>
+                    <div class="delete-value">#@Model.SkillId</div>
+                </div>
+            </div>
+            <div class="col-md-8">
+                <div class="delete-info">
+                    <div class="delete-label">Nom</div>
+                    <div class="delete-value">@Model.Name</div>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="delete-info">
+                    <div class="delete-label">Catégorie</div>
+                    <div class="delete-value">@(string.IsNullOrWhiteSpace(Model.Category) ? "Non renseignée" : Model.Category)</div>
+                </div>
+            </div>
+        </div>
+
+        <form asp-action="Delete" method="post">
+            <input type="hidden" asp-for="SkillId" />
+            <div class="d-flex flex-wrap gap-2 pt-3 border-top">
+                <button type="submit" class="delete-btn">
+                    <i class="bi bi-trash3 me-1"></i> Confirmer la suppression
+                </button>
+                <a asp-action="Index" class="btn btn-light border rounded-3 px-4 py-2">
+                    Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+</div>

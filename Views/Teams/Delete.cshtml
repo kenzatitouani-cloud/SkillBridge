@@ -1,0 +1,57 @@
+@model SkillBridge.Models.Team
+
+@{
+    ViewData["Title"] = "Supprimer une équipe";
+}
+
+<style>
+    .delete-page { max-width:750px; margin:0 auto; }
+    .delete-heading { color:#18243a; font-size:28px; font-weight:750; }
+    .delete-subtitle { color:#8490a3; margin-top:7px; margin-bottom:25px; }
+    .delete-card { background:white; border:1px solid #edf0f5; border-radius:18px; padding:30px; box-shadow:0 8px 25px rgba(25,42,70,.04); }
+    .warning-box { background:#fff8ed; border:1px solid #ffe8c5; color:#9a681f; border-radius:12px; padding:16px; margin-bottom:24px; }
+    .detail-item { padding:15px 0; border-bottom:1px solid #edf0f5; }
+    .detail-item:last-child { border-bottom:0; }
+    .detail-label { color:#8490a3; font-size:13px; margin-bottom:5px; }
+    .detail-value { color:#263550; font-weight:650; }
+    .btn-delete { background:#d9535f; color:white; border:0; border-radius:10px; padding:11px 20px; font-weight:650; }
+    .btn-delete:hover { background:#c43e4b; }
+    .btn-cancel { background:#f1f3f7; color:#536078; border-radius:10px; padding:11px 20px; text-decoration:none; font-weight:650; }
+</style>
+
+<div class="delete-page">
+    <h1 class="delete-heading">Supprimer une équipe</h1>
+    <p class="delete-subtitle">Vérifiez les informations avant de confirmer cette action.</p>
+
+    <div class="delete-card">
+        <div class="warning-box">
+            <strong>Attention !</strong>
+            <div>Voulez-vous vraiment supprimer cette équipe ? Cette action peut être irréversible.</div>
+        </div>
+
+        <div class="detail-item">
+            <div class="detail-label">Nom de l'équipe</div>
+            <div class="detail-value">@Model.Name</div>
+        </div>
+
+        <div class="detail-item">
+            <div class="detail-label">Description</div>
+            <div class="detail-value">@(string.IsNullOrWhiteSpace(Model.Description) ? "Aucune description" : Model.Description)</div>
+        </div>
+
+        <div class="detail-item">
+            <div class="detail-label">Projet associé</div>
+            <div class="detail-value">@(Model.Project?.Title ?? "Aucun projet disponible")</div>
+        </div>
+
+        <form asp-action="Delete" method="post" class="mt-4">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="TeamId" />
+
+            <div class="d-flex gap-2 flex-wrap">
+                <button type="submit" class="btn-delete">Confirmer la suppression</button>
+                <a asp-action="Index" class="btn-cancel">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>

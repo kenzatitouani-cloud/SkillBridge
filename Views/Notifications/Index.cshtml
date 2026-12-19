@@ -1,0 +1,177 @@
+
+@model IEnumerable<SkillBridge.Models.Notification>
+
+@{
+    ViewData["Title"] = "Mes notifications";
+    var unreadCount = Model.Count(n => !n.IsRead);
+}
+
+<style>
+    .notifications-page {
+        max-width: 950px;
+        margin: 35px auto;
+    }
+
+    .notification-card {
+        display: flex;
+        align-items: flex-start;
+        gap: 16px;
+        padding: 20px;
+        margin-bottom: 14px;
+        background: var(--bs-body-bg, white);
+        border: 1px solid var(--bs-border-color, #e5e7eb);
+        border-radius: 16px;
+        transition: .2s;
+    }
+
+    .notification-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 22px rgba(0,0,0,.07);
+    }
+
+    .notification-card.unread {
+        border-left: 5px solid #6366f1;
+        background: rgba(99,102,241,.06);
+    }
+
+    .notification-icon {
+        width: 46px;
+        height: 46px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 14px;
+        background: rgba(99,102,241,.12);
+        font-size: 21px;
+    }
+
+    .notification-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .notification-date {
+        font-size: 12px;
+        color: var(--bs-secondary-color);
+    }
+
+    .notification-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .empty-notifications {
+        text-align: center;
+        padding: 65px 20px;
+        border: 1px dashed var(--bs-border-color);
+        border-radius: 18px;
+    }
+</style>
+
+<div class="container notifications-page">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">🔔 Mes notifications</h2>
+            <p class="text-muted mb-0">
+                Restez informé de l'activité de vos projets.
+            </p>
+        </div>
+
+        @if (unreadCount > 0)
+        {
+            <form asp-action="MarkAllAsRead" method="post">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-primary">
+                    Tout marquer comme lu
+                </button>
+            </form>
+        }
+    </div>
+
+    <div class="mb-4">
+        <span class="badge bg-primary rounded-pill">
+            @unreadCount non lue(s)
+        </span>
+        <span class="text-muted ms-2">
+            @Model.Count() notification(s) au total
+        </span>
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="empty-notifications">
+            <div style="font-size:48px;">🔔</div>
+            <h5 class="fw-bold mt-3">Aucune notification</h5>
+            <p class="text-muted mb-0">
+                Vous retrouverez ici les actualités de vos projets.
+            </p>
+        </div>
+    }
+    else
+    {
+        @foreach (var notification in Model)
+        {
+            <div class="notification-card @(notification.IsRead ? "" : "unread")">
+
+                <div class="notification-icon">
+                    @switch (notification.Type)
+                    {
+                        case "Success":
+                            <text>✓</text>
+                            break;
+                        case "Warning":
+                            <text>⚠️</text>
+                            break;
+                        case "Application":
+                            <text>📩</text>
+                            break;
+                        case "Task":
+                            <text>📋</text>
+                            break;
+                        default:
+                            <text>🔔</text>
+                            break;
+                    }
+                </div>
+
+                <div class="notification-content">
+                    <div class="d-flex justify-content-between flex-wrap gap-2">
+                        <h6 class="fw-bold mb-1">
+                            @notification.Title
+                        </h6>
+
+                        @if (!notification.IsRead)
+                        {
+                            <span class="badge bg-primary">Nouveau</span>
+                        }
+                    </div>
+
+                    <p class="mb-2">@notification.Message</p>
+
+                    <span class="notification-date">
+                        @notification.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy à HH:mm")
+                    </span>
+                </div>
+
+                @if (!notification.IsRead)
+                {
+                    <div class="notification-actions">
+                        <form asp-action="MarkAsRead"
+                              asp-route-id="@notification.NotificationId"
+                              method="post">
+                            @Html.AntiForgeryToken()
+                            <button type="submit"
+                                    class="btn btn-sm btn-outline-primary"
+                                    title="Marquer comme lu">
+                                ✓
+                            </button>
+                        </form>
+                    </div>
+                }
+            </div>
+        }
+    }
+
+</div>

@@ -1,0 +1,352 @@
+
+@model SkillBridge.Models.UserSkill
+
+@{
+    ViewData["Title"] = "Modifier une compétence";
+
+    bool isAdmin = User.IsInRole("Admin");
+}
+
+<style>
+    .edit-page {
+        max-width: 900px;
+        margin: auto;
+        padding: 30px 15px 50px;
+    }
+
+    .edit-eyebrow {
+        color: #7167d8;
+        font-size: 11px;
+        font-weight: 750;
+        letter-spacing: 1.3px;
+    }
+
+    .edit-title {
+        color: #25314a;
+        font-size: 30px;
+        font-weight: 750;
+        margin: 9px 0;
+    }
+
+    .edit-subtitle {
+        color: #8992a5;
+    }
+
+    .edit-card {
+        background: white;
+        border: 1px solid #e9edf5;
+        border-radius: 20px;
+        box-shadow: 0 10px 35px rgba(30,41,59,.05);
+        overflow: hidden;
+        margin-top: 28px;
+    }
+
+    .edit-card-header {
+        padding: 27px;
+        background: linear-gradient(120deg, #f4f2ff, #eef4ff);
+        display: flex;
+        align-items: center;
+        gap: 17px;
+    }
+
+    .edit-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 17px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: white;
+        color: #6658d3;
+        font-size: 27px;
+        box-shadow: 0 5px 15px rgba(102,88,211,.10);
+    }
+
+    .edit-card-header h4 {
+        color: #303b53;
+        font-weight: 750;
+        margin: 0 0 5px;
+    }
+
+    .edit-card-header p {
+        color: #8992a5;
+        margin: 0;
+        font-size: 13px;
+    }
+
+    .edit-body {
+        padding: 30px;
+    }
+
+    .edit-label {
+        display: block;
+        color: #3d4860;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 9px;
+    }
+
+    .edit-readonly {
+        background: #f8f9fc !important;
+        border: 1px solid #e9edf5 !important;
+        color: #69748a !important;
+        padding: 13px 15px;
+        border-radius: 10px;
+        width: 100%;
+    }
+
+    .edit-select {
+        width: 100%;
+        padding: 13px 15px;
+        border: 1px solid #e2e5ee;
+        border-radius: 10px;
+        color: #303b53;
+        background-color: white;
+        outline: none;
+        transition: .2s;
+    }
+
+    .edit-select:focus {
+        border-color: #8175e5;
+        box-shadow: 0 0 0 3px rgba(102,88,211,.10);
+    }
+
+    .edit-hint {
+        color: #8992a5;
+        font-size: 12px;
+        margin-top: 8px;
+    }
+
+    .edit-level-preview {
+        display: inline-block;
+        padding: 8px 14px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 750;
+        margin-top: 12px;
+    }
+
+    .level-beginner {
+        background: #fff3d9;
+        color: #a36b13;
+    }
+
+    .level-intermediate {
+        background: #e6efff;
+        color: #3472c5;
+    }
+
+    .level-advanced {
+        background: #e1f3eb;
+        color: #27845a;
+    }
+
+    .edit-footer {
+        border-top: 1px solid #edf0f5;
+        padding: 22px 30px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+
+    .edit-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 19px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 700;
+        border: none;
+        text-decoration: none;
+        cursor: pointer;
+        transition: .2s;
+    }
+
+    .edit-btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .edit-btn-primary {
+        background: #6658d3;
+        color: white;
+    }
+
+    .edit-btn-primary:hover {
+        background: #5144b7;
+        color: white;
+    }
+
+    .edit-btn-secondary {
+        background: #f3f4f8;
+        color: #566176;
+        border: 1px solid #e7e9ef;
+    }
+
+    .edit-btn-secondary:hover {
+        background: #e9ebf2;
+        color: #303b53;
+    }
+
+    @@media(max-width: 600px) {
+        .edit-page {
+            padding: 20px 10px;
+        }
+
+        .edit-title {
+            font-size: 24px;
+        }
+
+        .edit-body {
+            padding: 20px;
+        }
+
+        .edit-footer {
+            padding: 18px 20px;
+        }
+    }
+</style>
+
+<div class="edit-page">
+
+    <div class="edit-eyebrow">COMPÉTENCES / MODIFICATION</div>
+
+    <h1 class="edit-title">Modifier le niveau</h1>
+
+    <p class="edit-subtitle">
+        Mettez à jour votre niveau de maîtrise de cette compétence.
+    </p>
+
+    <div class="edit-card">
+
+        <div class="edit-card-header">
+            <div class="edit-icon">
+                <i class="bi bi-pencil-square"></i>
+            </div>
+
+            <div>
+                <h4>Modification de compétence</h4>
+                <p>Modifiez le niveau de maîtrise associé au profil.</p>
+            </div>
+        </div>
+
+        <form asp-action="Edit" method="post">
+
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" name="userId" value="@Model.UserId" />
+            <input type="hidden" name="skillId" value="@Model.SkillId" />
+
+            <div class="edit-body">
+
+                @if (isAdmin)
+                {
+                    <div class="mb-4">
+                        <label class="edit-label">Utilisateur</label>
+
+                        <input class="edit-readonly"
+                               value="@(Model.User?.FullName ?? "Utilisateur inconnu")"
+                               readonly />
+                    </div>
+                }
+
+                <div class="mb-4">
+                    <label class="edit-label">Compétence</label>
+
+                    <input class="edit-readonly"
+                           value="@(Model.Skill?.Name ?? "Compétence inconnue")"
+                           readonly />
+                </div>
+
+                <div class="mb-3">
+                    <label for="level" class="edit-label">
+                        Niveau de maîtrise
+                    </label>
+
+                    <select id="level"
+                            name="level"
+                            class="edit-select"
+                            required>
+
+                        <option value="Beginner"
+                                selected="@(Model.Level == "Beginner")">
+                            Débutant
+                        </option>
+
+                        <option value="Intermediate"
+                                selected="@(Model.Level == "Intermediate")">
+                            Intermédiaire
+                        </option>
+
+                        <option value="Advanced"
+                                selected="@(Model.Level == "Advanced")">
+                            Avancé
+                        </option>
+
+                    </select>
+
+                    <p class="edit-hint">
+                        Sélectionnez le niveau qui correspond à votre expérience.
+                    </p>
+
+                    <div id="levelPreview" class="edit-level-preview">
+                        Niveau actuel : @Model.Level
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="edit-footer">
+
+                <button type="submit" class="edit-btn edit-btn-primary">
+                    <i class="bi bi-check-circle"></i>
+                    Enregistrer les modifications
+                </button>
+
+                <a asp-action="Index"
+                   class="edit-btn edit-btn-secondary">
+
+                    <i class="bi bi-arrow-left"></i>
+                    Annuler
+                </a>
+
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const select = document.getElementById("level");
+        const preview = document.getElementById("levelPreview");
+
+        if (!select || !preview) return;
+
+        function updatePreview() {
+            const levels = {
+                Beginner: {
+                    text: "Débutant",
+                    css: "level-beginner"
+                },
+                Intermediate: {
+                    text: "Intermédiaire",
+                    css: "level-intermediate"
+                },
+                Advanced: {
+                    text: "Avancé",
+                    css: "level-advanced"
+                }
+            };
+
+            const current = levels[select.value];
+
+            preview.textContent = "Niveau sélectionné : " + current.text;
+            preview.className = "edit-level-preview " + current.css;
+        }
+
+        select.addEventListener("change", updatePreview);
+        updatePreview();
+    });
+</script>

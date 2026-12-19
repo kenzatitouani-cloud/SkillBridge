@@ -1,0 +1,2942 @@
+
+@model SkillBridge.Models.MessagingViewModel
+
+@{
+    ViewData["Title"] = "Messagerie";
+}
+
+<style>
+    .messaging-page {
+        padding: 25px;
+    }
+
+    .messaging-header {
+        margin-bottom: 25px;
+    }
+
+    .messaging-header h2 {
+        font-weight: 800;
+        color: #20243a;
+    }
+
+    .messaging-header p {
+        color: #85899c;
+    }
+
+    .messaging-container {
+        display: grid;
+        grid-template-columns: 320px minmax(0, 1fr);
+        height: 680px;
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 8px 35px rgba(30, 40, 80, .08);
+        border: 1px solid #eceef5;
+    }
+
+    .contacts-panel {
+        border-right: 1px solid #eceef5;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    .contacts-heading {
+        padding: 22px;
+        border-bottom: 1px solid #eceef5;
+    }
+
+    .contacts-heading h4 {
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .contacts-list {
+        overflow-y: auto;
+        flex: 1;
+    }
+
+    .contact-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 18px;
+        text-decoration: none;
+        color: #33384f;
+        border-bottom: 1px solid #f1f2f7;
+        transition: .2s;
+    }
+
+    .contact-item:hover,
+    .contact-item.active {
+        background: #f3f2ff;
+        color: #6558d3;
+    }
+
+    .contact-avatar {
+        width: 45px;
+        height: 45px;
+        border-radius: 50%;
+        background: #e9e6ff;
+        color: #6558d3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        flex-shrink: 0;
+        overflow: hidden;
+    }
+
+    .contact-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .contact-info {
+        min-width: 0;
+        flex: 1;
+    }
+
+    .contact-info strong {
+        display: block;
+        font-size: 14px;
+    }
+
+    .contact-info small {
+        display: block;
+        color: #9296a8;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 175px;
+    }
+
+    .unread-badge {
+        background: #6558d3;
+        color: white;
+        border-radius: 20px;
+        padding: 3px 8px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .conversation-panel {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+    }
+
+    .conversation-header {
+        padding: 18px 25px;
+        border-bottom: 1px solid #eceef5;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .conversation-header h5 {
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .conversation-header small {
+        color: #9296a8;
+    }
+
+    .messages-area {
+        flex: 1;
+        overflow-y: auto;
+        padding: 25px;
+        background: #fafaff;
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .message-row {
+        display: flex;
+        width: 100%;
+    }
+
+    .message-row.mine {
+        justify-content: flex-end;
+    }
+
+    .message-bubble {
+        max-width: 75%;
+        min-width: 100px;
+        padding: 13px 17px;
+        border-radius: 17px;
+        background: white;
+        border: 1px solid #eceef5;
+        color: #33384f;
+        box-shadow: 0 3px 10px rgba(30, 40, 80, .03);
+        overflow-wrap: anywhere;
+    }
+
+    .message-row.mine .message-bubble {
+        background: #6558d3;
+        color: white;
+        border: none;
+        border-bottom-right-radius: 5px;
+    }
+
+    .message-row:not(.mine) .message-bubble {
+        border-bottom-left-radius: 5px;
+    }
+
+    .message-content {
+        white-space: pre-wrap;
+    }
+
+    .message-time {
+        display: block;
+        font-size: 10px;
+        margin-top: 7px;
+        opacity: .7;
+        text-align: right;
+    }
+
+    .message-image {
+        display: block;
+        max-width: 260px;
+        max-height: 230px;
+        object-fit: cover;
+        border-radius: 12px;
+        margin-top: 8px;
+    }
+
+    .message-audio {
+        display: block;
+        max-width: 260px;
+        width: 100%;
+        margin-top: 8px;
+    }
+
+    .message-file {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px;
+        margin-top: 8px;
+        border-radius: 10px;
+        background: rgba(101, 88, 211, .09);
+        color: #6558d3;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 13px;
+    }
+
+    .message-row.mine .message-file {
+        background: rgba(255, 255, 255, .17);
+        color: white;
+    }
+
+    .message-form {
+        padding: 15px 18px;
+        border-top: 1px solid #eceef5;
+        background: white;
+    }
+
+    .message-form textarea {
+        width: 100%;
+        resize: none;
+        border: 1px solid #e4e5ee;
+        border-radius: 14px;
+        padding: 12px 15px;
+        outline: none;
+        min-height: 48px;
+        max-height: 110px;
+        margin-bottom: 10px;
+    }
+
+    .message-form textarea:focus {
+        border-color: #6558d3;
+    }
+
+    .message-actions {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        flex-wrap: wrap;
+    }
+
+    .attachment-button,
+    .record-button {
+        border: 1px solid #e4e5ee;
+        background: white;
+        color: #6558d3;
+        border-radius: 11px;
+        padding: 9px 13px;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 13px;
+    }
+
+    .attachment-button:hover,
+    .record-button:hover {
+        background: #f3f2ff;
+    }
+
+    .record-button.recording {
+        background: #fff0f0;
+        border-color: #ffcaca;
+        color: #d33;
+    }
+
+    .send-button {
+        margin-left: auto;
+        border: none;
+        background: #6558d3;
+        color: white;
+        border-radius: 13px;
+        padding: 10px 23px;
+        font-weight: 700;
+    }
+
+    .send-button:hover {
+        background: #5145bd;
+    }
+
+    .send-button:disabled {
+        opacity: .6;
+        cursor: not-allowed;
+    }
+
+    .selected-file {
+        display: none;
+        color: #6558d3;
+        font-size: 12px;
+        margin: 0 0 9px 5px;
+    }
+
+    .recording-status {
+        color: #d33;
+        font-size: 12px;
+        display: none;
+        margin-left: 5px;
+    }
+
+    .empty-conversation {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: #9296a8;
+        padding: 30px;
+        background: #fafaff;
+    }
+
+    .empty-conversation .empty-icon {
+        font-size: 55px;
+        margin-bottom: 15px;
+    }
+
+    .empty-conversation h4 {
+        color: #33384f;
+        font-weight: 800;
+    }
+
+    .empty-contacts {
+        padding: 30px 15px;
+        text-align: center;
+        color: #9296a8;
+    }
+
+    @@media (max-width: 900px) {
+        .messaging-container {
+            grid-template-columns: 250px minmax(0, 1fr);
+        }
+    }
+
+    @@media (max-width: 650px) {
+        .messaging-page {
+            padding: 12px;
+        }
+
+        .messaging-container {
+            grid-template-columns: 1fr;
+            height: 750px;
+        }
+
+        .contacts-panel {
+            max-height: 220px;
+            border-right: none;
+            border-bottom: 1px solid #eceef5;
+        }
+
+        .contact-item {
+            padding: 10px 15px;
+        }
+
+        .conversation-panel {
+            min-height: 450px;
+        }
+
+        .message-bubble {
+            max-width: 90%;
+        }
+
+        .message-form {
+            padding: 12px;
+        }
+
+        .send-button {
+            padding: 10px 15px;
+        }
+    }
+/* Lecteur vocal SkillBridge */
+.voice-player {
+    width: 285px;
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    margin-top: 9px;
+    border-radius: 16px;
+    background: #f2f0ff;
+    color: #393456;
+}
+
+.message-row.mine .voice-player {
+    background: rgba(255,255,255,.16);
+    color: white;
+}
+
+.voice-play {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 50%;
+    background: #6558d3;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+}
+
+.message-row.mine .voice-play {
+    background: white;
+    color: #6558d3;
+}
+
+.voice-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.voice-title {
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.voice-progress {
+    width: 100%;
+    height: 5px;
+    accent-color: #6558d3;
+    cursor: pointer;
+    display: block;
+}
+
+.message-row.mine .voice-progress {
+    accent-color: white;
+}
+
+.voice-times {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    opacity: .75;
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+}
+
+.voice-player audio {
+    display: none;
+}
+
+    /* Lecteur vocal personnalisé */
+    .voice-player {
+        width: 300px;
+        max-width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        margin-top: 9px;
+        border-radius: 16px;
+        background: #f2f0ff;
+        color: #393456;
+    }
+    .message-row.mine .voice-player {
+        background: rgba(255,255,255,.16);
+        color: #fff;
+    }
+    .voice-player audio { display: none; }
+    .voice-play {
+        width: 42px;
+        height: 42px;
+        flex: 0 0 42px;
+        border: 0;
+        border-radius: 50%;
+        background: #6558d3;
+        color: #fff;
+        font-size: 16px;
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+    }
+    .message-row.mine .voice-play { background: #fff; color: #6558d3; }
+    .voice-details { flex: 1; min-width: 0; }
+    .voice-title { font-size: 12px; font-weight: 700; margin-bottom: 5px; }
+    .voice-progress { display: block; width: 100%; height: 5px; accent-color: #6558d3; cursor: pointer; }
+    .message-row.mine .voice-progress { accent-color: #fff; }
+    .voice-times {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 5px;
+        font-size: 10px;
+        opacity: .78;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Boutons d'appel */
+    .conversation-user-info { flex: 1; min-width: 0; }
+    .call-actions { display: flex; gap: 9px; margin-left: auto; }
+    .call-actions button {
+        width: 42px; height: 42px;
+        border: 0; border-radius: 13px;
+        background: #f1efff; color: #6558d3;
+        cursor: pointer; transition: .2s;
+    }
+    .call-actions button:hover { background: #6558d3; color: #fff; }
+    .call-overlay {
+        position: fixed; inset: 0; z-index: 9999;
+        background: rgba(22,20,42,.76);
+        display: flex; align-items: center; justify-content: center;
+        padding: 18px;
+    }
+    .call-window {
+        width: 680px; max-width: 100%;
+        padding: 20px;
+        border-radius: 24px;
+        background: #fff;
+        box-shadow: 0 20px 70px rgba(0,0,0,.28);
+    }
+    .call-top {
+        display: flex; flex-direction: column; gap: 6px;
+        text-align: center; color: #33304d; margin-bottom: 18px;
+    }
+    .call-top span { color: #85899c; font-size: 13px; font-weight: 500; }
+    .call-video-area {
+        position: relative; min-height: 300px;
+        overflow: hidden; border-radius: 18px;
+        background: #211f35;
+        display: flex; align-items: center; justify-content: center;
+    }
+    #remoteVideo { display: none; width: 100%; height: 380px; object-fit: cover; }
+    #remoteAudio { display: none; }
+    #localVideo {
+        display: none; position: absolute; right: 14px; bottom: 14px;
+        width: 135px; height: 100px; object-fit: cover;
+        border: 2px solid #fff; border-radius: 13px;
+        background: #38354f;
+    }
+    .audio-call-avatar { color: #fff; font-size: 76px; }
+    .call-controls { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 20px; }
+    .call-controls button {
+        min-width: 48px; min-height: 48px; padding: 0 17px;
+        border: 0; border-radius: 15px;
+        background: #f1efff; color: #6558d3; cursor: pointer; font-weight: 700;
+    }
+    .call-controls button:disabled { opacity: .45; cursor: not-allowed; }
+    .call-controls .accept-call { background: #20a56b; color: #fff; }
+    .call-controls .reject-call { background: #e94c61; color: #fff; }
+    @@media (max-width: 650px) {
+        .conversation-header { padding: 12px; }
+        .call-window { padding: 13px; }
+        .call-video-area { min-height: 250px; }
+        #remoteVideo { height: 280px; }
+        #localVideo { width: 105px; height: 80px; }
+        .call-actions { gap: 6px; }
+        .call-actions button { width: 38px; height: 38px; }
+    }
+
+
+    /* ===== NOUVELLE INTERFACE 3 COLONNES ===== */
+    .messaging-container {
+        grid-template-columns: 285px minmax(0, 1fr) 275px;
+    }
+
+    .contacts-panel {
+        background: #fff;
+    }
+
+    .contacts-heading {
+        padding: 20px 16px;
+    }
+
+    .contacts-search {
+        display: flex;
+        gap: 7px;
+        margin-top: 15px;
+    }
+
+    .contacts-search input,
+    .contacts-search select {
+        min-width: 0;
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #e7e6f0;
+        border-radius: 10px;
+        font-size: 12px;
+        outline: none;
+        background: #fff;
+    }
+
+    .contacts-search input:focus,
+    .contacts-search select:focus {
+        border-color: #6558d3;
+    }
+
+    .contacts-search button {
+        border: 0;
+        border-radius: 10px;
+        padding: 0 13px;
+        background: #6558d3;
+        color: #fff;
+    }
+
+    .contact-profile-panel {
+        min-width: 0;
+        overflow-y: auto;
+        border-left: 1px solid #eceef5;
+        background: #fff;
+        padding: 24px 18px;
+    }
+
+    .profile-cover {
+        height: 85px;
+        border-radius: 15px;
+        background: linear-gradient(135deg, #6558d3, #a99df5, #e7c9f5);
+        margin-bottom: -42px;
+    }
+
+    .profile-avatar {
+        width: 84px;
+        height: 84px;
+        border-radius: 50%;
+        border: 5px solid #fff;
+        background: #e9e6ff;
+        color: #6558d3;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        font-size: 30px;
+        font-weight: 800;
+        margin: 0 auto 12px;
+        position: relative;
+    }
+
+    .profile-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .profile-main {
+        text-align: center;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #eceef5;
+    }
+
+    .profile-main h5 {
+        margin: 0 0 6px;
+        font-weight: 800;
+        color: #292943;
+        overflow-wrap: anywhere;
+    }
+
+    .profile-role {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 20px;
+        background: #f0eeff;
+        color: #6558d3;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .profile-section {
+        padding: 17px 0;
+        border-bottom: 1px solid #f0eff5;
+    }
+
+    .profile-section h6 {
+        color: #33334d;
+        font-size: 12px;
+        font-weight: 800;
+        margin-bottom: 12px;
+    }
+
+    .profile-detail {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin: 11px 0;
+        color: #777b90;
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .profile-detail i {
+        color: #6558d3;
+        width: 16px;
+        margin-top: 2px;
+    }
+
+    .profile-bio {
+        color: #777b90;
+        font-size: 12px;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+    }
+
+    .profile-portfolio {
+        display: block;
+        margin-top: 15px;
+        padding: 11px;
+        text-align: center;
+        border-radius: 11px;
+        background: #f1efff;
+        color: #6558d3;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .profile-portfolio:hover {
+        background: #6558d3;
+        color: #fff;
+    }
+
+    .profile-empty {
+        height: 100%;
+        min-height: 250px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: #9296a8;
+        font-size: 13px;
+    }
+
+    .profile-empty i {
+        font-size: 35px;
+        color: #b7aff0;
+        margin-bottom: 12px;
+    }
+
+    @@media (max-width: 1150px) {
+        .messaging-container {
+            grid-template-columns: 250px minmax(0, 1fr);
+        }
+
+        .contact-profile-panel {
+            display: none;
+        }
+    }
+
+    @@media (max-width: 650px) {
+        .messaging-container {
+            grid-template-columns: 1fr;
+        }
+    }
+    .group-create {
+        margin: 12px 14px;
+        border: 1px solid #e7e9f4;
+        border-radius: 12px;
+        background: #fafaff;
+        overflow: hidden;
+    }
+
+    .group-create summary {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 12px;
+        cursor: pointer;
+        list-style: none;
+        color: #6558d3;
+        font-weight: 700;
+    }
+
+    .group-create summary i:last-child {
+        margin-left: auto;
+    }
+
+    .group-create-form {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 0 12px 13px;
+    }
+
+    .group-create-form label {
+        font-size: 12px;
+        font-weight: 700;
+        color: #555b70;
+    }
+
+    .group-create-form input,
+    .group-create-form select,
+    .group-add-member-form select {
+        width: 100%;
+        min-width: 0;
+        border: 1px solid #e1e4ef;
+        border-radius: 9px;
+        padding: 9px;
+        background: #fff;
+        color: #33384d;
+    }
+
+    .group-create-form select {
+        min-height: 95px;
+    }
+
+    .group-create-form small {
+        color: #85899a;
+        font-size: 11px;
+    }
+
+    .group-create-button {
+        border: 0;
+        border-radius: 9px;
+        padding: 10px 12px;
+        color: #fff;
+        background: linear-gradient(135deg, #648ff0, #8870e6);
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .groups-section {
+        padding: 8px 10px 12px;
+        border-bottom: 1px solid #eceef5;
+    }
+
+    .groups-title {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 5px 7px 10px;
+        color: #666b80;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .groups-title small,
+    .group-count {
+        background: #efedff;
+        color: #6558d3;
+        border-radius: 20px;
+        padding: 3px 8px;
+    }
+
+    .group-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px;
+        margin-bottom: 5px;
+        border-radius: 11px;
+        text-decoration: none;
+        color: inherit;
+    }
+
+    .group-item:hover,
+    .group-item.active {
+        background: #f0efff;
+        color: #6558d3;
+    }
+
+    .group-avatar,
+    .group-header-avatar {
+        width: 43px;
+        height: 43px;
+        min-width: 43px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background: #eeecff;
+        color: #6558d3;
+        font-size: 19px;
+    }
+
+    .group-avatar img,
+    .group-header-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .group-member-count {
+        color: #85899a;
+        font-size: 11px;
+    }
+
+    .group-admin-indicator {
+        color: #8870e6;
+        font-size: 12px;
+    }
+
+    .group-header-label {
+        margin-left: auto;
+        color: #8870e6;
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    .group-message-sender {
+        margin-bottom: 5px;
+        color: #6558d3;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .group-members-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .group-member {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-width: 0;
+    }
+
+    .group-member-avatar {
+        width: 38px;
+        height: 38px;
+        min-width: 38px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        background: #eeecff;
+        color: #6558d3;
+        font-weight: 700;
+    }
+
+    .group-member-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .group-member-info {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .group-member-info strong {
+        font-size: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .group-member-info small {
+        color: #85899a;
+        font-size: 11px;
+    }
+
+    .group-remove-button {
+        border: 0;
+        background: #fff0f1;
+        color: #d34f65;
+        border-radius: 8px;
+        padding: 8px;
+        cursor: pointer;
+    }
+
+    .group-add-member-form {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .group-leave-button {
+        width: 100%;
+        border: 1px solid #f1d5da;
+        border-radius: 9px;
+        padding: 11px;
+        color: #c44b60;
+        background: #fff7f8;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    @@media (max-width: 1150px) {
+        .group-header-label {
+            display: none;
+        }
+    }
+
+
+/* ==========================================
+   SKILLBRIDGE - MESSAGERIE PROFESSIONNELLE
+   ========================================== */
+
+.messaging-page {
+    width: 100%;
+    max-width: 1800px;
+    margin: 0 auto;
+    padding: 22px;
+    box-sizing: border-box;
+}
+
+.messaging-container {
+    display: grid;
+    grid-template-columns: 290px minmax(0, 1fr);
+    height: clamp(600px, calc(100vh - 230px), 780px);
+    min-width: 0;
+    width: 100%;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #fff;
+    isolation: isolate;
+}
+
+/* Troisième colonne uniquement quand le panneau profil existe */
+.messaging-container:has(> .contact-profile-panel) {
+    grid-template-columns: 290px minmax(300px, 1fr) 280px;
+}
+
+.contacts-panel,
+.conversation-panel,
+.contact-profile-panel {
+    min-width: 0;
+    min-height: 0;
+    box-sizing: border-box;
+}
+
+.contacts-panel {
+    overflow: hidden;
+    background: #fff;
+}
+
+.contacts-heading {
+    padding: 20px;
+}
+
+.contacts-list {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.conversation-panel {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: #fff;
+}
+
+.conversation-header {
+    flex: 0 0 auto;
+    min-width: 0;
+    min-height: 76px;
+    padding: 15px 20px;
+}
+
+.conversation-user-info {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+}
+
+.conversation-user-info h5,
+.conversation-user-info small {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.messages-area {
+    flex: 1 1 0;
+    min-height: 0;
+    min-width: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    padding: 22px;
+    overscroll-behavior: contain;
+}
+
+.message-row {
+    min-width: 0;
+    gap: 8px;
+}
+
+.message-bubble {
+    min-width: 0;
+    max-width: min(75%, 620px);
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+.contact-profile-panel {
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background: #fff;
+    border-left: 1px solid #eceef5;
+    overscroll-behavior: contain;
+}
+
+.profile-main,
+.profile-section {
+    min-width: 0;
+    box-sizing: border-box;
+}
+
+.profile-section {
+    padding-left: 18px;
+    padding-right: 18px;
+}
+
+.group-members-list {
+    min-width: 0;
+    max-height: 260px;
+    overflow-y: auto;
+}
+
+.group-member {
+    min-width: 0;
+    gap: 8px;
+}
+
+/* Zone de rédaction */
+.message-form {
+    flex: 0 0 auto;
+    min-width: 0;
+    padding: 15px 18px;
+    box-sizing: border-box;
+    background: #fff;
+    border-top: 1px solid #eceef5;
+}
+
+.message-form textarea {
+    display: block;
+    box-sizing: border-box;
+    min-width: 0;
+    width: 100%;
+    min-height: 52px;
+    max-height: 120px;
+    margin-bottom: 12px;
+    line-height: 1.5;
+    font: inherit;
+}
+
+.message-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    min-width: 0;
+    flex-wrap: wrap;
+}
+
+.attachment-button,
+.record-button,
+.send-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    min-height: 43px;
+    box-sizing: border-box;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background .2s ease, transform .2s ease, box-shadow .2s ease;
+}
+
+.attachment-button {
+    padding: 0 15px;
+    border: 1px solid #e1e5f2;
+    background: #f8f9ff;
+    color: #6558d3;
+}
+
+.attachment-button:hover {
+    background: #efedff;
+    border-color: #c9c2ff;
+}
+
+.attachment-button i,
+.record-button i,
+.send-button i {
+    font-size: 15px;
+}
+
+.record-button {
+    padding: 0 15px;
+    border: 1px solid #dcd9ff;
+    background: #f2f0ff;
+    color: #6558d3;
+}
+
+.record-button:hover {
+    background: #e8e4ff;
+    box-shadow: 0 4px 12px rgba(101, 88, 211, .12);
+}
+
+.record-button.recording {
+    background: #fff0f1;
+    border-color: #ffcaca;
+    color: #d33;
+    animation: recording-pulse 1.5s infinite;
+}
+
+.send-button {
+    margin-left: auto;
+    padding: 0 20px;
+    border: 0;
+    background: linear-gradient(135deg, #648ff0, #8870e6);
+    color: #fff;
+    box-shadow: 0 5px 14px rgba(101, 120, 220, .2);
+}
+
+.send-button:hover {
+    background: linear-gradient(135deg, #527fe5, #755bd7);
+    transform: translateY(-1px);
+    box-shadow: 0 7px 18px rgba(101, 120, 220, .28);
+}
+
+.send-button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.selected-file,
+.recording-status {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
+/* Lecteur vocal : une seule présentation cohérente */
+.voice-player {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: min(100%, 340px);
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 10px 12px;
+    border-radius: 14px;
+}
+
+.voice-player audio {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.message-file {
+    max-width: 100%;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Animation discrète pendant l'enregistrement */
+@@keyframes recording-pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(211, 51, 51, .15); }
+    50% { box-shadow: 0 0 0 6px rgba(211, 51, 51, 0); }
+}
+
+/* Tablettes : profil sous les deux panneaux principaux */
+@@media (max-width: 1150px) {
+    .messaging-container,
+    .messaging-container:has(> .contact-profile-panel) {
+        grid-template-columns: 260px minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) auto;
+        height: 820px;
+    }
+
+    .contacts-panel {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .conversation-panel {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .contact-profile-panel {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        max-height: 190px;
+        display: grid;
+        grid-template-columns: 210px minmax(0, 1fr);
+        align-items: start;
+        border-left: 0;
+        border-top: 1px solid #eceef5;
+    }
+
+    .contact-profile-panel .profile-cover {
+        display: none;
+    }
+
+    .contact-profile-panel .profile-main {
+        padding: 12px;
+    }
+
+    .contact-profile-panel .profile-avatar {
+        width: 48px;
+        height: 48px;
+    }
+
+    .contact-profile-panel .profile-section {
+        padding: 12px;
+    }
+
+    .group-profile-panel .group-members-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        max-height: 110px;
+    }
+}
+
+/* Mobiles : panneaux empilés, sans débordement horizontal */
+@@media (max-width: 760px) {
+    .messaging-page {
+        padding: 10px;
+    }
+
+    .messaging-header {
+        margin-bottom: 15px;
+    }
+
+    .messaging-container,
+    .messaging-container:has(> .contact-profile-panel) {
+        display: flex;
+        flex-direction: column;
+        height: auto;
+        min-height: 0;
+        overflow: visible;
+        border-radius: 15px;
+    }
+
+    .contacts-panel {
+        width: 100%;
+        max-height: 360px;
+        min-height: 230px;
+        border-right: 0;
+        border-bottom: 1px solid #eceef5;
+    }
+
+    .contacts-list {
+        max-height: 220px;
+    }
+
+    .conversation-panel {
+        width: 100%;
+        min-height: 620px;
+        height: 70vh;
+    }
+
+    .conversation-header {
+        padding: 12px;
+        gap: 9px;
+    }
+
+    .messages-area {
+        padding: 14px 10px;
+    }
+
+    .message-bubble {
+        max-width: 88%;
+        padding: 11px 13px;
+    }
+
+    .message-form {
+        padding: 12px;
+    }
+
+    .message-actions {
+        gap: 7px;
+    }
+
+    .attachment-button,
+    .record-button {
+        padding: 0 11px;
+    }
+
+    .send-button {
+        padding: 0 14px;
+    }
+
+    .contact-profile-panel {
+        display: flex;
+        width: 100%;
+        max-height: 350px;
+        overflow-y: auto;
+        border-top: 1px solid #eceef5;
+    }
+
+    .contact-profile-panel .profile-cover {
+        display: block;
+    }
+}
+
+@@media (max-width: 420px) {
+    .attachment-button span,
+    .record-button span {
+        font-size: 12px;
+    }
+
+    .message-actions {
+        gap: 6px;
+    }
+
+    .send-button {
+        margin-left: auto;
+    }
+
+    .message-form textarea {
+        font-size: 14px;
+    }
+}
+
+/* SKILLBRIDGE_FINAL_LAYOUT_V2 */
+.messaging-page {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+.messaging-container {
+    display: grid !important;
+    grid-template-columns: 290px minmax(0, 1fr) 270px !important;
+    width: 100%;
+    height: min(780px, calc(100vh - 190px)) !important;
+    min-height: 560px;
+    border-radius: 22px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: 0 12px 40px rgba(54, 65, 120, .10);
+}
+
+.messaging-container > * {
+    min-width: 0;
+    min-height: 0;
+}
+
+.contacts-panel,
+.conversation-panel,
+.contact-profile-panel {
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+}
+
+.contacts-panel {
+    border-right: 1px solid #edf0f7;
+}
+
+.conversation-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.conversation-header {
+    flex-shrink: 0;
+    min-height: 76px;
+    padding: 14px 20px;
+}
+
+.messages-area {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 24px;
+}
+
+.message-form {
+    flex-shrink: 0;
+    padding: 16px 20px;
+    border-top: 1px solid #edf0f7;
+    background: #fff;
+}
+
+.message-form textarea {
+    display: block;
+    width: 100%;
+    min-height: 58px;
+    max-height: 100px;
+    box-sizing: border-box;
+    margin-bottom: 12px;
+    border: 1px solid #e2e7f1;
+    border-radius: 14px;
+}
+
+.message-actions {
+    display: flex !important;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: nowrap !important;
+    gap: 10px;
+    width: 100%;
+}
+
+.attachment-button,
+.record-button,
+.send-button {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 15px;
+    border-radius: 12px;
+    white-space: nowrap;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.attachment-button {
+    border: 1px solid #dfe5f2;
+    background: #f7f9ff;
+    color: #647ee5;
+}
+
+.record-button {
+    border: 1px solid #dedbff;
+    background: #f1efff;
+    color: #725bd8;
+}
+
+.send-button {
+    margin-left: auto;
+    border: 0;
+    background: linear-gradient(135deg, #648ff0, #8870e6);
+    color: white;
+}
+
+.attachment-button:hover,
+.record-button:hover,
+.send-button:hover {
+    transform: translateY(-1px);
+    filter: brightness(.98);
+}
+
+.voice-player {
+    box-sizing: border-box;
+    width: min(100%, 320px);
+    max-width: 100%;
+    min-width: 0;
+}
+
+.voice-player audio {
+    max-width: 100%;
+}
+
+.message-bubble {
+    max-width: min(78%, 560px);
+    overflow-wrap: anywhere;
+}
+
+.group-profile-panel,
+.contact-profile-panel {
+    overflow-y: auto;
+}
+
+@@media (max-width: 1100px) {
+    .messaging-container {
+        grid-template-columns: 260px minmax(0, 1fr) !important;
+    }
+
+    .contact-profile-panel {
+        display: none !important;
+    }
+}
+
+@@media (max-width: 700px) {
+    .messaging-page {
+        padding: 10px;
+    }
+
+    .messaging-container {
+        display: flex !important;
+        flex-direction: column;
+        height: auto !important;
+        min-height: 75vh;
+    }
+
+    .contacts-panel {
+        max-height: 260px;
+    }
+
+    .conversation-panel {
+        min-height: 520px;
+    }
+
+    .message-actions {
+        flex-wrap: wrap !important;
+    }
+
+    .send-button {
+        margin-left: auto;
+    }
+}
+
+
+/* SKILLBRIDGE_LAYOUT_ENCODING_FIX */
+.messaging-container {
+    display: grid !important;
+    grid-template-columns: 290px minmax(0, 1fr) !important;
+    width: 100% !important;
+}
+
+.messaging-container:has(> .contact-profile-panel) {
+    grid-template-columns: 290px minmax(0, 1fr) 270px !important;
+}
+
+.messaging-container > * {
+    min-width: 0;
+}
+
+.conversation-panel {
+    min-width: 0;
+    width: 100%;
+}
+
+/* CORRECTION FINALE DU LECTEUR VOCAL */
+.voice-player {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: min(100%, 340px);
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    margin-top: 9px;
+    border-radius: 16px;
+    background: #f2f0ff;
+    color: #393456;
+}
+
+.message-row.mine .voice-player {
+    background: rgba(255,255,255,.16);
+    color: #fff;
+}
+
+.voice-player audio {
+    display: none !important;
+}
+
+.voice-player .voice-play {
+    width: 42px;
+    height: 42px;
+    flex: 0 0 42px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: #6558d3;
+    color: #fff;
+    font-size: 17px;
+    cursor: pointer;
+}
+
+.message-row.mine .voice-play {
+    background: #fff;
+    color: #6558d3;
+}
+
+.voice-player .voice-details {
+    flex: 1;
+    min-width: 0;
+}
+
+.voice-player .voice-progress {
+    display: block;
+    width: 100%;
+    height: 5px;
+    accent-color: #6558d3;
+    cursor: pointer;
+}
+
+.message-row.mine .voice-progress {
+    accent-color: #fff;
+}
+
+.voice-player .voice-times {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 5px;
+    font-size: 11px;
+}
+</style>
+
+<div class="messaging-page">
+
+    <div class="messaging-header">
+        <h2><i class="fa-solid fa-comments"></i> Messagerie</h2>
+        <p>Échangez directement avec les membres de SkillBridge.</p>
+    </div>
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["Error"]
+        </div>
+    }
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["Success"]
+        </div>
+    }
+
+    <div class="messaging-container">
+
+        <aside class="contacts-panel">
+
+            <div class="contacts-heading">
+                <h4>Conversations</h4>
+                <small class="text-muted">
+                    @Model.Contacts.Count contact(s)
+                </small>
+            </div>
+
+            <details class="group-create">
+                <summary>
+                    <i class="fa-solid fa-users"></i>
+                    Nouveau groupe
+                    <i class="fa-solid fa-plus"></i>
+                </summary>
+
+                <form asp-action="CreateGroup"
+                      method="post"
+                      enctype="multipart/form-data"
+                      class="group-create-form">
+
+                    @Html.AntiForgeryToken()
+
+                    <label for="NewGroupName">Nom du groupe</label>
+                    <input type="text"
+                           id="NewGroupName"
+                           name="NewGroupName"
+                           maxlength="100"
+                           required
+                           placeholder="Ex : Équipe projet" />
+
+                    <label for="NewGroupImage">Photo du groupe</label>
+                    <input type="file"
+                           id="NewGroupImage"
+                           name="NewGroupImage"
+                           accept=".png,.jpg,.jpeg,.webp" />
+
+                    <label for="SelectedMemberIds">Ajouter des membres</label>
+                    <select id="SelectedMemberIds"
+                            name="SelectedMemberIds"
+                            multiple
+                            required>
+                        @foreach (var contact in Model.Contacts)
+                        {
+                            <option value="@contact.UserId">@contact.FullName</option>
+                        }
+                    </select>
+
+                    <small>Maintenez Ctrl pour sélectionner plusieurs membres.</small>
+
+                    <button type="submit" class="group-create-button">
+                        <i class="fa-solid fa-users"></i>
+                        Créer le groupe
+                    </button>
+                </form>
+            </details>
+
+            <form method="get" asp-action="Index" class="contacts-search">
+                @if (Model.SelectedConversationId.HasValue)
+                {
+                    <input type="hidden" name="conversationId" value="@Model.SelectedConversationId" />
+                }
+                else if (Model.SelectedUserId.HasValue)
+                {
+                    <input type="hidden" name="userId" value="@Model.SelectedUserId" />
+                }
+                <input type="search"
+                       name="search"
+                       value="@Model.SearchQuery"
+                       placeholder="Rechercher un membre..." />
+                <select name="filter" aria-label="Filtrer les conversations">
+                    <option value="all" selected="@(Model.ConversationFilter == "all")">Tous</option>
+                    <option value="unread" selected="@(Model.ConversationFilter == "unread")">Non lus</option>
+                </select>
+                <button type="submit" title="Rechercher">
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                </button>
+            </form>
+
+            @if (Model.Groups.Any())
+            {
+                <div class="groups-section">
+                    <div class="groups-title">
+                        <span><i class="fa-solid fa-users"></i> Mes groupes</span>
+                        <small>@Model.Groups.Count</small>
+                    </div>
+
+                    @foreach (var group in Model.Groups)
+                    {
+                        <a asp-action="Index"
+                           asp-route-conversationId="@group.ConversationId"
+                           class="group-item @(Model.SelectedConversationId == group.ConversationId ? "active" : "")">
+
+                            <div class="group-avatar">
+                                @if (!string.IsNullOrWhiteSpace(group.ImageUrl))
+                                {
+                                    <img src="@group.ImageUrl" alt="Photo du groupe" />
+                                }
+                                else
+                                {
+                                    <i class="fa-solid fa-users"></i>
+                                }
+                            </div>
+
+                            <div class="contact-info">
+                                <strong>@group.Name</strong>
+                                <small>
+                                    @(group.LastMessage ?? "Nouvelle conversation")
+                                </small>
+                                <small class="group-member-count">
+                                    @group.MemberCount membre(s)
+                                </small>
+                            </div>
+
+                            @if (group.IsAdmin)
+                            {
+                                <span class="group-admin-indicator" title="Administrateur">
+                                    <i class="fa-solid fa-crown"></i>
+                                </span>
+                            }
+                        </a>
+                    }
+                </div>
+            }
+
+            <div class="contacts-list">
+
+                @if (Model.Contacts.Any())
+                {
+                    @foreach (var contact in Model.Contacts)
+                    {
+                        <a asp-action="Index"
+                           asp-route-userId="@contact.UserId"
+                           class="contact-item @(Model.SelectedUserId == contact.UserId ? "active" : "")">
+
+                            <div class="contact-avatar">
+                                @if (!string.IsNullOrWhiteSpace(contact.ProfilePictureUrl))
+                                {
+                                    <img src="@contact.ProfilePictureUrl"
+                                         alt="Photo de profil" />
+                                }
+                                else
+                                {
+                                    @(string.IsNullOrWhiteSpace(contact.FullName)
+                                        ? "?"
+                                        : contact.FullName.Substring(0, 1).ToUpper())
+                                }
+                            </div>
+
+                            <div class="contact-info">
+                                <strong>@contact.FullName</strong>
+                                <small>
+                                    @(contact.LastMessage ?? "Commencer une conversation")
+                                </small>
+                            </div>
+
+                            @if (contact.UnreadCount > 0)
+                            {
+                                <span class="unread-badge">
+                                    @contact.UnreadCount
+                                </span>
+                            }
+
+                        </a>
+                    }
+                }
+                else
+                {
+                    <div class="empty-contacts">
+                        <p>Aucun autre membre disponible.</p>
+                    </div>
+                }
+
+            </div>
+        </aside>
+
+        <section class="conversation-panel">
+
+            @if (Model.SelectedUserId.HasValue || Model.SelectedConversationId.HasValue)
+            {
+                @if (Model.IsGroupConversation)
+                {
+                    <div class="conversation-header group-conversation-header">
+                        <div class="contact-avatar group-header-avatar">
+                            @if (!string.IsNullOrWhiteSpace(Model.SelectedGroupImageUrl))
+                            {
+                                <img src="@Model.SelectedGroupImageUrl" alt="Photo du groupe" />
+                            }
+                            else
+                            {
+                                <i class="fa-solid fa-users"></i>
+                            }
+                        </div>
+
+                        <div class="conversation-user-info">
+                            <h5>@Model.SelectedGroupName</h5>
+                            <small>@Model.GroupMemberCount membre(s)</small>
+                        </div>
+
+                        <div class="group-header-label">
+                            <i class="fa-solid fa-people-group"></i>
+                            Conversation de groupe
+                        </div>
+                    </div>
+                }
+
+                @if (!Model.IsGroupConversation)
+                {
+                <div class="conversation-header">
+
+                    <div class="contact-avatar">
+                        @if (!string.IsNullOrWhiteSpace(Model.SelectedUserProfilePictureUrl))
+                        {
+                            <img src="@Model.SelectedUserProfilePictureUrl"
+                                 alt="Photo de profil" />
+                        }
+                        else
+                        {
+                            @(string.IsNullOrWhiteSpace(Model.SelectedUserName)
+                                ? "?"
+                                : Model.SelectedUserName.Substring(0, 1).ToUpper())
+                        }
+                    </div>
+
+                    <div class="conversation-user-info">
+                        <h5>@Model.SelectedUserName</h5>
+                        <small>Membre SkillBridge</small>
+                    </div>
+
+                    <div class="call-actions">
+                        <button type="button" id="audioCallButton" title="Appel audio" aria-label="Appel audio">
+                            <i class="fa-solid fa-phone"></i>
+                        </button>
+                        <button type="button" id="videoCallButton" title="Appel vidéo" aria-label="Appel vidéo">
+                            <i class="fa-solid fa-video"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="callOverlay" class="call-overlay" style="display:none;">
+                    <div class="call-window">
+                        <div class="call-top">
+                            <strong id="callTypeLabel">Appel SkillBridge</strong>
+                            <span id="callStatus">Connexion...</span>
+                        </div>
+                        <div class="call-video-area">
+                            <video id="remoteVideo" autoplay playsinline></video>
+                            <audio id="remoteAudio" autoplay></audio>
+                            <video id="localVideo" autoplay muted playsinline></video>
+                            <div id="audioCallAvatar" class="audio-call-avatar"> <i class="fa-solid fa-circle-user"></i> </div>
+                        </div>
+                        <div id="incomingCallActions" class="call-controls" style="display:none;">
+                            <button type="button" id="acceptCallButton" class="accept-call">
+                                <i class="fa-solid fa-phone"></i> Accepter
+                            </button>
+                            <button type="button" id="rejectCallButton" class="reject-call">
+                                <i class="fa-solid fa-phone-slash"></i> Refuser
+                            </button>
+                        </div>
+                        <div id="activeCallActions" class="call-controls" style="display:none;">
+                            <button type="button" id="microphoneButton" title="Microphone" aria-label="Activer ou couper le microphone">
+                                <i class="fa-solid fa-microphone"></i>
+                            </button>
+                            <button type="button" id="cameraButton" title="Caméra" aria-label="Activer ou couper la caméra">
+                                <i class="fa-solid fa-video"></i>
+                            </button>
+                            <button type="button" id="hangupButton" class="reject-call" title="Raccrocher">
+                                <i class="fa-solid fa-phone-slash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                }
+
+                <div class="messages-area" id="messagesArea">
+
+                    @if (Model.Messages.Any())
+                    {
+                        @foreach (var message in Model.Messages)
+                        {
+                            var isMine = message.SenderId == Model.CurrentUserId;
+
+                            <div class="message-row @(isMine ? "mine" : "")">
+
+                                <div class="message-bubble">
+
+                                    @if (Model.IsGroupConversation && !isMine)
+                                    {
+                                        <div class="group-message-sender">
+                                            @message.Sender?.FullName
+                                        </div>
+                                    }
+
+                                    @if (!string.IsNullOrWhiteSpace(message.Content))
+                                    {
+                                        <div class="message-content">@message.Content</div>
+                                    }
+
+                                    @if (!string.IsNullOrWhiteSpace(message.AttachmentPath))
+                                    {
+                                        var contentType = message.AttachmentContentType ?? "";
+                                        var attachmentUrl = Url.Action(
+                                            "ViewAttachment",
+                                            "Messages",
+                                            new { id = message.MessageId });
+
+                                        if (contentType.StartsWith("image/"))
+                                        {
+                                            <a href="@Url.Action("DownloadAttachment", "Messages", new { id = message.MessageId })"
+                                               target="_blank"
+                                               rel="noopener noreferrer">
+                                                <img src="@attachmentUrl"
+                                                     class="message-image"
+                                                     alt="Image envoyée" />
+                                            </a>
+                                        }
+                                        else if (contentType.StartsWith("audio/"))
+                                        {
+                                            <div class="voice-player" data-voice-player>
+                                                <audio preload="metadata">
+                                                    <source src="@attachmentUrl" type="@contentType" />
+                                                </audio>
+                                                <button type="button" class="voice-play" aria-label="Lire le message vocal">▶</button>
+                                                <div class="voice-details">
+                                                    <div class="voice-title">Message vocal</div>
+                                                    <input type="range" class="voice-progress" min="0" max="100" value="0" step="0.1" aria-label="Progression audio" />
+                                                    <div class="voice-times">
+                                                        <span class="voice-current">00:00</span>
+                                                        <span class="voice-duration">--:--</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        }
+                                        else
+                                        {
+                                            <a asp-action="DownloadAttachment"
+                                               asp-route-id="@message.MessageId"
+                                               class="message-file">
+                                                ??
+                                                @(message.AttachmentOriginalName ?? "Télécharger le fichier")
+                                            </a>
+                                        }
+                                    }
+
+                                    <span class="message-time">
+                                        @message.SentAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")
+                                        @if (isMine && message.IsRead)
+                                        {
+                                            <span> · Lu</span>
+                                        }
+                                    </span>
+
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="empty-conversation">
+                            <div class="empty-icon">??</div>
+                            <h4>Commencez la conversation !</h4>
+                            <p>
+                                Envoyez votre premier message à un membre pour commencer.
+                                @(Model.IsGroupConversation ? Model.SelectedGroupName : Model.SelectedUserName).
+                            </p>
+                        </div>
+                    }
+
+                </div>
+
+                <form asp-action="Send"
+                      method="post"
+                      enctype="multipart/form-data"
+                      class="message-form"
+                      id="messageForm">
+
+                    @Html.AntiForgeryToken()
+
+                    @if (Model.IsGroupConversation)
+                    {
+                        <input type="hidden"
+                               name="SelectedConversationId"
+                               value="@Model.SelectedConversationId" />
+                    }
+                    else
+                    {
+                        <input type="hidden"
+                               name="SelectedUserId"
+                               value="@Model.SelectedUserId" />
+                    }
+
+                    <textarea name="NewMessage"
+                              id="messageInput"
+                              maxlength="2000"
+                              placeholder="Écrivez votre message..."></textarea>
+
+                    <div class="selected-file" id="selectedFile"></div>
+                    <div class="recording-status" id="recordingStatus">
+                        ? Enregistrement en cours...
+                    </div>
+
+                    <div class="message-actions">
+
+                        <label class="attachment-button" title="Joindre un fichier">
+    <i class="fa-solid fa-paperclip"></i>
+    <span>Fichier</span>
+
+                            <input type="file"
+                                   name="Attachment"
+                                   id="attachmentInput"
+                                   hidden
+                                   accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.png,.jpg,.jpeg,.gif,.webp,.mp3,.wav,.ogg,.webm,.m4a" />
+</label>
+
+                        <button type="button"
+        class="record-button"
+        id="recordButton"
+        title="Enregistrer un message vocal"
+        aria-label="Enregistrer un message vocal">
+    <i class="fa-solid fa-microphone"></i>
+    <span>Audio</span>
+</button>
+
+                        <button type="submit"
+        class="send-button"
+        id="sendButton">
+    <span>Envoyer</span>
+    <i class="fa-solid fa-paper-plane"></i>
+</button>
+
+                    </div>
+                </form>
+            }
+            else
+            {
+                <div class="empty-conversation">
+                    <div class="empty-icon">??</div>
+                    <h4>Bienvenue dans votre messagerie</h4>
+                    <p>
+                        Sélectionnez un contact pour consulter ou démarrer
+                        une conversation.
+                    </p>
+                </div>
+            }
+
+        </section>
+
+        @if (Model.SelectedUserId.HasValue && !Model.IsGroupConversation)
+        {
+            <aside class="contact-profile-panel">
+                <div class="profile-cover"></div>
+
+                <div class="profile-main">
+                    <div class="profile-avatar">
+                        @if (!string.IsNullOrWhiteSpace(Model.SelectedUserProfilePictureUrl))
+                        {
+                            <img src="@Model.SelectedUserProfilePictureUrl" alt="Photo de profil" />
+                        }
+                        else
+                        {
+                            @(string.IsNullOrWhiteSpace(Model.SelectedUserName)
+                                ? "?"
+                                : Model.SelectedUserName.Substring(0, 1).ToUpper())
+                        }
+                    </div>
+
+                    <h5>@Model.SelectedUserName</h5>
+                    <span class="profile-role">
+                        @(string.IsNullOrWhiteSpace(Model.SelectedUserRole)
+                            ? "Membre SkillBridge"
+                            : Model.SelectedUserRole)
+                    </span>
+                </div>
+
+                <div class="profile-section">
+                    <h6>Informations</h6>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.SelectedUserSpecialty))
+                    {
+                        <div class="profile-detail">
+                            <i class="fa-solid fa-briefcase"></i>
+                            <span>@Model.SelectedUserSpecialty</span>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(Model.SelectedUserLocation))
+                    {
+                        <div class="profile-detail">
+                            <i class="fa-solid fa-location-dot"></i>
+                            <span>@Model.SelectedUserLocation</span>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrWhiteSpace(Model.SelectedUserAvailability))
+                    {
+                        <div class="profile-detail">
+                            <i class="fa-solid fa-clock"></i>
+                            <span>@Model.SelectedUserAvailability</span>
+                        </div>
+                    }
+
+                    @if (string.IsNullOrWhiteSpace(Model.SelectedUserSpecialty)
+                       && string.IsNullOrWhiteSpace(Model.SelectedUserLocation)
+                       && string.IsNullOrWhiteSpace(Model.SelectedUserAvailability))
+                    {
+                        <p class="profile-bio">Aucune information complémentaire renseignée.</p>
+                    }
+                </div>
+
+                <div class="profile-section">
+                    <h6>À propos</h6>
+                    <p class="profile-bio">
+                        @(string.IsNullOrWhiteSpace(Model.SelectedUserBio)
+                            ? "Ce membre n'a pas encore ajouté de présentation."
+                            : Model.SelectedUserBio)
+                    </p>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.SelectedUserPortfolioUrl))
+                {
+                    <a href="@Model.SelectedUserPortfolioUrl"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="profile-portfolio">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        Voir le portfolio
+                    </a>
+                }
+            </aside>
+        }
+        else if (Model.IsGroupConversation && Model.SelectedConversationId.HasValue)
+        {
+            <aside class="contact-profile-panel group-profile-panel">
+                <div class="profile-cover"></div>
+
+                <div class="profile-main">
+                    <div class="profile-avatar">
+                        @if (!string.IsNullOrWhiteSpace(Model.SelectedGroupImageUrl))
+                        {
+                            <img src="@Model.SelectedGroupImageUrl" alt="Photo du groupe" />
+                        }
+                        else
+                        {
+                            <i class="fa-solid fa-users"></i>
+                        }
+                    </div>
+
+                    <h5>@Model.SelectedGroupName</h5>
+                    <span class="profile-role">
+                        Groupe SkillBridge
+                    </span>
+                </div>
+
+                <div class="profile-section">
+                    <h6>
+                        Membres du groupe
+                        <span class="group-count">@Model.GroupMemberCount</span>
+                    </h6>
+
+                    <div class="group-members-list">
+                        @foreach (var member in Model.GroupMembers)
+                        {
+                            <div class="group-member">
+                                <div class="group-member-avatar">
+                                    @if (!string.IsNullOrWhiteSpace(member.ProfilePictureUrl))
+                                    {
+                                        <img src="@member.ProfilePictureUrl" alt="Photo du membre" />
+                                    }
+                                    else
+                                    {
+                                        @(string.IsNullOrWhiteSpace(member.FullName)
+                                            ? "?"
+                                            : member.FullName.Substring(0, 1).ToUpper())
+                                    }
+                                </div>
+
+                                <div class="group-member-info">
+                                    <strong>@member.FullName</strong>
+                                    <small>
+                                        @(member.Role == "Admin" ? "Administrateur" : "Membre")
+                                        @if (member.IsCurrentUser)
+                                        {
+                                            <span> · Vous</span>
+                                        }
+                                    </small>
+                                </div>
+
+                                @if (Model.IsCurrentUserGroupAdmin
+                                    && member.Role != "Admin"
+                                    && !member.IsCurrentUser)
+                                {
+                                    <form asp-action="RemoveMember" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="conversationId" value="@Model.SelectedConversationId" />
+                                        <input type="hidden" name="userId" value="@member.UserId" />
+                                        <button type="submit"
+                                                class="group-remove-button"
+                                                title="Retirer ce membre"
+                                                onclick="return confirm('Retirer ce membre du groupe ?');">
+                                            <i class="fa-solid fa-user-minus"></i>
+                                        </button>
+                                    </form>
+                                }
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                @if (Model.IsCurrentUserGroupAdmin)
+                {
+                    <div class="profile-section">
+                        <h6>Ajouter un membre</h6>
+
+                        @{
+                            var availableGroupContacts = Model.Contacts
+                                .Where(c => !Model.GroupMembers.Any(m => m.UserId == c.UserId))
+                                .ToList();
+                        }
+
+                        @if (availableGroupContacts.Any())
+                        {
+                            <form asp-action="AddMember" method="post" class="group-add-member-form">
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden"
+                                       name="conversationId"
+                                       value="@Model.SelectedConversationId" />
+
+                                <select name="userId" required>
+                                    <option value="">Choisir un membre</option>
+                                    @foreach (var contact in availableGroupContacts)
+                                    {
+                                        <option value="@contact.UserId">@contact.FullName</option>
+                                    }
+                                </select>
+
+                                <button type="submit" class="group-create-button">
+                                    <i class="fa-solid fa-user-plus"></i>
+                                    Ajouter
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <p class="profile-bio">Tous les contacts disponibles sont déjà membres.</p>
+                        }
+                    </div>
+                }
+
+                @if (!Model.IsCurrentUserGroupAdmin)
+                {
+                    <div class="profile-section">
+                        <form asp-action="LeaveGroup"
+                              method="post"
+                              onsubmit="return confirm('Voulez-vous vraiment quitter ce groupe ?');">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden"
+                                   name="conversationId"
+                                   value="@Model.SelectedConversationId" />
+
+                            <button type="submit" class="group-leave-button">
+                                <i class="fa-solid fa-right-from-bracket"></i>
+                                Quitter le groupe
+                            </button>
+                        </form>
+                    </div>
+                }
+            </aside>
+        }
+
+    </div>
+</div>
+
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/@@microsoft/signalr@10.0.0/dist/browser/signalr.min.js"></script>
+    <script>
+        const messagesArea =
+            document.getElementById("messagesArea");
+
+        if (messagesArea) {
+            messagesArea.scrollTop = messagesArea.scrollHeight;
+        }
+
+        const attachmentInput =
+            document.getElementById("attachmentInput");
+
+        const selectedFile =
+            document.getElementById("selectedFile");
+
+        const recordButton =
+            document.getElementById("recordButton");
+
+        const recordingStatus =
+            document.getElementById("recordingStatus");
+
+        const messageForm =
+            document.getElementById("messageForm");
+
+        const messageInput =
+            document.getElementById("messageInput");
+
+        const sendButton =
+            document.getElementById("sendButton");
+
+        if (attachmentInput) {
+            attachmentInput.addEventListener("change", function () {
+                if (this.files.length > 0) {
+                    selectedFile.textContent =
+                        "?? " + this.files[0].name;
+
+                    selectedFile.style.display = "block";
+                } else {
+                    selectedFile.style.display = "none";
+                }
+            });
+        }
+
+        let mediaRecorder = null;
+        let audioChunks = [];
+        let isRecording = false;
+        let recordingStream = null;
+
+        if (recordButton) {
+            recordButton.addEventListener("click", async function () {
+
+                if (!isRecording) {
+                    if (!navigator.mediaDevices ||
+                        !navigator.mediaDevices.getUserMedia ||
+                        !window.MediaRecorder) {
+                        alert("L'enregistrement audio n'est pas pris en charge par ce navigateur.");
+                        return;
+                    }
+
+                    try {
+                        recordingStream =
+                            await navigator.mediaDevices.getUserMedia({
+                                audio: true
+                            });
+
+                        let mimeType = "";
+
+                        if (MediaRecorder.isTypeSupported("audio/webm")) {
+                            mimeType = "audio/webm";
+                        } else if (MediaRecorder.isTypeSupported("audio/ogg")) {
+                            mimeType = "audio/ogg";
+                        }
+
+                        mediaRecorder = mimeType
+                            ? new MediaRecorder(recordingStream, { mimeType })
+                            : new MediaRecorder(recordingStream);
+
+                        audioChunks = [];
+
+                        mediaRecorder.addEventListener("dataavailable", function (event) {
+                            if (event.data.size > 0) {
+                                audioChunks.push(event.data);
+                            }
+                        });
+
+                        mediaRecorder.addEventListener("stop", function () {
+                            const audioBlob = new Blob(audioChunks, {
+                                type: mediaRecorder.mimeType
+                            });
+
+                            const extension =
+                                mediaRecorder.mimeType.includes("ogg")
+                                    ? ".ogg"
+                                    : ".webm";
+
+                            const audioFile = new File(
+                                [audioBlob],
+                                "note-vocale" + extension,
+                                { type: mediaRecorder.mimeType }
+                            );
+
+                            const transfer = new DataTransfer();
+                            transfer.items.add(audioFile);
+                            attachmentInput.files = transfer.files;
+
+                            selectedFile.textContent =
+                                "🎤 Note vocale prête à envoyer";
+
+                            selectedFile.style.display = "block";
+
+                            recordingStream.getTracks().forEach(
+                                track => track.stop()
+                            );
+
+                            recordingStream = null;
+                        });
+
+                        mediaRecorder.start();
+
+                        isRecording = true;
+
+                        recordButton.textContent = "⏹ Arrêter";
+                        recordButton.classList.add("recording");
+                        recordingStatus.style.display = "block";
+
+                    } catch (error) {
+                        alert("Impossible d'accéder au microphone. Vérifiez les autorisations du navigateur.");
+                    }
+
+                } else {
+                    if (mediaRecorder &&
+                        mediaRecorder.state !== "inactive") {
+                        mediaRecorder.stop();
+                    }
+
+                    isRecording = false;
+
+                    recordButton.textContent = "?? Enregistrer";
+                    recordButton.classList.remove("recording");
+                    recordingStatus.style.display = "none";
+                }
+            });
+        }
+
+        if (messageForm) {
+            messageForm.addEventListener("submit", function (event) {
+
+                const hasText =
+                    messageInput.value.trim().length > 0;
+
+                const hasFile =
+                    attachmentInput.files.length > 0;
+
+                if (!hasText && !hasFile) {
+                    event.preventDefault();
+                    alert("Écrivez un message ou joignez un fichier.");
+                    return;
+                }
+
+                if (isRecording) {
+                    event.preventDefault();
+                    alert("Arrêtez l'enregistrement avant d'envoyer.");
+                    return;
+                }
+
+                sendButton.disabled = true;
+                sendButton.textContent = "Envoi...";
+            });
+        }
+
+        // Lecteur vocal : durée totale, temps écoulé et barre de progression.
+        document.querySelectorAll("[data-voice-player]").forEach(player => {
+            const audio = player.querySelector("audio");
+            const playButton = player.querySelector(".voice-play");
+            const progress = player.querySelector(".voice-progress");
+            const currentLabel = player.querySelector(".voice-current");
+            const durationLabel = player.querySelector(".voice-duration");
+
+            const formatTime = seconds => {
+                if (!Number.isFinite(seconds) || seconds < 0) return "--:--";
+                const minutes = Math.floor(seconds / 60);
+                const secs = Math.floor(seconds % 60);
+                return String(minutes).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+            };
+
+            audio.addEventListener("loadedmetadata", () => {
+                durationLabel.textContent = formatTime(audio.duration);
+            });
+            audio.addEventListener("durationchange", () => {
+                durationLabel.textContent = formatTime(audio.duration);
+            });
+            audio.addEventListener("timeupdate", () => {
+                currentLabel.textContent = formatTime(audio.currentTime);
+                if (Number.isFinite(audio.duration) && audio.duration > 0) {
+                    progress.value = (audio.currentTime / audio.duration) * 100;
+                }
+            });
+            playButton.addEventListener("click", async () => {
+                if (audio.paused) {
+                    document.querySelectorAll("[data-voice-player] audio").forEach(other => {
+                        if (other !== audio) {
+                            other.pause();
+                            const otherButton = other.closest("[data-voice-player]")?.querySelector(".voice-play");
+                            if (otherButton) otherButton.textContent = "▶";
+                        }
+                    });
+                    try {
+                        await audio.play();
+                        playButton.textContent = "Ⅱ";
+                    } catch (error) {
+                        console.error("Lecture audio impossible :", error);
+                        alert("Impossible de lire ce message vocal.");
+                    }
+                } else {
+                    audio.pause();
+                }
+            });
+            audio.addEventListener("pause", () => { playButton.textContent = "▶"; });
+            audio.addEventListener("ended", () => {
+                playButton.textContent = "▶";
+                progress.value = 0;
+                currentLabel.textContent = "00:00";
+            });
+            progress.addEventListener("input", () => {
+                if (Number.isFinite(audio.duration) && audio.duration > 0) {
+                    audio.currentTime = (Number(progress.value) / 100) * audio.duration;
+                }
+            });
+            audio.addEventListener("error", () => {
+                durationLabel.textContent = "Indisponible";
+            });
+        });
+
+        // Appels audio/vidéo via SignalR + WebRTC.
+        const callOverlay = document.getElementById("callOverlay");
+        if (callOverlay && window.signalR) {
+            const audioCallButton = document.getElementById("audioCallButton");
+            const videoCallButton = document.getElementById("videoCallButton");
+            const acceptCallButton = document.getElementById("acceptCallButton");
+            const rejectCallButton = document.getElementById("rejectCallButton");
+            const hangupButton = document.getElementById("hangupButton");
+            const incomingCallActions = document.getElementById("incomingCallActions");
+            const activeCallActions = document.getElementById("activeCallActions");
+            const callStatus = document.getElementById("callStatus");
+            const callTypeLabel = document.getElementById("callTypeLabel");
+            const localVideo = document.getElementById("localVideo");
+            const remoteVideo = document.getElementById("remoteVideo");
+            const remoteAudio = document.getElementById("remoteAudio");
+            const audioCallAvatar = document.getElementById("audioCallAvatar");
+            const microphoneButton = document.getElementById("microphoneButton");
+            const cameraButton = document.getElementById("cameraButton");
+const targetUserId = @(Model.SelectedUserId.HasValue ? Model.SelectedUserId.Value : 0);
+            let remoteUserId = null;
+            let callIsVideo = false;
+            let callAccepted = false;
+            let pendingOffer = null;
+            let peerConnection = null;
+            let localStream = null;
+            let remoteCandidates = [];
+            let isFinishing = false;
+
+            const callConnection = new signalR.HubConnectionBuilder()
+                .withUrl("/callHub")
+                .withAutomaticReconnect()
+                .build();
+
+            async function ensureCallConnection() {
+                if (callConnection.state === signalR.HubConnectionState.Disconnected) {
+                    await callConnection.start();
+                }
+            }
+
+            function showCallWindow() {
+                callOverlay.style.display = "flex";
+            }
+
+            function setCallInterface(isIncoming) {
+                incomingCallActions.style.display = isIncoming ? "flex" : "none";
+                activeCallActions.style.display = isIncoming ? "none" : "flex";
+                remoteVideo.style.display = callIsVideo ? "block" : "none";
+                localVideo.style.display = callIsVideo ? "block" : "none";
+                audioCallAvatar.style.display = callIsVideo ? "none" : "block";
+                cameraButton.disabled = !callIsVideo;
+                callTypeLabel.textContent = callIsVideo ? "Appel vidéo SkillBridge" : "Appel audio SkillBridge";
+            }
+
+            function createPeerConnection() {
+                peerConnection = new RTCPeerConnection({
+                    iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
+                });
+
+                localStream.getTracks().forEach(track => peerConnection.addTrack(track, localStream));
+
+                peerConnection.ontrack = event => {
+                    const stream = event.streams && event.streams[0];
+                    if (!stream) return;
+                    remoteAudio.srcObject = stream;
+                    remoteVideo.srcObject = stream;
+                    remoteAudio.play().catch(() => {});
+                    if (callIsVideo) remoteVideo.play().catch(() => {});
+                };
+
+                peerConnection.onicecandidate = async event => {
+                    if (event.candidate && remoteUserId) {
+                        try {
+                            await callConnection.invoke("SendIceCandidate", remoteUserId, JSON.stringify(event.candidate));
+                        } catch (error) {
+                            console.error("Envoi ICE impossible :", error);
+                        }
+                    }
+                };
+
+                peerConnection.onconnectionstatechange = () => {
+                    if (!peerConnection) return;
+                    const state = peerConnection.connectionState;
+                    if (state === "connected") callStatus.textContent = "Appel connecté";
+                    else if (state === "connecting") callStatus.textContent = "Connexion en cours...";
+                    else if (state === "failed") callStatus.textContent = "Connexion impossible. Réessayez sur un autre réseau.";
+                    else if (state === "disconnected") callStatus.textContent = "Connexion interrompue...";
+                };
+            }
+
+            async function prepareMedia() {
+                if (!navigator.mediaDevices?.getUserMedia) {
+                    throw new Error("Le navigateur ne permet pas l'accès au microphone/caméra. Utilisez HTTPS ou localhost.");
+                }
+                localStream = await navigator.mediaDevices.getUserMedia({
+                    audio: true,
+                    video: callIsVideo ? { width: { ideal: 1280 }, height: { ideal: 720 } } : false
+                });
+                localVideo.srcObject = callIsVideo ? localStream : null;
+                createPeerConnection();
+            }
+
+            async function addPendingCandidates() {
+                if (!peerConnection?.remoteDescription) return;
+                const candidates = [...remoteCandidates];
+                remoteCandidates = [];
+                for (const candidate of candidates) {
+                    try { await peerConnection.addIceCandidate(candidate); }
+                    catch (error) { console.warn("Candidat ICE ignoré :", error); }
+                }
+            }
+
+            async function processIncomingOffer() {
+                if (!pendingOffer || !peerConnection || !callAccepted) return;
+                await peerConnection.setRemoteDescription(new RTCSessionDescription(pendingOffer));
+                await addPendingCandidates();
+                const answer = await peerConnection.createAnswer();
+                await peerConnection.setLocalDescription(answer);
+                await callConnection.invoke("SendAnswer", remoteUserId, JSON.stringify(peerConnection.localDescription));
+                pendingOffer = null;
+            }
+
+            async function finishCall(notifyRemote) {
+                if (isFinishing) return;
+                isFinishing = true;
+                const previousRemoteId = remoteUserId;
+
+                if (notifyRemote && previousRemoteId && callConnection.state === signalR.HubConnectionState.Connected) {
+                    try { await callConnection.invoke("EndCall", previousRemoteId); }
+                    catch (error) { console.warn("Fin de l'appel non notifiée :", error); }
+                }
+
+                if (peerConnection) {
+                    peerConnection.onicecandidate = null;
+                    peerConnection.close();
+                    peerConnection = null;
+                }
+                if (localStream) {
+                    localStream.getTracks().forEach(track => track.stop());
+                    localStream = null;
+                }
+
+                localVideo.srcObject = null;
+                remoteVideo.srcObject = null;
+                remoteAudio.srcObject = null;
+                remoteCandidates = [];
+                pendingOffer = null;
+                callAccepted = false;
+                remoteUserId = null;
+                callOverlay.style.display = "none";
+                isFinishing = false;
+            }
+
+            async function startOutgoingCall(isVideo) {
+                if (!targetUserId || targetUserId <= 0) return;
+                try {
+                    callIsVideo = isVideo;
+                    remoteUserId = targetUserId;
+                    callAccepted = true;
+                    showCallWindow();
+                    setCallInterface(false);
+                    callStatus.textContent = "Appel en cours...";
+                    await ensureCallConnection();
+                    await prepareMedia();
+                    await callConnection.invoke("CallUser", remoteUserId, callIsVideo);
+                    const offer = await peerConnection.createOffer();
+                    await peerConnection.setLocalDescription(offer);
+                    await callConnection.invoke("SendOffer", remoteUserId, JSON.stringify(peerConnection.localDescription));
+                } catch (error) {
+                    console.error("Démarrage appel :", error);
+                    alert("Impossible de démarrer l'appel. Vérifiez les autorisations du microphone/de la caméra et utilisez HTTPS.");
+                    await finishCall(true);
+                }
+            }
+
+            async function acceptIncomingCall() {
+                try {
+                    await ensureCallConnection();
+                    await prepareMedia();
+                    callAccepted = true;
+                    incomingCallActions.style.display = "none";
+                    activeCallActions.style.display = "flex";
+                    callStatus.textContent = "Connexion en cours...";
+                    if (pendingOffer) await processIncomingOffer();
+                } catch (error) {
+                    console.error("Acceptation appel :", error);
+                    alert("Impossible d'accepter l'appel. Autorisez le microphone et, pour un appel vidéo, la caméra.");
+                    await finishCall(true);
+                }
+            }
+
+            callConnection.on("IncomingCall", (callerId, callerName, isVideo) => {
+                const caller = Number(callerId);
+                if (callOverlay.style.display === "flex" || remoteUserId !== null) {
+                    callConnection.invoke("RejectCall", caller).catch(() => {});
+                    return;
+                }
+                remoteUserId = caller;
+                callIsVideo = Boolean(isVideo);
+                callAccepted = false;
+                pendingOffer = null;
+                showCallWindow();
+                setCallInterface(true);
+                callStatus.textContent = (callerName || "Un membre") + " vous appelle...";
+            });
+
+            callConnection.on("ReceiveOffer", async (callerId, offerJson) => {
+                if (Number(callerId) !== remoteUserId) return;
+                try {
+                    pendingOffer = JSON.parse(offerJson);
+                    if (callAccepted && peerConnection) await processIncomingOffer();
+                } catch (error) {
+                    console.error("Offre WebRTC invalide :", error);
+                    await finishCall(true);
+                }
+            });
+
+            callConnection.on("ReceiveAnswer", async (callerId, answerJson) => {
+                if (Number(callerId) !== remoteUserId || !peerConnection) return;
+                try {
+                    await peerConnection.setRemoteDescription(new RTCSessionDescription(JSON.parse(answerJson)));
+                    await addPendingCandidates();
+                    callStatus.textContent = "Appel connecté";
+                } catch (error) {
+                    console.error("Réponse WebRTC invalide :", error);
+                }
+            });
+
+            callConnection.on("ReceiveIceCandidate", async (callerId, candidateJson) => {
+                if (Number(callerId) !== remoteUserId) return;
+                try {
+                    const candidate = new RTCIceCandidate(JSON.parse(candidateJson));
+                    if (peerConnection?.remoteDescription) await peerConnection.addIceCandidate(candidate);
+                    else remoteCandidates.push(candidate);
+                } catch (error) {
+                    console.warn("Candidat ICE invalide :", error);
+                }
+            });
+
+            callConnection.on("CallRejected", callerId => {
+                if (Number(callerId) !== remoteUserId) return;
+                callStatus.textContent = "Appel refusé";
+                finishCall(false);
+            });
+
+            callConnection.on("CallEnded", callerId => {
+                if (Number(callerId) !== remoteUserId) return;
+                callStatus.textContent = "Appel terminé";
+                finishCall(false);
+            });
+
+            audioCallButton?.addEventListener("click", () => startOutgoingCall(false));
+            videoCallButton?.addEventListener("click", () => startOutgoingCall(true));
+            acceptCallButton?.addEventListener("click", acceptIncomingCall);
+
+            rejectCallButton?.addEventListener("click", async () => {
+                if (remoteUserId && callConnection.state === signalR.HubConnectionState.Connected) {
+                    try { await callConnection.invoke("RejectCall", remoteUserId); } catch {}
+                }
+                await finishCall(false);
+            });
+
+            hangupButton?.addEventListener("click", () => finishCall(true));
+
+            microphoneButton?.addEventListener("click", () => {
+                const track = localStream?.getAudioTracks()[0];
+                if (!track) return;
+                track.enabled = !track.enabled;
+                microphoneButton.innerHTML = track.enabled
+                    ? '<i class="fa-solid fa-microphone"></i>'
+                    : '<i class="fa-solid fa-microphone-slash"></i>';
+            });
+
+            cameraButton?.addEventListener("click", () => {
+                const track = localStream?.getVideoTracks()[0];
+                if (!track) return;
+                track.enabled = !track.enabled;
+                cameraButton.innerHTML = track.enabled
+                    ? '<i class="fa-solid fa-video"></i>'
+                    : '<i class="fa-solid fa-video-slash"></i>';
+            });
+
+            callConnection.onreconnecting(() => {
+                if (callOverlay.style.display === "flex") callStatus.textContent = "Reconnexion au serveur...";
+            });
+            callConnection.onreconnected(() => {
+                if (callOverlay.style.display === "flex") callStatus.textContent = "Signalisation reconnectée.";
+            });
+            callConnection.onclose(() => {
+                if (callOverlay.style.display === "flex") {
+                    callStatus.textContent = "Connexion au serveur perdue.";
+                }
+            });
+
+            ensureCallConnection().catch(error => console.error("SignalR :", error));
+        }
+
+    </script>
+}
+
+

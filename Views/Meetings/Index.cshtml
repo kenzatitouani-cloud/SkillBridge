@@ -1,0 +1,344 @@
+
+@model IEnumerable<SkillBridge.Models.Meeting>
+
+@{
+    ViewData["Title"] = "Réunions";
+    var meetings = Model?.OrderBy(m => m.StartAt).ToList()
+        ?? new List<SkillBridge.Models.Meeting>();
+
+    bool canManage = User.IsInRole("Admin") ||
+                     User.IsInRole("ProjectOwner");
+
+    var upcoming = meetings.Count(m =>
+        m.StartAt >= DateTime.Now && m.Status == "Scheduled");
+
+    var completed = meetings.Count(m => m.Status == "Completed");
+    var cancelled = meetings.Count(m => m.Status == "Cancelled");
+}
+
+<style>
+    .meetings-page {
+        max-width: 1250px;
+        margin: 30px auto;
+    }
+
+    .meetings-hero {
+        padding: 30px;
+        border-radius: 22px;
+        color: white;
+        background: linear-gradient(120deg, #4338ca, #6366f1, #818cf8);
+        box-shadow: 0 12px 30px rgba(79,70,229,.18);
+    }
+
+    .meeting-stat {
+        background: var(--bs-body-bg, white);
+        border: 1px solid var(--bs-border-color, #e5e7eb);
+        border-radius: 17px;
+        padding: 20px;
+        height: 100%;
+    }
+
+    .meeting-stat-number {
+        font-size: 27px;
+        font-weight: 800;
+        color: #4f46e5;
+    }
+
+    .meeting-card {
+        background: var(--bs-body-bg, white);
+        border: 1px solid var(--bs-border-color, #e5e7eb);
+        border-radius: 18px;
+        padding: 22px;
+        margin-bottom: 15px;
+        transition: .2s ease;
+    }
+
+    .meeting-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 9px 25px rgba(0,0,0,.07);
+    }
+
+    .meeting-date {
+        min-width: 75px;
+        height: 82px;
+        border-radius: 15px;
+        background: rgba(99,102,241,.10);
+        color: #4f46e5;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .meeting-date .day {
+        font-size: 27px;
+        font-weight: 800;
+        line-height: 1.1;
+    }
+
+    .meeting-date .month {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .meeting-meta {
+        color: var(--bs-secondary-color);
+        font-size: 13px;
+    }
+
+    .meeting-empty {
+        text-align: center;
+        padding: 65px 20px;
+        border: 1px dashed var(--bs-border-color);
+        border-radius: 20px;
+    }
+
+    .meeting-filter {
+        border-radius: 12px;
+    }
+
+    @@media(max-width: 600px) {
+        .meetings-hero {
+            padding: 22px;
+        }
+
+        .meeting-card {
+            padding: 16px;
+        }
+    }
+</style>
+
+<div class="container-fluid meetings-page">
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="meetings-hero mb-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+            <div>
+                <span class="badge bg-white text-primary mb-2">
+                    ESPACE COLLABORATIF
+                </span>
+                <h2 class="fw-bold mb-2">Réunions & rendez-vous</h2>
+                <p class="mb-0 opacity-75">
+                    Organisez vos échanges, suivez vos réunions et collaborez efficacement.
+                </p>
+            </div>
+
+            @if (canManage)
+            {
+                <a asp-action="Create" class="btn btn-light btn-lg fw-bold">
+                    + Nouvelle réunion
+                </a>
+            }
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="meeting-stat">
+                <div class="text-muted small">Réunions à venir</div>
+                <div class="meeting-stat-number">@upcoming</div>
+                <div class="small text-muted">Planifiées</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="meeting-stat">
+                <div class="text-muted small">Réunions terminées</div>
+                <div class="meeting-stat-number">@completed</div>
+                <div class="small text-muted">Historique</div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="meeting-stat">
+                <div class="text-muted small">Réunions annulées</div>
+                <div class="meeting-stat-number">@cancelled</div>
+                <div class="small text-muted">Annulations</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3">
+        <div>
+            <h4 class="fw-bold mb-1">Toutes les réunions</h4>
+            <p class="text-muted mb-0">
+                @meetings.Count réunion(s) accessible(s)
+            </p>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap">
+            <input type="text"
+                   id="meetingSearch"
+                   class="form-control meeting-filter"
+                   placeholder="Rechercher une réunion..."
+                   style="max-width:250px;" />
+
+            <select id="meetingStatus"
+                    class="form-select meeting-filter"
+                    style="max-width:170px;">
+                <option value="">Tous les statuts</option>
+                <option value="Scheduled">Planifiée</option>
+                <option value="Completed">Terminée</option>
+                <option value="Cancelled">Annulée</option>
+            </select>
+        </div>
+    </div>
+
+    @if (!meetings.Any())
+    {
+        <div class="meeting-empty">
+            <div style="font-size:55px;">📅</div>
+            <h5 class="fw-bold mt-3">Aucune réunion pour le moment</h5>
+            <p class="text-muted">
+                Les réunions auxquelles vous participez apparaîtront ici.
+            </p>
+
+            @if (canManage)
+            {
+                <a asp-action="Create" class="btn btn-primary mt-2">
+                    Créer ma première réunion
+                </a>
+            }
+        </div>
+    }
+    else
+    {
+        <div id="meetingList">
+            @foreach (var meeting in meetings)
+            {
+                var statusLabel = meeting.Status switch
+                {
+                    "Scheduled" => "Planifiée",
+                    "Completed" => "Terminée",
+                    "Cancelled" => "Annulée",
+                    _ => meeting.Status
+                };
+
+                var statusClass = meeting.Status switch
+                {
+                    "Scheduled" => "bg-primary-subtle text-primary",
+                    "Completed" => "bg-success-subtle text-success",
+                    "Cancelled" => "bg-danger-subtle text-danger",
+                    _ => "bg-secondary-subtle text-secondary"
+                };
+
+                <div class="meeting-card meeting-item"
+                     data-title="@meeting.Title.ToLowerInvariant()"
+                     data-project="@meeting.Project?.Title.ToLowerInvariant()"
+                     data-status="@meeting.Status">
+
+                    <div class="d-flex align-items-center gap-3 flex-wrap">
+
+                        <div class="meeting-date">
+                            <span class="day">@meeting.StartAt.ToString("dd")</span>
+                            <span class="month">@meeting.StartAt.ToString("MMM")</span>
+                        </div>
+
+                        <div class="flex-grow-1">
+                            <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+                                <h5 class="fw-bold mb-0">@meeting.Title</h5>
+                                <span class="badge rounded-pill @statusClass">
+                                    @statusLabel
+                                </span>
+                            </div>
+
+                            <div class="meeting-meta mb-2">
+                                <span>📁 @meeting.Project?.Title</span>
+                                <span class="mx-2">•</span>
+                                <span>🕒 @meeting.StartAt.ToString("HH:mm")</span>
+                                <span class="mx-2">•</span>
+                                <span>⏱ @meeting.DurationMinutes min</span>
+                            </div>
+
+                            <div class="small text-muted">
+                                Organisateur : @meeting.Organizer?.FullName
+                                <span class="mx-2">•</span>
+                                @meeting.Participants.Count participant(s)
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a asp-action="Details"
+                               asp-route-id="@meeting.MeetingId"
+                               class="btn btn-outline-primary">
+                                Détails
+                            </a>
+
+                            @if (canManage && meeting.Status != "Cancelled")
+                            {
+                                <a asp-action="Edit"
+                                   asp-route-id="@meeting.MeetingId"
+                                   class="btn btn-outline-secondary">
+                                    Modifier
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div id="noMeetingResult" class="meeting-empty d-none">
+            <h5>Aucun résultat</h5>
+            <p class="text-muted mb-0">
+                Essayez une autre recherche ou un autre filtre.
+            </p>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        const searchInput = document.getElementById("meetingSearch");
+        const statusSelect = document.getElementById("meetingStatus");
+        const meetingItems = document.querySelectorAll(".meeting-item");
+        const noResult = document.getElementById("noMeetingResult");
+
+        function filterMeetings() {
+            const search = searchInput.value.toLowerCase().trim();
+            const status = statusSelect.value;
+            let visible = 0;
+
+            meetingItems.forEach(item => {
+                const title = item.dataset.title || "";
+                const project = item.dataset.project || "";
+                const itemStatus = item.dataset.status || "";
+
+                const matchesSearch =
+                    title.includes(search) || project.includes(search);
+
+                const matchesStatus =
+                    status === "" || itemStatus === status;
+
+                const show = matchesSearch && matchesStatus;
+
+                item.classList.toggle("d-none", !show);
+
+                if (show) visible++;
+            });
+
+            if (noResult) {
+                noResult.classList.toggle("d-none", visible !== 0);
+            }
+        }
+
+        searchInput?.addEventListener("input", filterMeetings);
+        statusSelect?.addEventListener("change", filterMeetings);
+    </script>
+}

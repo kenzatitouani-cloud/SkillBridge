@@ -1,0 +1,393 @@
+﻿@{
+    ViewData["Title"] = "Bienvenue sur SkillBridge";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SkillBridge — Connectez vos talents aux opportunités</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0; font-family: 'DM Sans', sans-serif;
+            color: #26334b; background: #fff;
+        }
+        .public-nav {
+            height: 82px; display: flex; align-items: center;
+            background: rgba(255,255,255,.92);
+            border-bottom: 1px solid #edf0f6;
+        }
+        .public-logo {
+            display: flex; align-items: center; gap: 10px;
+            color: #273a5a; font-weight: 800; font-size: 22px;
+            text-decoration: none; letter-spacing: -.7px;
+        }
+        .logo-mark {
+            width: 39px; height: 39px; border-radius: 13px;
+            display: grid; place-items: center;
+            background: linear-gradient(135deg,#5b8def,#7c68df);
+            color: white; font-size: 20px;
+        }
+        .nav-link-custom {
+            color: #68758c; text-decoration: none;
+            font-weight: 600; font-size: 14px;
+        }
+        .nav-link-custom:hover { color: #5b75df; }
+        .btn-primary-custom {
+            display: inline-flex; align-items: center; justify-content: center;
+            background: linear-gradient(110deg,#5d88ed,#7969df);
+            color: white; text-decoration: none; border: 0;
+            padding: 13px 23px; border-radius: 13px;
+            font-weight: 700; transition: .25s;
+            box-shadow: 0 8px 18px rgba(94,123,224,.19);
+        }
+        .btn-primary-custom:hover {
+            color: white; transform: translateY(-3px);
+            box-shadow: 0 12px 24px rgba(94,123,224,.27);
+        }
+        .btn-light-custom {
+            display: inline-flex; align-items: center; justify-content: center;
+            background: white; color: #5269bd; text-decoration: none;
+            border: 1px solid #e4e9f5; padding: 13px 23px;
+            border-radius: 13px; font-weight: 700; transition: .2s;
+        }
+        .btn-light-custom:hover { background: #f5f7ff; color: #5269bd; }
+        .hero {
+            position: relative; overflow: hidden;
+            padding: 95px 0 85px;
+            background: linear-gradient(120deg,#f1f7ff 0%,#f7f5ff 55%,#f0fbf8 100%);
+        }
+        .hero:before {
+            content: ""; position: absolute; width: 400px; height: 400px;
+            border-radius: 50%; background: rgba(255,255,255,.45);
+            right: -120px; top: -180px;
+        }
+        .hero:after {
+            content: ""; position: absolute; width: 250px; height: 250px;
+            border-radius: 50%; background: rgba(255,255,255,.35);
+            left: -110px; bottom: -150px;
+        }
+        .hero-content { position: relative; z-index: 1; }
+        .hero-tag {
+            display: inline-flex; align-items: center; gap: 8px;
+            border: 1px solid #dce6fb; background: rgba(255,255,255,.75);
+            border-radius: 30px; padding: 8px 14px;
+            color: #5d75cb; font-weight: 700; font-size: 12px;
+        }
+        .hero h1 {
+            font-size: clamp(38px,5vw,62px); line-height: 1.12;
+            font-weight: 800; letter-spacing: -2.5px;
+            margin: 22px 0;
+        }
+        .gradient-text {
+            background: linear-gradient(100deg,#5689e8,#8668d8);
+            -webkit-background-clip: text; background-clip: text;
+            color: transparent;
+        }
+        .hero-description {
+            max-width: 570px; color: #718097;
+            font-size: 17px; line-height: 1.8;
+        }
+        .hero-visual {
+            position: relative; max-width: 480px; margin: auto;
+            min-height: 350px; display: flex;
+            align-items: center; justify-content: center;
+        }
+        .visual-main {
+            width: 85%; background: white; border: 1px solid #e9edf7;
+            border-radius: 25px; padding: 25px;
+            box-shadow: 0 25px 65px rgba(66,87,140,.13);
+            transform: rotate(-2deg);
+            animation: float 5s ease-in-out infinite;
+        }
+        .visual-top { display: flex; justify-content: space-between; align-items: center; }
+        .visual-avatar {
+            width: 43px; height: 43px; border-radius: 14px;
+            background: #eaf0ff; display: grid; place-items: center;
+            font-size: 21px;
+        }
+        .visual-line {
+            height: 9px; border-radius: 10px; background: #edf1f8;
+            margin-top: 13px;
+        }
+        .visual-project {
+            border: 1px solid #edf0f6; border-radius: 15px;
+            padding: 14px; margin-top: 15px;
+        }
+        .visual-chip {
+            display: inline-block; border-radius: 20px;
+            background: #eaf8f1; color: #32916d;
+            font-size: 10px; font-weight: 800; padding: 5px 9px;
+        }
+        .floating-card {
+            position: absolute; right: 0; bottom: 12px;
+            background: white; border: 1px solid #edf0f6;
+            border-radius: 16px; padding: 14px 17px;
+            box-shadow: 0 12px 30px rgba(66,87,140,.12);
+            animation: float 4s ease-in-out infinite reverse;
+        }
+        .section { padding: 85px 0; }
+        .section-heading { max-width: 650px; margin: 0 auto 45px; text-align: center; }
+        .section-heading h2 {
+            font-size: 36px; font-weight: 800;
+            letter-spacing: -1.3px; margin: 12px 0;
+        }
+        .section-heading p { color: #8290a5; line-height: 1.8; }
+        .feature-card {
+            height: 100%; padding: 27px;
+            border: 1px solid #edf0f6; border-radius: 21px;
+            background: white; transition: .25s;
+        }
+        .feature-card:hover {
+            transform: translateY(-7px);
+            box-shadow: 0 17px 35px rgba(42,61,99,.08);
+            border-color: #dce5fb;
+        }
+        .feature-icon {
+            width: 52px; height: 52px; border-radius: 17px;
+            display: grid; place-items: center; font-size: 23px;
+            margin-bottom: 20px;
+        }
+        .feature-card h5 { font-weight: 800; }
+        .feature-card p { color: #8290a5; font-size: 14px; line-height: 1.8; margin: 0; }
+        .steps-section { background: #f8faff; }
+        .step-number {
+            width: 48px; height: 48px; display: grid;
+            place-items: center; border-radius: 16px;
+            background: #eaf0ff; color: #5c79dc;
+            font-weight: 800; font-size: 18px; margin-bottom: 18px;
+        }
+        .step-card { padding: 10px 18px; }
+        .step-card h5 { font-weight: 800; }
+        .step-card p { color: #8290a5; font-size: 14px; line-height: 1.8; }
+        .cta-section {
+            margin: 75px auto; border-radius: 27px;
+            padding: 55px 25px; text-align: center;
+            background: linear-gradient(115deg,#eaf2ff,#f1edff);
+        }
+        .cta-section h2 { font-weight: 800; font-size: 34px; }
+        .cta-section p { color: #78869d; }
+        footer {
+            padding: 28px 0; border-top: 1px solid #edf0f6;
+            color: #8793a7; font-size: 13px;
+        }
+        @@keyframes float {
+            0%,100% { transform: translateY(0) rotate(-2deg); }
+            50% { transform: translateY(-12px) rotate(-1deg); }
+        }
+        @@media(max-width:767px) {
+            .hero { padding: 65px 0; }
+            .hero-visual { margin-top: 35px; min-height: 300px; }
+            .section { padding: 60px 0; }
+            .section-heading h2 { font-size: 29px; }
+            .hero h1 { letter-spacing: -1.5px; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="public-nav">
+        <div class="container d-flex justify-content-between align-items-center">
+            <a class="public-logo" href="/">
+                <span class="logo-mark">S</span> SkillBridge
+            </a>
+            <div class="d-flex align-items-center gap-4">
+                <a class="nav-link-custom d-none d-md-inline" href="#features">Fonctionnalités</a>
+                <a class="nav-link-custom d-none d-md-inline" href="#how">Comment ça marche</a>
+                <a class="nav-link-custom d-none d-sm-inline" asp-controller="Auth" asp-action="Login">Connexion</a>
+                <a class="btn-primary-custom" asp-controller="Auth" asp-action="Register">Créer un compte</a>
+            </div>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="container hero-content">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-7">
+                    <span class="hero-tag">✦ La plateforme qui rapproche les talents</span>
+                    <h1>
+                        Vos compétences méritent les bonnes
+                        <span class="gradient-text">opportunités.</span>
+                    </h1>
+                    <p class="hero-description">
+                        SkillBridge connecte les talents, les équipes et les projets.
+                        Présentez vos compétences, découvrez des opportunités et
+                        construisez des expériences professionnelles ensemble.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3 mt-4">
+                        <a class="btn-primary-custom" asp-controller="Auth" asp-action="Register">
+                            Rejoindre SkillBridge <span class="ms-2">→</span>
+                        </a>
+                        <a class="btn-light-custom" asp-controller="Auth" asp-action="Login">
+                            J'ai déjà un compte
+                        </a>
+                    </div>
+                    <div class="d-flex flex-wrap gap-4 mt-4 text-muted small">
+                        <span>✓ Profil professionnel</span>
+                        <span>✓ Projets collaboratifs</span>
+                        <span>✓ Gestion des équipes</span>
+                    </div>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="hero-visual">
+                        <div class="visual-main">
+                            <div class="visual-top">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="visual-avatar">👩‍💻</div>
+                                    <div>
+                                        <div class="fw-bold">Mon espace</div>
+                                        <small class="text-muted">Votre parcours SkillBridge</small>
+                                    </div>
+                                </div>
+                                <span class="visual-chip">Actif</span>
+                            </div>
+                            <div class="visual-line" style="width:75%;"></div>
+                            <div class="visual-line" style="width:48%;"></div>
+                            <div class="visual-project">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <strong class="small">Projet collaboratif</strong>
+                                    <span class="visual-chip">Ouvert</span>
+                                </div>
+                                <div class="visual-line" style="width:85%;"></div>
+                                <div class="visual-line" style="width:60%;"></div>
+                                <div class="d-flex gap-2 mt-3">
+                                    <span class="badge text-bg-light">Design</span>
+                                    <span class="badge text-bg-light">Développement</span>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between mt-3 small">
+                                <span class="text-muted">Progression du profil</span>
+                                <strong style="color:#5c79dc;">80%</strong>
+                            </div>
+                            <div class="progress mt-2" style="height:7px;">
+                                <div class="progress-bar" style="width:80%;background:#7185e8;"></div>
+                            </div>
+                        </div>
+                        <div class="floating-card">
+                            <div class="d-flex align-items-center gap-2">
+                                <span style="font-size:22px;">✨</span>
+                                <div>
+                                    <strong class="small d-block">Nouvelle opportunité</strong>
+                                    <small class="text-muted">Un projet vous attend</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="features">
+        <div class="container">
+            <div class="section-heading">
+                <span class="hero-tag">POURQUOI SKILLBRIDGE ?</span>
+                <h2>Tout ce qu'il faut pour avancer ensemble</h2>
+                <p>Une plateforme centralisée pour valoriser les compétences,
+                   organiser les collaborations et suivre les projets.</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon" style="background:#eaf1ff;">👤</div>
+                        <h5>Profil professionnel</h5>
+                        <p>Présentez votre parcours, vos informations et vos compétences dans un espace personnel.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon" style="background:#e9f8f2;">🚀</div>
+                        <h5>Projets collaboratifs</h5>
+                        <p>Découvrez des projets, consultez les opportunités et envoyez vos candidatures.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon" style="background:#f2edff;">🤝</div>
+                        <h5>Travail en équipe</h5>
+                        <p>Rejoignez des équipes, collaborez avec d'autres membres et partagez les responsabilités.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon" style="background:#fff3e8;">📋</div>
+                        <h5>Suivi des tâches</h5>
+                        <p>Organisez les tâches et suivez l'avancement des activités de vos projets.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon" style="background:#e9f5ff;">💡</div>
+                        <h5>Compétences</h5>
+                        <p>Ajoutez vos compétences et vos niveaux pour mieux présenter votre savoir-faire.</p>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="feature-card">
+                        <div class="feature-icon" style="background:#fff0f5;">✨</div>
+                        <h5>Recommandations</h5>
+                        <p>Découvrez des suggestions pour enrichir votre expérience sur la plateforme.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section steps-section" id="how">
+        <div class="container">
+            <div class="section-heading">
+                <span class="hero-tag">SIMPLE ET RAPIDE</span>
+                <h2>Comment commencer ?</h2>
+                <p>Quelques étapes suffisent pour rejoindre la communauté SkillBridge.</p>
+            </div>
+            <div class="row g-4">
+                <div class="col-md-4">
+                    <div class="step-card">
+                        <div class="step-number">01</div>
+                        <h5>Créez votre compte</h5>
+                        <p>Inscrivez-vous et renseignez les informations essentielles de votre profil.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="step-card">
+                        <div class="step-number">02</div>
+                        <h5>Explorez les opportunités</h5>
+                        <p>Parcourez les projets disponibles et identifiez ceux qui correspondent à vos compétences.</p>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="step-card">
+                        <div class="step-number">03</div>
+                        <h5>Collaborez et progressez</h5>
+                        <p>Postulez, rejoignez des équipes et participez à des projets concrets.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="container">
+        <div class="cta-section">
+            <span class="hero-tag">VOTRE PROCHAIN DÉFI COMMENCE ICI</span>
+            <h2 class="mt-3">Prêt à faire évoluer vos compétences ?</h2>
+            <p class="mt-2 mb-4">Rejoignez SkillBridge et donnez vie à vos idées.</p>
+            <a class="btn-primary-custom" asp-controller="Auth" asp-action="Register">
+                Créer mon compte gratuitement →
+            </a>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container d-flex flex-wrap justify-content-between gap-2">
+            <span class="fw-bold" style="color:#52617b;">SkillBridge</span>
+            <span>© @DateTime.Now.Year SkillBridge. Tous droits réservés.</span>
+            <a asp-controller="Home" asp-action="Privacy" class="text-decoration-none text-muted">Confidentialité</a>
+        </div>
+    </footer>
+</body>
+</html>

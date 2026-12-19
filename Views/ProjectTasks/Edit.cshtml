@@ -1,0 +1,83 @@
+@model SkillBridge.Models.ProjectTask
+@{
+    ViewData["Title"] = "Modifier une tâche";
+}
+
+<style>
+    .task-form-page{padding:28px 0;color:#202943}
+    .task-form-card{background:#fff;border:1px solid #edf0f5;border-radius:18px;box-shadow:0 8px 28px rgba(31,45,80,.05);padding:30px}
+    .task-form-card .form-control,.task-form-card .form-select{border:1px solid #e3e7ef;border-radius:10px;padding:11px 13px}
+    .task-form-card .form-control:focus,.task-form-card .form-select:focus{border-color:#8275e5;box-shadow:0 0 0 3px rgba(102,88,211,.1)}
+    .task-label{font-size:13px;font-weight:600;margin-bottom:8px;color:#39445d}
+    .task-submit{background:#6658d3;color:#fff;border:0;border-radius:10px;padding:11px 20px;font-weight:600}
+    .task-submit:hover{background:#5143bd;color:#fff}
+</style>
+
+<div class="container task-form-page">
+    <div class="mb-4">
+        <div class="small text-uppercase fw-bold text-secondary mb-2">Gestion du travail</div>
+        <h2 class="fw-bold">Modifier la tâche</h2>
+        <p class="text-secondary">Mettez à jour les informations et l'avancement de cette tâche.</p>
+    </div>
+
+    <div class="task-form-card">
+        <form asp-action="Edit" method="post">
+            <input type="hidden" asp-for="TaskId" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+            <div class="mb-3">
+                <label asp-for="Title" class="task-label">Titre</label>
+                <input asp-for="Title" class="form-control" />
+                <span asp-validation-for="Title" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Description" class="task-label">Description</label>
+                <textarea asp-for="Description" class="form-control" rows="4"></textarea>
+                <span asp-validation-for="Description" class="text-danger small"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label asp-for="ProjectId" class="task-label">Projet</label>
+                    <select asp-for="ProjectId" asp-items="ViewBag.ProjectId" class="form-select">
+                        <option value="">-- Choisir un projet --</option>
+                    </select>
+                    <span asp-validation-for="ProjectId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="AssignedUserId" class="task-label">Responsable (facultatif)</label>
+                    <select asp-for="AssignedUserId" asp-items="ViewBag.AssignedUserId" class="form-select">
+                        <option value="">-- Non assigné --</option>
+                    </select>
+                    <span asp-validation-for="AssignedUserId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="DueDate" class="task-label">Date limite</label>
+                    <input asp-for="DueDate" type="date" class="form-control" />
+                    <span asp-validation-for="DueDate" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label asp-for="Status" class="task-label">Statut</label>
+                    <select asp-for="Status" class="form-select">
+                        <option value="ToDo">À faire</option>
+                        <option value="InProgress">En cours</option>
+                        <option value="Done">Terminée</option>
+                    </select>
+                    <span asp-validation-for="Status" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-3">
+                <button type="submit" class="task-submit">Enregistrer les modifications</button>
+                <a asp-action="Index" class="btn btn-light rounded-3 px-4">Annuler</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

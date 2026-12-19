@@ -1,0 +1,216 @@
+﻿@model SkillBridge.Models.Meeting
+
+@{
+ViewData["Title"] = "Modifier la rÃ©union";
+
+
+var eligibleUsers = ViewBag.EligibleUsers as List<SkillBridge.Models.User>
+    ?? new List<SkillBridge.Models.User>();
+
+var selectedUserIds = ViewBag.SelectedUserIds as List<int>
+    ?? new List<int>();
+
+
+}
+
+<style>     .meeting-edit-page {         max-width: 1050px;         margin: 30px auto;     }      .meeting-edit-header {         background: linear-gradient(120deg, #4338ca, #6366f1, #818cf8);         color: white;         padding: 30px;         border-radius: 20px;         margin-bottom: 25px;         box-shadow: 0 12px 30px rgba(79, 70, 229, .18);     }      .meeting-edit-card {         background: white;         border: 1px solid #e8eaf2;         border-radius: 18px;         padding: 28px;         box-shadow: 0 8px 28px rgba(15, 23, 42, .06);         margin-bottom: 22px;     }      .meeting-edit-card h5 {         color: #312e81;         font-weight: 700;         margin-bottom: 20px;     }      .meeting-edit-page .form-label {         font-weight: 600;         color: #374151;         margin-bottom: 7px;     }      .meeting-edit-page .form-control,     .meeting-edit-page .form-select {         border-radius: 10px;         padding: 11px 13px;         border-color: #dfe3ed;     }      .meeting-edit-page .form-control:focus,     .meeting-edit-page .form-select:focus {         border-color: #818cf8;         box-shadow: 0 0 0 .2rem rgba(99, 102, 241, .12);     }      .participant-option {         border: 1px solid #e5e7eb;         border-radius: 12px;         padding: 13px;         margin-bottom: 10px;         transition: .2s;     }      .participant-option:has(input:checked) {         border-color: #818cf8;         background: #eef2ff;     }      .participant-option label {         cursor: pointer;         width: 100%;     }      .meeting-edit-actions {         display: flex;         justify-content: space-between;         gap: 12px;         flex-wrap: wrap;     }      .meeting-edit-actions .btn {         border-radius: 10px;         padding: 11px 20px;         font-weight: 600;     } </style>
+
+<div class="meeting-edit-page">
+
+
+<div class="meeting-edit-header">
+    <div class="d-flex align-items-center gap-3 mb-2">
+        <div style="font-size:32px;">ðŸ“…</div>
+        <div>
+            <h2 class="fw-bold mb-1">Modifier la rÃ©union</h2>
+            <p class="mb-0 opacity-75">
+                Actualisez les informations, le programme et les participants.
+            </p>
+        </div>
+    </div>
+    <span class="badge bg-light text-primary mt-3">
+        RÃ©union #@Model.MeetingId
+    </span>
+</div>
+
+<form asp-action="Edit"
+      asp-route-id="@Model.MeetingId"
+      method="post">
+
+    @Html.AntiForgeryToken()
+    <input type="hidden" asp-for="MeetingId" />
+
+    <div asp-validation-summary="ModelOnly"
+         class="alert alert-danger"
+         role="alert"></div>
+
+    <div class="meeting-edit-card">
+        <h5> <i class="bi bi-info-circle me-2"></i> Informations gÃ©nÃ©rales</h5>
+
+        <div class="mb-3">
+            <label asp-for="Title" class="form-label">Titre de la rÃ©union</label>
+            <input asp-for="Title" class="form-control"
+                   placeholder="Ex. RÃ©union de suivi du projet" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="MeetingType" class="form-label">Type de rÃ©union</label>
+                <select asp-for="MeetingType" class="form-select">
+                    <option value="Team">RÃ©union d'Ã©quipe</option>
+                    <option value="Kickoff">Lancement du projet</option>
+                    <option value="OneToOne">Entretien individuel</option>
+                    <option value="FollowUp">Suivi</option>
+                    <option value="Pair">Travail en binÃ´me</option>
+                    <option value="Planning">Planification</option>
+                    <option value="Review">Revue de projet</option>
+                </select>
+                <span asp-validation-for="MeetingType" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Projet associÃ©</label>
+                <input class="form-control"
+                       value="Projet #@Model.ProjectId"
+                       disabled />
+                <small class="text-muted">Le projet associÃ© ne peut pas Ãªtre modifiÃ© ici.</small>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <label asp-for="Description" class="form-label">Description</label>
+            <textarea asp-for="Description" class="form-control"
+                      rows="3" placeholder="DÃ©crivez l'objectif de cette rÃ©union..."></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="meeting-edit-card">
+        <h5> <i class="bi bi-clock me-2"></i> Date et durÃ©e</h5>
+
+        <div class="row g-3">
+            <div class="col-md-7">
+                <label asp-for="StartAt" class="form-label">Date et heure</label>
+                <input asp-for="StartAt"
+                       type="datetime-local"
+                       class="form-control"
+                       value="@(Model.StartAt == default ? "" : Model.StartAt.ToString("yyyy-MM-ddTHH:mm"))" />
+                <span asp-validation-for="StartAt" class="text-danger"></span>
+            </div>
+
+            <div class="col-md-5">
+                <label asp-for="DurationMinutes" class="form-label">DurÃ©e (minutes)</label>
+                <select asp-for="DurationMinutes" class="form-select">
+                    <option value="15">15 minutes</option>
+                    <option value="30">30 minutes</option>
+                    <option value="45">45 minutes</option>
+                    <option value="60">1 heure</option>
+                    <option value="90">1 h 30</option>
+                    <option value="120">2 heures</option>
+                    <option value="180">3 heures</option>
+                    <option value="240">4 heures</option>
+                </select>
+                <span asp-validation-for="DurationMinutes" class="text-danger"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="meeting-edit-card">
+        <h5><i class="bi bi-people me-2"></i> Participants</h5>
+
+        @if (eligibleUsers.Any())
+        {
+            <p class="text-muted small">
+                SÃ©lectionnez les membres qui doivent participer Ã  cette rÃ©union.
+            </p>
+
+            <div class="row">
+                @foreach (var user in eligibleUsers)
+                {
+                    <div class="col-md-6">
+                        <div class="participant-option">
+                            <label class="d-flex align-items-center gap-3">
+                                <input type="checkbox"
+                                       class="form-check-input"
+                                       name="selectedUserIds"
+                                       value="@user.UserId"
+                                       checked="@selectedUserIds.Contains(user.UserId)" />
+
+                                <span>
+                                    <strong class="d-block">@user.FullName</strong>
+                                    <small class="text-muted">@user.Email</small>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info mb-0">
+                Aucun membre actif disponible dans les Ã©quipes de ce projet.
+            </div>
+        }
+    </div>
+
+    <div class="meeting-edit-card">
+        <h5><i class="bi bi-journal-text me-2"></i> PrÃ©paration et compte rendu</h5>
+
+        <div class="mb-3">
+            <label asp-for="Agenda" class="form-label">Ordre du jour</label>
+            <textarea asp-for="Agenda" class="form-control"
+                      rows="4" placeholder="Points Ã  aborder pendant la rÃ©union..."></textarea>
+            <span asp-validation-for="Agenda" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Notes" class="form-label">Notes</label>
+            <textarea asp-for="Notes" class="form-control"
+                      rows="4" placeholder="Notes prises pendant la rÃ©union..."></textarea>
+            <span asp-validation-for="Notes" class="text-danger"></span>
+        </div>
+
+        <div class="mb-0">
+            <label asp-for="Decisions" class="form-label">DÃ©cisions prises</label>
+            <textarea asp-for="Decisions" class="form-control"
+                      rows="3" placeholder="DÃ©cisions et actions retenues..."></textarea>
+            <span asp-validation-for="Decisions" class="text-danger"></span>
+        </div>
+    </div>
+
+    <div class="meeting-edit-card">
+        <h5><i class="bi bi-camera-video me-2"></i> Lien de visioconfÃ©rence</h5>
+
+        <label asp-for="MeetingLink" class="form-label">Lien de la rÃ©union</label>
+        <input asp-for="MeetingLink" class="form-control"
+               placeholder="https://meet.google.com/..." />
+        <span asp-validation-for="MeetingLink" class="text-danger"></span>
+        <small class="text-muted">
+            Vous pouvez ajouter un lien Google Meet, Teams ou Zoom.
+        </small>
+    </div>
+
+    <div class="meeting-edit-actions mb-5">
+        <a asp-action="Details"
+           asp-route-id="@Model.MeetingId"
+           class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Annuler
+        </a>
+
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-circle me-1"></i> Enregistrer les modifications
+        </button>
+    </div>
+</form>
+
+
+</div>
+
+@section Scripts {
+@{
+await Html.RenderPartialAsync("_ValidationScriptsPartial");
+}
+}
+

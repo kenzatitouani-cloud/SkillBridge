@@ -1,0 +1,152 @@
+
+@model IEnumerable<SkillBridge.Models.TeamMember>
+
+@{
+    ViewData["Title"] = "Membres des équipes";
+    var members = Model?.ToList() ?? new List<SkillBridge.Models.TeamMember>();
+
+    bool canManage = User.IsInRole("Admin") || User.IsInRole("ProjectOwner");
+}
+
+<style>
+    .page-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:15px; margin-bottom:25px; }
+    .page-title { font-size:28px; font-weight:750; color:#18243a; margin:0; }
+    .page-subtitle { color:#8490a3; margin-top:7px; }
+    .modern-card { background:white; border:1px solid #edf0f5; border-radius:18px; padding:24px; box-shadow:0 8px 25px rgba(25,42,70,.04); }
+    .modern-table { width:100%; border-collapse:collapse; }
+    .modern-table th { color:#8490a3; font-size:12px; text-transform:uppercase; letter-spacing:.5px; padding:15px 12px; border-bottom:1px solid #edf0f5; white-space:nowrap; }
+    .modern-table td { padding:16px 12px; border-bottom:1px solid #f0f2f6; color:#455269; vertical-align:middle; }
+    .modern-table tr:last-child td { border-bottom:0; }
+    .modern-table tbody tr:hover { background:#fafbfe; }
+    .member-name { color:#263550; font-weight:700; }
+    .member-email { color:#8490a3; font-size:13px; }
+    .role-tag { display:inline-block; padding:6px 11px; border-radius:20px; font-size:12px; font-weight:650; background:#eef2ff; color:#5965c9; }
+    .role-leader { background:#fff5e8; color:#a66b12; }
+    .role-developer { background:#e8f7ef; color:#238052; }
+    .role-designer { background:#f3eefe; color:#8756bd; }
+    .role-tester { background:#e8f4ff; color:#2875ad; }
+    .action-link { display:inline-block; padding:7px 10px; border-radius:8px; text-decoration:none; font-size:12px; font-weight:650; margin:2px; }
+    .action-view { background:#eef2ff; color:#5965c9; }
+    .action-edit { background:#fff5e8; color:#b7791f; }
+    .action-delete { background:#fff0f0; color:#d14d5a; }
+    .btn-add { background:#5965c9; color:white; padding:11px 17px; border-radius:10px; text-decoration:none; font-weight:650; }
+    .btn-add:hover { background:#4652b5; color:white; }
+    .empty-state { text-align:center; padding:45px 15px; color:#8490a3; }
+    @@media(max-width:850px) { .table-wrap { overflow-x:auto; } .modern-table { min-width:900px; } }
+</style>
+
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Membres des équipes</h1>
+        <p class="page-subtitle">Gérez les membres, leurs équipes et leurs responsabilités.</p>
+    </div>
+
+    @if (canManage)
+    {
+        <a asp-action="Create" class="btn-add">+ Ajouter un membre</a>
+    }
+</div>
+
+<div class="modern-card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <strong style="color:#263550;">Liste des membres</strong>
+        <span class="badge rounded-pill bg-light text-dark">@members.Count membre(s)</span>
+    </div>
+
+    @if (!members.Any())
+    {
+        <div class="empty-state">
+            <h5>Aucun membre enregistré</h5>
+            <p>Les membres ajoutés aux équipes apparaîtront ici.</p>
+
+            @if (canManage)
+            {
+                <a asp-action="Create" class="btn-add">Ajouter un membre</a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap">
+            <table class="modern-table">
+                <thead>
+                    <tr>
+                        <th>Équipe</th>
+                        <th>Utilisateur</th>
+                        <th>Email</th>
+                        <th>Responsabilité</th>
+                        <th>Inscription</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in members)
+                    {
+                        var roleClass = item.Role switch
+                        {
+                            "TeamLead" => "role-leader",
+                            "Developer" => "role-developer",
+                            "Designer" => "role-designer",
+                            "Tester" => "role-tester",
+                            _ => ""
+                        };
+
+                        var roleName = item.Role switch
+                        {
+                            "TeamLead" => "Chef d'équipe",
+                            "Developer" => "Développeur",
+                            "Designer" => "Designer",
+                            "Tester" => "Testeur",
+                            "Member" => "Membre",
+                            _ => item.Role
+                        };
+
+                        <tr>
+                            <td><strong>@(item.Team?.Name ?? "Équipe indisponible")</strong></td>
+
+                            <td class="member-name">
+                                @(item.User?.FullName ?? "Utilisateur indisponible")
+                            </td>
+
+                            <td class="member-email">
+                                @(item.User?.Email ?? "—")
+                            </td>
+
+                            <td>
+                                <span class="role-tag @roleClass">
+                                    @if (item.Role == "TeamLead")
+                                    {
+                                        <span>★ </span>
+                                    }
+                                    @roleName
+                                </span>
+                            </td>
+
+                            <td>@item.JoinedAt.ToString("dd/MM/yyyy")</td>
+
+                            <td>
+                                <a asp-action="Details"
+                                   asp-route-teamId="@item.TeamId"
+                                   asp-route-userId="@item.UserId"
+                                   class="action-link action-view">Détails</a>
+
+                                @if (canManage)
+                                {
+                                    <a asp-action="Edit"
+                                       asp-route-teamId="@item.TeamId"
+                                       asp-route-userId="@item.UserId"
+                                       class="action-link action-edit">Modifier</a>
+
+                                    <a asp-action="Delete"
+                                       asp-route-teamId="@item.TeamId"
+                                       asp-route-userId="@item.UserId"
+                                       class="action-link action-delete">Supprimer</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

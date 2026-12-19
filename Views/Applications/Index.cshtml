@@ -1,0 +1,543 @@
+﻿
+@model IEnumerable<SkillBridge.Models.Application>
+
+@using System.Security.Claims
+@using System.Linq
+
+@{
+    ViewData["Title"] = "Gestion des candidatures";
+
+    var currentUserId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+    bool isAdmin = User.IsInRole("Admin");
+    bool isProjectOwner = User.IsInRole("ProjectOwner");
+
+    var applications = Model?.ToList() ?? new List<SkillBridge.Models.Application>();
+    var totalApplications = applications.Count;
+    var pendingCount = applications.Count(a => a.Status == "Pending");
+    var acceptedCount = applications.Count(a => a.Status == "Accepted");
+    var rejectedCount = applications.Count(a => a.Status == "Rejected");
+}
+
+<style>
+    .applications-page {
+        padding: 30px 34px;
+        color: #26324b;
+        animation: appFade .4s ease;
+    }
+
+    @@keyframes appFade {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .app-eyebrow {
+        color: #8993aa;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+
+    .app-title {
+        color: #25314b;
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: -.8px;
+        margin: 0;
+    }
+
+    .app-subtitle {
+        color: #929bb0;
+        font-size: 14px;
+        margin-top: 7px;
+    }
+
+    .app-primary-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 17px;
+        border-radius: 10px;
+        background: #5967d9;
+        color: white;
+        text-decoration: none;
+        font-size: 12px;
+        font-weight: 800;
+        transition: .2s ease;
+    }
+
+    .app-primary-btn:hover {
+        background: #4654c5;
+        color: white;
+        transform: translateY(-1px);
+    }
+
+    .app-stats {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 15px;
+        margin: 26px 0;
+    }
+
+    .app-stat-card {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        padding: 19px;
+        background: white;
+        border: 1px solid #edf0f6;
+        border-radius: 15px;
+        box-shadow: 0 4px 15px rgba(36,49,78,.025);
+    }
+
+    .app-stat-icon {
+        width: 43px;
+        height: 43px;
+        display: grid;
+        place-items: center;
+        border-radius: 13px;
+        font-size: 19px;
+        flex-shrink: 0;
+    }
+
+    .app-stat-purple { background: #eeefff; color: #5967d9; }
+    .app-stat-orange { background: #fff4e5; color: #c18a36; }
+    .app-stat-green { background: #e8f7f0; color: #29936c; }
+    .app-stat-red { background: #fff0f0; color: #d6606c; }
+
+    .app-stat-label {
+        color: #929bb0;
+        font-size: 11px;
+        font-weight: 600;
+        margin-bottom: 4px;
+    }
+
+    .app-stat-value {
+        color: #303c56;
+        font-size: 23px;
+        font-weight: 800;
+        line-height: 1;
+    }
+
+    .app-table-card {
+        overflow: hidden;
+        background: white;
+        border: 1px solid #edf0f6;
+        border-radius: 16px;
+        box-shadow: 0 5px 22px rgba(36,49,78,.035);
+    }
+
+    .app-table-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 21px 23px;
+        border-bottom: 1px solid #f0f2f7;
+        flex-wrap: wrap;
+    }
+
+    .app-table-heading {
+        color: #303c56;
+        font-size: 15px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .app-table-caption {
+        color: #9aa3b5;
+        font-size: 11px;
+        margin-top: 4px;
+    }
+
+    .app-count {
+        padding: 6px 11px;
+        border-radius: 20px;
+        background: #eeefff;
+        color: #5967c9;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .app-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        margin: 0;
+    }
+
+    .app-table thead th {
+        padding: 14px 18px;
+        background: #fafbfe;
+        color: #929bb0;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: .6px;
+        text-transform: uppercase;
+        white-space: nowrap;
+        border-bottom: 1px solid #edf0f5;
+    }
+
+    .app-table tbody td {
+        padding: 16px 18px;
+        color: #58647c;
+        font-size: 12px;
+        vertical-align: middle;
+        border-bottom: 1px solid #f1f3f7;
+    }
+
+    .app-table tbody tr:last-child td { border-bottom: none; }
+    .app-table tbody tr { transition: background .2s ease; }
+    .app-table tbody tr:hover { background: #fafbff; }
+
+    .app-project-name {
+        color: #35415b;
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    .app-reference {
+        color: #a0a8b8;
+        font-size: 10px;
+        margin-top: 4px;
+    }
+
+    .app-user {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        color: #46516a;
+        font-weight: 700;
+    }
+
+    .app-avatar {
+        width: 31px;
+        height: 31px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: #f0edff;
+        color: #7461c8;
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    .app-date {
+        color: #77839a;
+        white-space: nowrap;
+    }
+
+    .app-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 10px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 800;
+        white-space: nowrap;
+    }
+
+    .app-pending { background: #fff4df; color: #a77920; }
+    .app-accepted { background: #e8f7f0; color: #248b65; }
+    .app-rejected { background: #fff0f0; color: #c65360; }
+    .app-unknown { background: #f0f2f6; color: #68738b; }
+
+    .app-actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        flex-wrap: wrap;
+    }
+
+    .app-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 7px 10px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 10px;
+        font-weight: 800;
+        transition: .2s ease;
+        white-space: nowrap;
+    }
+
+    .app-action-details { background: #eef5ff; color: #4778b8; }
+    .app-action-edit { background: #fff5e7; color: #b17b28; }
+    .app-action-delete { background: #fff0f0; color: #c65360; }
+
+    .app-action-details:hover { background: #dceaff; color: #35669f; }
+    .app-action-edit:hover { background: #ffebce; color: #98641c; }
+    .app-action-delete:hover { background: #ffe0e2; color: #ae3e4b; }
+
+    .app-alert {
+        padding: 13px 16px;
+        border-radius: 10px;
+        margin: 20px 0;
+        font-size: 12px;
+    }
+
+    .app-empty {
+        padding: 55px 20px;
+        text-align: center;
+    }
+
+    .app-empty-icon {
+        width: 62px;
+        height: 62px;
+        display: grid;
+        place-items: center;
+        margin: 0 auto 16px;
+        border-radius: 19px;
+        background: #eeefff;
+        color: #5967d9;
+        font-size: 25px;
+    }
+
+    .app-empty-title {
+        color: #35415b;
+        font-size: 16px;
+        font-weight: 800;
+    }
+
+    .app-empty-text {
+        color: #929bb0;
+        font-size: 12px;
+        margin: 8px 0 18px;
+    }
+
+    @@media (max-width: 1000px) {
+        .app-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @@media (max-width: 768px) {
+        .applications-page { padding: 20px 14px; }
+        .app-title { font-size: 24px; }
+        .app-table-card { overflow-x: auto; }
+        .app-table { min-width: 760px; }
+    }
+
+    @@media (max-width: 480px) {
+        .app-stats { grid-template-columns: 1fr 1fr; gap: 9px; }
+        .app-stat-card { padding: 13px 10px; gap: 8px; }
+        .app-stat-icon { width: 35px; height: 35px; font-size: 15px; }
+        .app-stat-value { font-size: 19px; }
+        .app-stat-label { font-size: 10px; }
+    }
+</style>
+
+<div class="applications-page">
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <div class="app-eyebrow">SkillBridge / Candidatures</div>
+            <h1 class="app-title">Gestion des candidatures</h1>
+            <p class="app-subtitle">
+                Suivez les candidatures et leur évolution.
+            </p>
+        </div>
+
+        <a asp-action="Create" class="app-primary-btn">
+            <span>＋</span> Déposer une candidature
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show app-alert">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show app-alert">
+            @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="app-stats">
+
+        <div class="app-stat-card">
+            <div class="app-stat-icon app-stat-purple">▤</div>
+            <div>
+                <div class="app-stat-label">Total candidatures</div>
+                <div class="app-stat-value">@totalApplications</div>
+            </div>
+        </div>
+
+        <div class="app-stat-card">
+            <div class="app-stat-icon app-stat-orange">◷</div>
+            <div>
+                <div class="app-stat-label">En attente</div>
+                <div class="app-stat-value">@pendingCount</div>
+            </div>
+        </div>
+
+        <div class="app-stat-card">
+            <div class="app-stat-icon app-stat-green">✓</div>
+            <div>
+                <div class="app-stat-label">Acceptées</div>
+                <div class="app-stat-value">@acceptedCount</div>
+            </div>
+        </div>
+
+        <div class="app-stat-card">
+            <div class="app-stat-icon app-stat-red">×</div>
+            <div>
+                <div class="app-stat-label">Refusées</div>
+                <div class="app-stat-value">@rejectedCount</div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="app-table-card">
+
+        <div class="app-table-header">
+            <div>
+                <h2 class="app-table-heading">Liste des candidatures</h2>
+                <div class="app-table-caption">
+                    Consultez les candidatures enregistrées sur la plateforme.
+                </div>
+            </div>
+
+            <span class="app-count">@totalApplications candidature(s)</span>
+        </div>
+
+        @if (applications.Any())
+        {
+            <div class="table-responsive">
+                <table class="app-table">
+                    <thead>
+                        <tr>
+                            <th>Projet</th>
+                            <th>Candidat</th>
+                            <th>Date</th>
+                            <th>Statut</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var item in applications)
+                        {
+                            bool isApplicant = currentUserId == item.UserId.ToString();
+                            bool canEdit = isAdmin || isApplicant || isProjectOwner;
+                            bool canDelete = isAdmin || isApplicant;
+
+                            var statusClass = item.Status switch
+                            {
+                                "Pending" => "app-pending",
+                                "Accepted" => "app-accepted",
+                                "Rejected" => "app-rejected",
+                                _ => "app-unknown"
+                            };
+
+                            var statusLabel = item.Status switch
+                            {
+                                "Pending" => "En attente",
+                                "Accepted" => "Acceptée",
+                                "Rejected" => "Refusée",
+                                _ => item.Status
+                            };
+
+                            <tr>
+                                <td>
+                                    <div class="app-project-name">
+                                        @(item.Project?.Title ?? "Projet indisponible")
+                                    </div>
+                                    <div class="app-reference">
+                                        Référence #@item.ApplicationId
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <div class="app-user">
+                                        <div class="app-avatar">
+                                            @(string.IsNullOrWhiteSpace(item.User?.FullName)
+                                                ? "?"
+                                                : item.User.FullName.Substring(0, 1).ToUpper())
+                                        </div>
+                                        <span>
+                                            @(item.User?.FullName ?? "Utilisateur indisponible")
+                                        </span>
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="app-date">
+                                        @item.AppliedAt.ToString("dd/MM/yyyy")
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <span class="app-status @statusClass">
+                                        @statusLabel
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <div class="app-actions">
+                                        <a asp-action="Details"
+                                           asp-route-id="@item.ApplicationId"
+                                           class="app-action app-action-details">
+                                            Détails
+                                        </a>
+
+                                        @if (canEdit)
+                                        {
+                                            <a asp-action="Edit"
+                                               asp-route-id="@item.ApplicationId"
+                                               class="app-action app-action-edit">
+                                                Modifier
+                                            </a>
+                                        }
+
+                                        @if (canDelete)
+                                        {
+                                            <a asp-action="Delete"
+                                               asp-route-id="@item.ApplicationId"
+                                               class="app-action app-action-delete">
+                                                Supprimer
+                                            </a>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="app-empty">
+                <div class="app-empty-icon">▤</div>
+                <div class="app-empty-title">Aucune candidature disponible</div>
+                <p class="app-empty-text">
+                    Les candidatures apparaîtront ici dès leur création.
+                </p>
+                <a asp-action="Create" class="app-primary-btn">
+                    ＋ Déposer une candidature
+                </a>
+            </div>
+        }
+
+    </div>
+
+    <div class="text-muted mt-3">
+        <small>
+            Nombre total de candidatures affichées :
+            <strong>@totalApplications</strong>
+        </small>
+    </div>
+
+</div>
