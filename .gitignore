@@ -53,3 +53,6 @@ Views/*.cshtml.cs
 
 # Anciennes versions de fichiers avant correction
 *_before_*
+
+# Configuration locale de la base de données
+appsettings.json
